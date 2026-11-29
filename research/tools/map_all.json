@@ -1,0 +1,3131 @@
+{
+ "0x2811ee38": {
+  "xl": "0x2811eec0",
+  "why": "data med literal votes={672263872: 1}",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x281252b8": {
+  "xl": "0x28125340",
+  "why": "data high literal votes={672289600: 2}",
+  "used_in": [
+   "src\\m4\\tap_command.s",
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28128270": {
+  "xl": "0x28129e88",
+  "why": "data low literal votes={672308872: 1, 672314076: 1, 672302440: 1}",
+  "used_in": [
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x281282f8": {
+  "xl": "0x281285f0",
+  "why": "data med literal votes={672302576: 1}",
+  "used_in": [
+   "src\\m4\\dsp_meter.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28128a74": {
+  "xl": "0x28128d6c",
+  "why": "data base-0x4 high literal votes={672304488: 2}",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\long_press.s",
+   "src\\m4\\more_snapshots.s",
+   "src\\m4\\preset_color.s",
+   "src\\m4\\tap_color.s",
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x281299d0": {
+  "xl": "0x2812cc40",
+  "why": "data med literal votes={672320576: 1}",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x2812a05c": {
+  "xl": "0x2812aa18",
+  "why": "data low literal votes={672311832: 1, 672326564: 1, 672302440: 1, 672302408: 1}",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x2812a4bc": {
+  "xl": null,
+  "why": "unresolved",
+  "used_in": [
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x2812a594": {
+  "xl": null,
+  "why": "unresolved",
+  "used_in": [
+   "src\\m4\\breathing_line.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x2812ade8": {
+  "xl": null,
+  "why": "unresolved",
+  "used_in": [
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x2812b42c": {
+  "xl": "0x28128eb8",
+  "why": "data base-0x28 med literal votes={672304784: 1}",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x2812c590": {
+  "xl": "0x2812d3cc",
+  "why": "data high literal votes={672322508: 2}",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x2812c630": {
+  "xl": "0x2812d46c",
+  "why": "data high literal votes={672322668: 4}",
+  "used_in": [
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x281c90a4": {
+  "xl": "0x281ca1cc",
+  "why": "data high literal votes={672965068: 12}",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x281ccc44": {
+  "xl": "0x281cdd84",
+  "why": "data med literal votes={672980356: 1}",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x281ccc48": {
+  "xl": "0x281cdd88",
+  "why": "data high literal votes={672980360: 2}",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x281cd074": {
+  "xl": "0x281ce1b4",
+  "why": "data base-0x24 med literal votes={672981392: 1}",
+  "used_in": [
+   "src\\m4\\bpm.s"
+  ]
+ },
+ "0x281f35b8": {
+  "xl": "0x281f55d0",
+  "why": "data high literal votes={673142224: 3}",
+  "used_in": [
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x281f35e0": {
+  "xl": "0x281f5618",
+  "why": "data low literal votes={673142296: 1, 673142264: 1}",
+  "used_in": [
+   "src\\m4\\screen_mirror.s"
+  ]
+ },
+ "0x281f35f8": {
+  "xl": "0x281f561c",
+  "why": "data high literal votes={673142300: 2}",
+  "used_in": [
+   "src\\m4\\preset_color.s",
+   "src\\m4\\screen_mirror.s"
+  ]
+ },
+ "0x281f3d2c": {
+  "xl": "0x281f5d7c",
+  "why": "data high literal votes={673144188: 4}",
+  "used_in": [
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x281f3db0": {
+  "xl": "0x281f5e28",
+  "why": "data high literal votes={673144360: 3}",
+  "used_in": [
+   "src\\m4\\usb_input.s",
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28267e5e": {
+  "xl": "0x28267e5e",
+  "why": "data med literal votes={673611358: 1}",
+  "used_in": [
+   "tools\\l6ia_verify.py",
+   "tools\\patch_comp.py",
+   "tools\\sharc\\entry4_blob.py"
+  ]
+ },
+ "0x28449e78": {
+  "xl": "0x2844c5e8",
+  "why": "data high literal votes={675595752: 5}",
+  "used_in": [
+   "src\\m4\\dsp_meter.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x2845ee88": {
+  "xl": "0x28461640",
+  "why": "data high literal votes={675681856: 14}",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x2845ee90": {
+  "xl": "0x28461648",
+  "why": "data high literal votes={675681864: 13}",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x2845ee95": {
+  "xl": null,
+  "why": "unresolved",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x2845ee9c": {
+  "xl": "0x28461654",
+  "why": "data high literal votes={675681876: 11}",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28d1ce98": {
+  "xl": "0x28d1f650",
+  "why": "data high literal votes={684848720: 3}",
+  "used_in": [
+   "src\\m4\\screen_mirror.s"
+  ]
+ },
+ "0x28d8fa80": {
+  "xl": "0x28d92230",
+  "why": "code high score=0.94 anchor_dist=0x20",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28d8ff4c": {
+  "xl": "0x28d926fc",
+  "why": "code med search score=0.85 next=0.00",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28d90f72": {
+  "xl": "0x28d93722",
+  "why": "code high score=1.00 anchor_dist=0xe",
+  "used_in": [
+   "tools\\features\\dsp_meter.py"
+  ]
+ },
+ "0x28d916d4": {
+  "xl": "0x28d93e8c",
+  "why": "code high score=1.00 anchor_dist=0x14",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d916d8": {
+  "xl": "0x28d93e90",
+  "why": "code high score=1.00 anchor_dist=0x18",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d916d9": {
+  "xl": "0x28d93e91",
+  "why": "code high score=1.00 anchor_dist=0x17",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d9176e": {
+  "xl": "0x28d93f26",
+  "why": "code high score=0.94 anchor_dist=0x2",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d9176f": {
+  "xl": "0x28d93f27",
+  "why": "code high score=0.94 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d91780": {
+  "xl": "0x28d93f38",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d91784": {
+  "xl": "0x28d93f3c",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d91785": {
+  "xl": "0x28d93f3d",
+  "why": "code high score=1.00 anchor_dist=0x5",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d917c2": {
+  "xl": "0x28d93f7a",
+  "why": "code high score=1.00 anchor_dist=0x2e",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d917c7": {
+  "xl": "0x28d93f7f",
+  "why": "code high score=1.00 anchor_dist=0x29",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d917ca": {
+  "xl": "0x28d93f82",
+  "why": "code high score=1.00 anchor_dist=0x26",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d917cf": {
+  "xl": "0x28d93f87",
+  "why": "code high score=1.00 anchor_dist=0x21",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d917fa": {
+  "xl": "0x28d93fb2",
+  "why": "code high score=1.00 anchor_dist=0x6",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d917ff": {
+  "xl": "0x28d93fb7",
+  "why": "code high score=1.00 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d9183e": {
+  "xl": "0x28d93ff6",
+  "why": "code high score=0.94 anchor_dist=0x2",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d91843": {
+  "xl": "0x28d93ffb",
+  "why": "code high score=0.94 anchor_dist=0x3",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d91854": {
+  "xl": "0x28d9400c",
+  "why": "code high score=0.94 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d91859": {
+  "xl": "0x28d94011",
+  "why": "code high score=0.94 anchor_dist=0x9",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d92836": {
+  "xl": "0x28d94fe6",
+  "why": "code high score=0.97 anchor_dist=0x6a",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x28d92924": {
+  "xl": "0x28d950d4",
+  "why": "code high score=1.00 anchor_dist=0x2c",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x28d92938": {
+  "xl": "0x28d950e8",
+  "why": "code high score=1.00 anchor_dist=0x18",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x28d92940": {
+  "xl": "0x28d950f0",
+  "why": "code high score=1.00 anchor_dist=0x10",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x28d92a99": {
+  "xl": "0x28d95249",
+  "why": "code high callers 33/33",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "src\\m4\\preset_keys.s",
+   "src\\m4\\usb_monitor.s"
+  ]
+ },
+ "0x28d947c9": {
+  "xl": "0x28d96579",
+  "why": "code low score=0.00 anchor_dist=0x87",
+  "used_in": [
+   "tools\\features\\gr.py"
+  ]
+ },
+ "0x28d9489c": {
+  "xl": "0x28d9664c",
+  "why": "code med score=0.94 anchor_dist=0x2c",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28d9607c": {
+  "xl": "0x28d98c0c",
+  "why": "code med score=1.00 anchor_dist=0x1c",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28d9607d": {
+  "xl": "0x28d98c0d",
+  "why": "code med score=1.00 anchor_dist=0x1d",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "src\\m4\\preset_color.s",
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28d96085": {
+  "xl": "0x28d98c15",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28d9608d": {
+  "xl": "0x28d98c1d",
+  "why": "code high callers 30/30",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28d96094": {
+  "xl": "0x28d98c24",
+  "why": "code high callers 16/16",
+  "used_in": [
+   "src\\m4\\tap_command.s",
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28d960a4": {
+  "xl": "0x28d98c34",
+  "why": "code high callers 5/5",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28d96134": {
+  "xl": "0x28d98ce4",
+  "why": "code high callers 13/13",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d96135": {
+  "xl": "0x28d98ce5",
+  "why": "code high callers 13/13",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d96321": {
+  "xl": "0x28d98eed",
+  "why": "code high callers 4/4",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28d9638d": {
+  "xl": "0x28d98f4d",
+  "why": "code high callers 3/3",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28d96588": {
+  "xl": "0x28d9919c",
+  "why": "code low search score=0.83 next=0.81",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d96589": {
+  "xl": "0x28d9919d",
+  "why": "code low search score=0.83 next=0.81",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d9685d": {
+  "xl": "0x28d994cd",
+  "why": "code high callers 28/28",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28d96adc": {
+  "xl": "0x28d99780",
+  "why": "code low search score=0.69 next=0.00",
+  "used_in": [
+   "tools\\features\\screen_mirror.py",
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28d96c44": {
+  "xl": "0x28d998b4",
+  "why": "code low score=0.00 anchor_dist=0x364",
+  "used_in": [
+   "tools\\features\\bpm.py",
+   "tools\\features\\gr.py"
+  ]
+ },
+ "0x28d96d90": {
+  "xl": "0x28d99ab4",
+  "why": "code low search score=0.75 next=0.75",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28d96da0": {
+  "xl": "0x28d99a94",
+  "why": "code low search score=0.79 next=0.75",
+  "used_in": [
+   "tools\\features\\dsp_meter.py",
+   "tools\\features\\gr.py"
+  ]
+ },
+ "0x28d96df0": {
+  "xl": "0x28d99ab4",
+  "why": "code low search score=1.00 next=0.92",
+  "used_in": [
+   "tools\\features\\dsp_meter.py"
+  ]
+ },
+ "0x28d96e28": {
+  "xl": "0x28d99e20",
+  "why": "code low search score=0.83 next=0.83",
+  "used_in": [
+   "tools\\features\\bpm.py",
+   "tools\\features\\breathing_line.py",
+   "tools\\features\\gr.py",
+   "tools\\features\\more_snapshots.py",
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28d96e38": {
+  "xl": "0x28d99af0",
+  "why": "code med search score=0.92 next=0.79",
+  "used_in": [
+   "tools\\features\\gr.py"
+  ]
+ },
+ "0x28d97634": {
+  "xl": "0x28d9a324",
+  "why": "code high score=1.00 anchor_dist=0x12c",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28d9775c": {
+  "xl": "0x28d9a44c",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28d97760": {
+  "xl": "0x28d9a450",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28d98f74": {
+  "xl": "0x28d9bc64",
+  "why": "code high score=0.91 anchor_dist=0x2c",
+  "used_in": [
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x28d98f79": {
+  "xl": "0x28d9bc69",
+  "why": "code high score=0.91 anchor_dist=0x27",
+  "used_in": [
+   "src\\m4\\bpm.s"
+  ]
+ },
+ "0x28d99004": {
+  "xl": "0x28d9bcf4",
+  "why": "code high score=0.97 anchor_dist=0x24",
+  "used_in": [
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x28d9b120": {
+  "xl": "0x28d9df8c",
+  "why": "code med callers 1/1",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28d9b5a2": {
+  "xl": "0x28d9e48e",
+  "why": "code low score=0.00 anchor_dist=0x18e",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28d9b5de": {
+  "xl": "0x28d9e4ca",
+  "why": "code low score=0.06 anchor_dist=0x152",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28d9b63a": {
+  "xl": "0x28d9e46a",
+  "why": "code low score=0.06 anchor_dist=0x26a",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28d9b676": {
+  "xl": "0x28d9e4a6",
+  "why": "code low score=0.09 anchor_dist=0x2a6",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28d9b6d8": {
+  "xl": "0x28d9e5c4",
+  "why": "code low score=0.03 anchor_dist=0x58",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28d9be3a": {
+  "xl": "0x28d9ed6e",
+  "why": "code med search score=0.92 next=0.00",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28d9be4c": {
+  "xl": "0x28d9ed80",
+  "why": "code high score=0.91 anchor_dist=0x14",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28d9be92": {
+  "xl": "0x28d9edc6",
+  "why": "code low search score=0.81 next=0.00",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28d9bea8": {
+  "xl": "0x28d9eddc",
+  "why": "code low search score=0.77 next=0.00",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28d9beba": {
+  "xl": "0x28d9edee",
+  "why": "code low search score=0.75 next=0.00",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28d9bee0": {
+  "xl": "0x28d9ee14",
+  "why": "code med score=0.91 anchor_dist=0x70",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28d9bf2c": {
+  "xl": "0x28d9ee60",
+  "why": "code low score=0.41 anchor_dist=0xbc",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28d9bf6e": {
+  "xl": "0x28d9ee9a",
+  "why": "code low score=0.34 anchor_dist=0xd2",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28d9bf84": {
+  "xl": "0x28d9eeb0",
+  "why": "code low score=0.53 anchor_dist=0xbc",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28d9bfa8": {
+  "xl": "0x28d9eed4",
+  "why": "code low search score=0.79 next=0.00",
+  "used_in": [
+   "tools\\features\\bpm.py",
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28d9bfa9": {
+  "xl": "0x28d9eed5",
+  "why": "code low search score=0.79 next=0.00",
+  "used_in": [
+   "src\\m4\\tap_command.s",
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28d9c116": {
+  "xl": "0x28d9f044",
+  "why": "code low score=0.53 anchor_dist=0x56",
+  "used_in": [
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x28d9f9a0": {
+  "xl": "0x28da291c",
+  "why": "code high score=0.94 anchor_dist=0x10",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28d9f9b0": {
+  "xl": "0x28da292c",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28da6134": {
+  "xl": "0x28da90b4",
+  "why": "code high score=1.00 anchor_dist=0x24",
+  "used_in": [
+   "tools\\features\\gr.py"
+  ]
+ },
+ "0x28da6458": {
+  "xl": "0x28da93ac",
+  "why": "code high callers 2/2",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28da6459": {
+  "xl": "0x28da93ad",
+  "why": "code high callers 2/2",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\breathing_line.s",
+   "src\\m4\\screen_mirror.s",
+   "src\\m4\\tap_color.s"
+  ]
+ },
+ "0x28daa269": {
+  "xl": "0x28dad1c1",
+  "why": "code high score=0.97 anchor_dist=0x7",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28daa2d9": {
+  "xl": "0x28dad231",
+  "why": "code high score=1.00 anchor_dist=0x7",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28daa3ed": {
+  "xl": "0x28dad345",
+  "why": "code high score=1.00 anchor_dist=0x3",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28daad95": {
+  "xl": "0x28dadced",
+  "why": "code high score=1.00 anchor_dist=0x5",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28daaf6c": {
+  "xl": "0x28dadf08",
+  "why": "code high callers 13/13",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28db75c4": {
+  "xl": "0x28dba6bc",
+  "why": "code high score=1.00 anchor_dist=0x1c",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x28db7aa4": {
+  "xl": "0x28dbab9c",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x28db7aa5": {
+  "xl": "0x28dbab9d",
+  "why": "code high score=1.00 anchor_dist=0x5",
+  "used_in": [
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x28db7e1c": {
+  "xl": "0x28dbaf14",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28db7f44": {
+  "xl": "0x28dbb050",
+  "why": "code low score=0.03 anchor_dist=0xdc",
+  "used_in": [
+   "tools\\features\\bpm.py",
+   "tools\\features\\breathing_line.py"
+  ]
+ },
+ "0x28db81fc": {
+  "xl": "0x28dbb308",
+  "why": "code high callers 5/5",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28db81fd": {
+  "xl": "0x28dbb309",
+  "why": "code high callers 5/5",
+  "used_in": [
+   "src\\m4\\preset_color.s",
+   "src\\m4\\tap_color.s",
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28db8260": {
+  "xl": "0x28dbb36c",
+  "why": "code high score=0.94 anchor_dist=0x40",
+  "used_in": [
+   "tools\\features\\preset_color.py",
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28db8261": {
+  "xl": "0x28dbb36d",
+  "why": "code high score=0.94 anchor_dist=0x3f",
+  "used_in": [
+   "src\\m4\\preset_color.s",
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28db8509": {
+  "xl": "0x28dbb631",
+  "why": "code high callers 14/14",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\breathing_line.s",
+   "src\\m4\\gr_meter.s",
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x28db8830": {
+  "xl": "0x28dbb958",
+  "why": "code high score=0.94 anchor_dist=0x10",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28db88fc": {
+  "xl": "0x28dbba24",
+  "why": "code high score=0.97 anchor_dist=0x2c",
+  "used_in": [
+   "src\\m4\\usb_input.s",
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28db88fd": {
+  "xl": "0x28dbba25",
+  "why": "code high score=0.97 anchor_dist=0x2d",
+  "used_in": [
+   "src\\m4\\usb_input.s"
+  ]
+ },
+ "0x28db8a10": {
+  "xl": "0x28dbbb38",
+  "why": "code high score=0.97 anchor_dist=0x10",
+  "used_in": [
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28db9a58": {
+  "xl": "0x28dbcbd8",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28db9a59": {
+  "xl": "0x28dbcbd9",
+  "why": "code high score=1.00 anchor_dist=0x7",
+  "used_in": [
+   "src\\m4\\usb_input.s"
+  ]
+ },
+ "0x28dbb352": {
+  "xl": "0x28dbe3de",
+  "why": "code low score=0.47 anchor_dist=0x262",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dbb644": {
+  "xl": "0x28dbe6d0",
+  "why": "code med search score=0.85 next=0.00",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dbb6b2": {
+  "xl": "0x28dbe73e",
+  "why": "code low search score=0.79 next=0.00",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28dbb6c2": {
+  "xl": "0x28dbe74e",
+  "why": "code low search score=0.75 next=0.00",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28dbbc64": {
+  "xl": "0x28dbed08",
+  "why": "code high score=0.97 anchor_dist=0x1e4",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dbbcd6": {
+  "xl": "0x28dbed7a",
+  "why": "code med search score=0.88 next=0.00",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28dbbce6": {
+  "xl": "0x28dbed8a",
+  "why": "code med search score=0.88 next=0.00",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28dbc186": {
+  "xl": "0x28dbf22a",
+  "why": "code med search score=0.92 next=0.00",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dbc200": {
+  "xl": "0x28dbf2a4",
+  "why": "code high score=0.91 anchor_dist=0x40",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dbc250": {
+  "xl": "0x28dbf2f4",
+  "why": "code high score=0.91 anchor_dist=0x10",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dbc2b4": {
+  "xl": "0x28dbf358",
+  "why": "code high score=0.91 anchor_dist=0x74",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28dbd366": {
+  "xl": "0x28dc040a",
+  "why": "code high score=0.91 anchor_dist=0xa",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dbd4d0": {
+  "xl": "0x28dc0574",
+  "why": "code low score=0.03 anchor_dist=0x160",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dbd6bc": {
+  "xl": "0x28dc0770",
+  "why": "code high score=0.94 anchor_dist=0x2c",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dbd9fa": {
+  "xl": "0x28dc0ab6",
+  "why": "code high score=0.91 anchor_dist=0x2a",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dbe830": {
+  "xl": "0x28dc1918",
+  "why": "code high score=0.97 anchor_dist=0x20",
+  "used_in": [
+   "src\\m4\\label_color.s"
+  ]
+ },
+ "0x28dbf5c4": {
+  "xl": "0x28dc26b4",
+  "why": "code high score=0.97 anchor_dist=0xdc",
+  "used_in": [
+   "tools\\features\\label_color.py"
+  ]
+ },
+ "0x28dbf800": {
+  "xl": "0x28dc28f0",
+  "why": "code high score=0.91 anchor_dist=0x80",
+  "used_in": [
+   "tools\\features\\label_color.py"
+  ]
+ },
+ "0x28dc1a86": {
+  "xl": "0x28dc4b82",
+  "why": "code high score=1.00 anchor_dist=0x1a",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28dc27f9": {
+  "xl": "0x28dc5939",
+  "why": "code high score=0.97 anchor_dist=0x29",
+  "used_in": [
+   "tools\\features\\dsp_meter.py",
+   "tools\\features\\gr.py"
+  ]
+ },
+ "0x28dc3424": {
+  "xl": "0x28dc6564",
+  "why": "code high score=1.00 anchor_dist=0x2c",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28dc4dd1": {
+  "xl": "0x28dc7f11",
+  "why": "code high score=1.00 anchor_dist=0x11",
+  "used_in": [
+   "tools\\features\\dsp_meter.py"
+  ]
+ },
+ "0x28dc5f20": {
+  "xl": "0x28dc9060",
+  "why": "code high callers 11/11",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dc63d0": {
+  "xl": "0x28dc9510",
+  "why": "code high score=1.00 anchor_dist=0x20",
+  "used_in": [
+   "src\\m4\\label_color.s",
+   "tools\\features\\label_color.py",
+   "tools\\features\\long_press.py",
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc63d1": {
+  "xl": "0x28dc9511",
+  "why": "code high score=1.00 anchor_dist=0x1f",
+  "used_in": [
+   "src\\m4\\label_color.s",
+   "src\\m4\\long_press.s",
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dc6454": {
+  "xl": "0x28dc9594",
+  "why": "code high score=0.94 anchor_dist=0x64",
+  "used_in": [
+   "src\\m4\\label_color.s",
+   "src\\m4\\tuner.s",
+   "tools\\features\\label_color.py",
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc6455": {
+  "xl": "0x28dc9595",
+  "why": "code high score=0.94 anchor_dist=0x65",
+  "used_in": [
+   "src\\m4\\label_color.s"
+  ]
+ },
+ "0x28dc648c": {
+  "xl": "0x28dc95cc",
+  "why": "code high callers 14/14",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc648d": {
+  "xl": "0x28dc95cd",
+  "why": "code high callers 14/14",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dc6504": {
+  "xl": "0x28dc9644",
+  "why": "code high callers 19/19",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc6505": {
+  "xl": "0x28dc9645",
+  "why": "code high callers 19/19",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dc651c": {
+  "xl": "0x28dc965c",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc651d": {
+  "xl": "0x28dc965d",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dc6534": {
+  "xl": "0x28dc9674",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc6535": {
+  "xl": "0x28dc9675",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dc654c": {
+  "xl": "0x28dc968c",
+  "why": "code high callers 16/16",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc654d": {
+  "xl": "0x28dc968d",
+  "why": "code high callers 16/16",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dc6568": {
+  "xl": "0x28dc96a8",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc6569": {
+  "xl": "0x28dc96a9",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dc6598": {
+  "xl": "0x28dc96d8",
+  "why": "code high callers 8/8",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dc6599": {
+  "xl": "0x28dc96d9",
+  "why": "code high callers 8/8",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dc6e9c": {
+  "xl": "0x28dc9fdc",
+  "why": "code low score=0.50 anchor_dist=0x10c",
+  "used_in": [
+   "src\\m4\\tap_color.s"
+  ]
+ },
+ "0x28dc712c": {
+  "xl": "0x28dca26c",
+  "why": "code low score=0.00 anchor_dist=0x39c",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dc7194": {
+  "xl": "0x28dca2d4",
+  "why": "code low score=0.00 anchor_dist=0x404",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dc71a0": {
+  "xl": "0x28dca2e0",
+  "why": "code low score=0.00 anchor_dist=0x410",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dc7e80": {
+  "xl": "0x28dcafc0",
+  "why": "code low score=0.00 anchor_dist=0x10f0",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc7f7c": {
+  "xl": "0x28dcb0bc",
+  "why": "code low score=0.06 anchor_dist=0x11ec",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc7fc6": {
+  "xl": "0x28dcb106",
+  "why": "code low score=0.06 anchor_dist=0x1236",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc7fca": {
+  "xl": "0x28dcb10a",
+  "why": "code low score=0.06 anchor_dist=0x123a",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc7fce": {
+  "xl": "0x28dcb10e",
+  "why": "code low score=0.06 anchor_dist=0x123e",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc7fd4": {
+  "xl": "0x28dcb114",
+  "why": "code low score=0.06 anchor_dist=0x1244",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc800c": {
+  "xl": "0x28dcb14c",
+  "why": "code low score=0.06 anchor_dist=0x127c",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc8010": {
+  "xl": "0x28dcb150",
+  "why": "code low score=0.06 anchor_dist=0x1280",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc87cd": {
+  "xl": "0x28dcb90d",
+  "why": "code low score=0.00 anchor_dist=0x1a3d",
+  "used_in": [
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28dc8d39": {
+  "xl": "0x28dce7ed",
+  "why": "code low score=0.00 anchor_dist=0x1ec7",
+  "used_in": [
+   "tools\\features\\bpm.py",
+   "tools\\features\\breathing_line.py",
+   "tools\\features\\gr.py",
+   "tools\\features\\more_snapshots.py",
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dc91d0": {
+  "xl": "0x28dcec84",
+  "why": "code low score=0.09 anchor_dist=0x1a30",
+  "used_in": [
+   "tools\\features\\bpm.py",
+   "tools\\features\\gr.py"
+  ]
+ },
+ "0x28dca359": {
+  "xl": "0x28dcfe0d",
+  "why": "code low score=0.06 anchor_dist=0x8a7",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28dcca60": {
+  "xl": "0x28dd2514",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dcca61": {
+  "xl": "0x28dd2515",
+  "why": "code high score=1.00 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dcca6c": {
+  "xl": "0x28dd2520",
+  "why": "code high score=1.00 anchor_dist=0xc",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dcca8e": {
+  "xl": "0x28dd2542",
+  "why": "code high score=1.00 anchor_dist=0x2",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dcca92": {
+  "xl": "0x28dd2546",
+  "why": "code high score=1.00 anchor_dist=0x2",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dcca93": {
+  "xl": "0x28dd2547",
+  "why": "code high score=1.00 anchor_dist=0x3",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dccb64": {
+  "xl": "0x28dd2618",
+  "why": "code high score=0.91 anchor_dist=0x5c",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dccb65": {
+  "xl": "0x28dd2619",
+  "why": "code high score=0.91 anchor_dist=0x5b",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dccd4c": {
+  "xl": "0x28dd2800",
+  "why": "code high score=0.97 anchor_dist=0x4c",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dccd52": {
+  "xl": "0x28dd2806",
+  "why": "code high score=1.00 anchor_dist=0x52",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dccd57": {
+  "xl": "0x28dd280b",
+  "why": "code high score=0.97 anchor_dist=0x57",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dccfd4": {
+  "xl": "0x28dd2a88",
+  "why": "code high score=1.00 anchor_dist=0x2c",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dce652": {
+  "xl": "0x28dd4102",
+  "why": "code high score=0.97 anchor_dist=0x2",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dce656": {
+  "xl": "0x28dd4106",
+  "why": "code high score=0.94 anchor_dist=0x6",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dce664": {
+  "xl": "0x28dd4114",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dce6c0": {
+  "xl": "0x28dd4170",
+  "why": "code high score=1.00 anchor_dist=0x10",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dce854": {
+  "xl": "0x28dd4304",
+  "why": "code high score=0.97 anchor_dist=0x64",
+  "used_in": [
+   "tools\\features\\label_color.py",
+   "tools\\features\\tap_color.py",
+   "tools\\features\\usb_monitor.py"
+  ]
+ },
+ "0x28dce962": {
+  "xl": "0x28dd4412",
+  "why": "code high score=0.94 anchor_dist=0x172",
+  "used_in": [
+   "tools\\features\\label_color.py"
+  ]
+ },
+ "0x28dce99c": {
+  "xl": "0x28dd444c",
+  "why": "code high score=0.94 anchor_dist=0x194",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dce9a4": {
+  "xl": "0x28dd4454",
+  "why": "code high score=1.00 anchor_dist=0x18c",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dce9a8": {
+  "xl": "0x28dd4458",
+  "why": "code high score=1.00 anchor_dist=0x188",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcea84": {
+  "xl": "0x28dd4534",
+  "why": "code med search score=0.92 next=0.00",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcea8c": {
+  "xl": "0x28dd453c",
+  "why": "code med search score=0.92 next=0.00",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dceb30": {
+  "xl": "0x28dd45e0",
+  "why": "code high score=0.94 anchor_dist=0x0",
+  "used_in": [
+   "tools\\features\\tap_color.py",
+   "tools\\features\\usb_monitor.py"
+  ]
+ },
+ "0x28dceb31": {
+  "xl": "0x28dd45e1",
+  "why": "code high score=0.94 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28dceb44": {
+  "xl": "0x28dd45f4",
+  "why": "code high score=0.94 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dceb48": {
+  "xl": "0x28dd45f8",
+  "why": "code high score=0.94 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dceb74": {
+  "xl": "0x28dd4624",
+  "why": "code high score=1.00 anchor_dist=0x14",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcebd0": {
+  "xl": "0x28dd4680",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcec2a": {
+  "xl": "0x28dd46da",
+  "why": "code high score=0.94 anchor_dist=0x16",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcec2e": {
+  "xl": "0x28dd46de",
+  "why": "code high score=0.94 anchor_dist=0x12",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcec44": {
+  "xl": "0x28dd46f4",
+  "why": "code high score=0.94 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcece0": {
+  "xl": "0x28dd4790",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcee68": {
+  "xl": "0x28dd4918",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcee6c": {
+  "xl": "0x28dd491c",
+  "why": "code high score=0.97 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcee7a": {
+  "xl": "0x28dd492a",
+  "why": "code high score=1.00 anchor_dist=0xa",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcee7b": {
+  "xl": "0x28dd492b",
+  "why": "code high score=1.00 anchor_dist=0xb",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28dceeab": {
+  "xl": "0x28dd495b",
+  "why": "code high score=0.97 anchor_dist=0x5",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28dceebc": {
+  "xl": "0x28dd496c",
+  "why": "code high score=0.97 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcef58": {
+  "xl": "0x28dd4a08",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcef5c": {
+  "xl": "0x28dd4a0c",
+  "why": "code high score=1.00 anchor_dist=0xc",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcef8e": {
+  "xl": "0x28dd4a3e",
+  "why": "code high score=0.97 anchor_dist=0x2",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcef8f": {
+  "xl": "0x28dd4a3f",
+  "why": "code high score=0.97 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28dcef96": {
+  "xl": "0x28dd4a46",
+  "why": "code high score=0.97 anchor_dist=0x6",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcef97": {
+  "xl": "0x28dd4a47",
+  "why": "code high score=0.97 anchor_dist=0x7",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28dcf162": {
+  "xl": "0x28dd4c12",
+  "why": "code high score=1.00 anchor_dist=0x2",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf1a8": {
+  "xl": "0x28dd4c58",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf408": {
+  "xl": "0x28dd4eb8",
+  "why": "code high score=1.00 anchor_dist=0x18",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf4ee": {
+  "xl": "0x28dd4f9e",
+  "why": "code high score=0.97 anchor_dist=0xe",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf50c": {
+  "xl": "0x28dd4fbc",
+  "why": "code high score=0.91 anchor_dist=0x2c",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf554": {
+  "xl": "0x28dd5004",
+  "why": "code high score=0.97 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf574": {
+  "xl": "0x28dd5024",
+  "why": "code med search score=0.88 next=0.67",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf628": {
+  "xl": "0x28dd50d8",
+  "why": "code high score=0.97 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf646": {
+  "xl": "0x28dd50f6",
+  "why": "code med search score=0.88 next=0.00",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dcf67e": {
+  "xl": "0x28dd512e",
+  "why": "code high score=0.91 anchor_dist=0xe",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28dd0ae2": {
+  "xl": "0x28dd6592",
+  "why": "code low score=0.06 anchor_dist=0x702",
+  "used_in": [
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x28dd0af6": {
+  "xl": "0x28dd65a6",
+  "why": "code low score=0.06 anchor_dist=0x716",
+  "used_in": [
+   "src\\m4\\bpm.s"
+  ]
+ },
+ "0x28dd0b3c": {
+  "xl": "0x28dd954c",
+  "why": "code low score=0.06 anchor_dist=0x1ea4",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dd0b70": {
+  "xl": "0x28dd6620",
+  "why": "code low score=0.06 anchor_dist=0x790",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dd0b94": {
+  "xl": "0x28dd6644",
+  "why": "code low score=0.00 anchor_dist=0x7b4",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dd0b96": {
+  "xl": "0x28dd6646",
+  "why": "code low score=0.00 anchor_dist=0x7b6",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dd0c3e": {
+  "xl": "0x28dd66ee",
+  "why": "code low score=0.00 anchor_dist=0x85e",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dd0c44": {
+  "xl": "0x28dd66f4",
+  "why": "code low score=0.00 anchor_dist=0x864",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dd0f40": {
+  "xl": "0x28dd69f0",
+  "why": "code low score=0.00 anchor_dist=0xb60",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28dd10e8": {
+  "xl": "0x28dd6b98",
+  "why": "code low score=0.00 anchor_dist=0xd08",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28dd11aa": {
+  "xl": "0x28dd9bba",
+  "why": "code low score=0.16 anchor_dist=0x1836",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dd1342": {
+  "xl": "0x28dd9d52",
+  "why": "code low score=0.12 anchor_dist=0x169e",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dd14a0": {
+  "xl": "0x28dd9eb0",
+  "why": "code low score=0.06 anchor_dist=0x1540",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "tools\\features\\long_press.py",
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28dd14d2": {
+  "xl": "0x28dd9ee2",
+  "why": "code low score=0.06 anchor_dist=0x150e",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28dd14e1": {
+  "xl": "0x28dd6f91",
+  "why": "code low score=0.00 anchor_dist=0x1101",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28dd1628": {
+  "xl": "0x28dd70d8",
+  "why": "code low score=0.06 anchor_dist=0x1248",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28dd1640": {
+  "xl": "0x28dd70f0",
+  "why": "code low score=0.06 anchor_dist=0x1260",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28dd1656": {
+  "xl": "0x28dd7106",
+  "why": "code low score=0.00 anchor_dist=0x1276",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dd16dc": {
+  "xl": "0x28dda0ec",
+  "why": "code low score=0.06 anchor_dist=0x1304",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28dd17fc": {
+  "xl": "0x28dda20c",
+  "why": "code low score=0.06 anchor_dist=0x11e4",
+  "used_in": [
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28dd17fd": {
+  "xl": "0x28dda20d",
+  "why": "code low score=0.06 anchor_dist=0x11e3",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28dd1978": {
+  "xl": "0x28dda388",
+  "why": "code low score=0.00 anchor_dist=0x1068",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "tools\\features\\long_press.py"
+  ]
+ },
+ "0x28dd276c": {
+  "xl": "0x28ddb17c",
+  "why": "code low score=0.06 anchor_dist=0x274",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dd3042": {
+  "xl": "0x28ddba8a",
+  "why": "code high score=1.00 anchor_dist=0x12",
+  "used_in": [
+   "src\\m4\\metronome.s",
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dd5455": {
+  "xl": "0x28dddf21",
+  "why": "code low score=0.59 anchor_dist=0xb",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28dd568c": {
+  "xl": "0x28dde6f0",
+  "why": "code low search score=0.83 next=0.00",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dd568d": {
+  "xl": "0x28dde6f1",
+  "why": "code low search score=0.83 next=0.00",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28dd71e4": {
+  "xl": "0x28ddfb70",
+  "why": "code med callers 1/1",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28dd7219": {
+  "xl": "0x28ddfba5",
+  "why": "code high search score=1.00 next=0.00",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28dd8030": {
+  "xl": "0x28de0218",
+  "why": "code high score=0.94 anchor_dist=0x0",
+  "used_in": [
+   "src\\m4\\preset_color.s",
+   "src\\m4\\tap_color.s",
+   "tools\\features\\preset_color.py",
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28dd83c5": {
+  "xl": "0x28de05ad",
+  "why": "code high score=1.00 anchor_dist=0x8b",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28dd8478": {
+  "xl": "0x28de0660",
+  "why": "code high score=1.00 anchor_dist=0x18",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dd84d8": {
+  "xl": "0x28de06c0",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "src\\m4\\metronome.s",
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28dd88d2": {
+  "xl": "0x28de0aba",
+  "why": "code med score=0.94 anchor_dist=0xf2",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dd8a68": {
+  "xl": "0x28de0c50",
+  "why": "code low score=0.34 anchor_dist=0x288",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28dde409": {
+  "xl": "0x28de40d1",
+  "why": "code high score=0.94 anchor_dist=0x27",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28ddebcc": {
+  "xl": "0x28de4894",
+  "why": "code high score=0.94 anchor_dist=0x14c",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28ddf44c": {
+  "xl": "0x28de5114",
+  "why": "code high score=0.94 anchor_dist=0x2c",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28de02fc": {
+  "xl": "0x28de5fd4",
+  "why": "code high score=0.97 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28de14b5": {
+  "xl": "0x28de718d",
+  "why": "code med search score=0.88 next=0.00",
+  "used_in": [
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x28de2f90": {
+  "xl": "0x28de8dcc",
+  "why": "code med score=0.91 anchor_dist=0x120",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28de2f91": {
+  "xl": "0x28de8dcd",
+  "why": "code med score=0.91 anchor_dist=0x11f",
+  "used_in": [
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x28de3750": {
+  "xl": "0x28de958c",
+  "why": "code med search score=0.85 next=0.00",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28de3c9c": {
+  "xl": "0x28de9b08",
+  "why": "code high callers 2/2",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28de42c4": {
+  "xl": "0x28dea140",
+  "why": "code med callers 1/1",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28de57bc": {
+  "xl": "0x28deb650",
+  "why": "code high score=0.91 anchor_dist=0x24",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28de57d0": {
+  "xl": "0x28deb664",
+  "why": "code high score=0.91 anchor_dist=0x10",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28de57d1": {
+  "xl": "0x28deb665",
+  "why": "code high score=0.91 anchor_dist=0xf",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28de59a8": {
+  "xl": "0x28deb83c",
+  "why": "code med score=0.97 anchor_dist=0x38",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28de59d8": {
+  "xl": "0x28deb86c",
+  "why": "code med search score=0.90 next=0.00",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28de5cd4": {
+  "xl": "0x28debb5c",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28de5cd5": {
+  "xl": "0x28debb5d",
+  "why": "code high score=1.00 anchor_dist=0x5",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28de64a0": {
+  "xl": "0x28dec4a0",
+  "why": "code high score=0.91 anchor_dist=0x10",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28de64a1": {
+  "xl": "0x28dec4a1",
+  "why": "code high score=0.91 anchor_dist=0xf",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28de778d": {
+  "xl": "0x28ded7c1",
+  "why": "code high score=1.00 anchor_dist=0x3",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28de779d": {
+  "xl": "0x28ded7d1",
+  "why": "code high score=1.00 anchor_dist=0xd",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28de9e5c": {
+  "xl": "0x28defe9c",
+  "why": "code high score=0.91 anchor_dist=0x34",
+  "used_in": [
+   "tools\\setting_ids.py"
+  ]
+ },
+ "0x28dea8c4": {
+  "xl": "0x28df0904",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28deabdc": {
+  "xl": "0x28df0c1c",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28deabdd": {
+  "xl": "0x28df0c1d",
+  "why": "code high score=1.00 anchor_dist=0x3",
+  "used_in": [
+   "src\\m4\\preset_keys.s"
+  ]
+ },
+ "0x28deacf4": {
+  "xl": "0x28df0d34",
+  "why": "code high score=0.97 anchor_dist=0x1c",
+  "used_in": [
+   "tools\\features\\more_snapshots.py",
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28deacf5": {
+  "xl": "0x28df0d35",
+  "why": "code high score=0.97 anchor_dist=0x1b",
+  "used_in": [
+   "src\\m4\\preset_keys.s"
+  ]
+ },
+ "0x28dead0e": {
+  "xl": "0x28df0d4e",
+  "why": "code high score=0.94 anchor_dist=0x2",
+  "used_in": [
+   "src\\m4\\preset_keys.s"
+  ]
+ },
+ "0x28deb53c": {
+  "xl": "0x28df157c",
+  "why": "code low search score=0.83 next=0.00",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28def7b5": {
+  "xl": "0x28df57ed",
+  "why": "code high score=0.97 anchor_dist=0x15",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28def9a8": {
+  "xl": "0x28df59e0",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28def9a9": {
+  "xl": "0x28df59e1",
+  "why": "code high score=1.00 anchor_dist=0x7",
+  "used_in": [
+   "src\\m4\\preset_keys.s"
+  ]
+ },
+ "0x28defde1": {
+  "xl": "0x28df5e19",
+  "why": "code high score=0.94 anchor_dist=0x1f",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28df006d": {
+  "xl": "0x28df60a5",
+  "why": "code med score=0.97 anchor_dist=0x11d",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28df024d": {
+  "xl": "0x28df6289",
+  "why": "code med search score=0.85 next=0.00",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28df0281": {
+  "xl": "0x28df62bd",
+  "why": "code high callers 26/26",
+  "used_in": [
+   "src\\m4\\dsp_meter.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28df0635": {
+  "xl": "0x28df6671",
+  "why": "code low search score=0.77 next=0.00",
+  "used_in": [
+   "src\\m4\\preset_color.s"
+  ]
+ },
+ "0x28df2060": {
+  "xl": "0x28df8174",
+  "why": "code low search score=0.67 next=0.00",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28df20f2": {
+  "xl": "0x28df820a",
+  "why": "code low search score=0.83 next=0.77",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28df210a": {
+  "xl": "0x28df8222",
+  "why": "code med search score=0.85 next=0.67",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28df35a1": {
+  "xl": "0x28df96c5",
+  "why": "code high callers 40/40",
+  "used_in": [
+   "src\\m4\\usb_monitor.s"
+  ]
+ },
+ "0x28df35e9": {
+  "xl": "0x28df970d",
+  "why": "code high callers 40/40",
+  "used_in": [
+   "src\\m4\\usb_monitor.s"
+  ]
+ },
+ "0x28df5760": {
+  "xl": "0x28dfb884",
+  "why": "code high score=1.00 anchor_dist=0x10",
+  "used_in": [
+   "src\\m4\\usb_monitor.s",
+   "tools\\features\\usb_monitor.py"
+  ]
+ },
+ "0x28dfa864": {
+  "xl": "0x28e00988",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28dfe2d8": {
+  "xl": "0x28e043fc",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\features\\tuner.py"
+  ]
+ },
+ "0x28dfe2d9": {
+  "xl": "0x28e043fd",
+  "why": "code high score=1.00 anchor_dist=0x7",
+  "used_in": [
+   "src\\m4\\tuner.s"
+  ]
+ },
+ "0x28dfe6a9": {
+  "xl": "0x28e047c9",
+  "why": "code high callers 8/8",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28e002a8": {
+  "xl": "0x28e063c8",
+  "why": "code high score=0.97 anchor_dist=0x8",
+  "used_in": [
+   "tools\\features\\usb_monitor.py"
+  ]
+ },
+ "0x28e007ec": {
+  "xl": "0x28e0690c",
+  "why": "code high score=0.91 anchor_dist=0x24",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e007ed": {
+  "xl": "0x28e0690d",
+  "why": "code high score=0.91 anchor_dist=0x23",
+  "used_in": [
+   "src\\m4\\tap_color.s",
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28e01205": {
+  "xl": "0x28e07325",
+  "why": "code high score=1.00 anchor_dist=0xb",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e01d51": {
+  "xl": "0x28e07e71",
+  "why": "code high score=1.00 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e026f1": {
+  "xl": "0x28e08811",
+  "why": "code med callers 1/1",
+  "used_in": [
+   "src\\m4\\preset_keys.s"
+  ]
+ },
+ "0x28e03c69": {
+  "xl": "0x28e09d89",
+  "why": "code high callers 6/6",
+  "used_in": [
+   "src\\m4\\usb_monitor.s"
+  ]
+ },
+ "0x28e04515": {
+  "xl": "0x28e0a825",
+  "why": "code high callers 7/7",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28e07328": {
+  "xl": "0x28e0d66c",
+  "why": "code high score=0.94 anchor_dist=0x8",
+  "used_in": [
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e07845": {
+  "xl": "0x28e0db89",
+  "why": "code high callers 16/16",
+  "used_in": [
+   "src\\m4\\dsp_meter.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e0785d": {
+  "xl": "0x28e0dba1",
+  "why": "code high callers 14/14",
+  "used_in": [
+   "src\\m4\\dsp_meter.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e0904c": {
+  "xl": "0x28e0f38c",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e0edcd": {
+  "xl": "0x28e151f5",
+  "why": "code high score=0.97 anchor_dist=0x1d",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e0f064": {
+  "xl": "0x28e1548c",
+  "why": "code high callers 2/2",
+  "used_in": [
+   "tools\\features\\metronome.py"
+  ]
+ },
+ "0x28e0f065": {
+  "xl": "0x28e1548d",
+  "why": "code high callers 2/2",
+  "used_in": [
+   "src\\m4\\metronome.s"
+  ]
+ },
+ "0x28e0fe94": {
+  "xl": "0x28e162bc",
+  "why": "code high score=0.94 anchor_dist=0x14",
+  "used_in": [
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e0fe95": {
+  "xl": "0x28e162bd",
+  "why": "code high score=0.94 anchor_dist=0x15",
+  "used_in": [
+   "src\\m4\\long_press.s"
+  ]
+ },
+ "0x28e157c8": {
+  "xl": "0x28e1bbf0",
+  "why": "code high score=1.00 anchor_dist=0x28",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28e157c9": {
+  "xl": "0x28e1bbf1",
+  "why": "code high score=1.00 anchor_dist=0x27",
+  "used_in": [
+   "src\\m4\\screen_mirror.s"
+  ]
+ },
+ "0x28e157ec": {
+  "xl": "0x28e1bc14",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28e157ed": {
+  "xl": "0x28e1bc15",
+  "why": "code high score=1.00 anchor_dist=0x3",
+  "used_in": [
+   "src\\m4\\screen_mirror.s"
+  ]
+ },
+ "0x28e15810": {
+  "xl": "0x28e1bc38",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28e15811": {
+  "xl": "0x28e1bc39",
+  "why": "code high score=1.00 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\screen_mirror.s"
+  ]
+ },
+ "0x28e15834": {
+  "xl": "0x28e1bc5c",
+  "why": "code high score=0.97 anchor_dist=0x24",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28e15835": {
+  "xl": "0x28e1bc5d",
+  "why": "code high score=0.97 anchor_dist=0x25",
+  "used_in": [
+   "src\\m4\\screen_mirror.s"
+  ]
+ },
+ "0x28e15878": {
+  "xl": "0x28e1bca0",
+  "why": "code high score=0.94 anchor_dist=0x8",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28e15879": {
+  "xl": "0x28e1bca1",
+  "why": "code high score=0.94 anchor_dist=0x7",
+  "used_in": [
+   "src\\m4\\screen_mirror.s"
+  ]
+ },
+ "0x28e15b30": {
+  "xl": "0x28e1bf58",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28e15b31": {
+  "xl": "0x28e1bf59",
+  "why": "code high score=1.00 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\usb_input.s"
+  ]
+ },
+ "0x28e165f0": {
+  "xl": "0x28e1ca18",
+  "why": "code high score=0.97 anchor_dist=0x0",
+  "used_in": [
+   "tools\\features\\screen_mirror.py",
+   "tools\\features\\usb_input.py",
+   "tools\\usb_commands.py"
+  ]
+ },
+ "0x28e165f1": {
+  "xl": "0x28e1ca19",
+  "why": "code high score=0.97 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\screen_mirror.s",
+   "src\\m4\\usb_input.s"
+  ]
+ },
+ "0x28e1661c": {
+  "xl": "0x28e1ca44",
+  "why": "code high score=0.97 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\screen_mirror.py",
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28e19204": {
+  "xl": "0x28e1f62c",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\features\\screen_mirror.py",
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28e19205": {
+  "xl": "0x28e1f62d",
+  "why": "code high score=1.00 anchor_dist=0x5",
+  "used_in": [
+   "src\\m4\\screen_mirror.s",
+   "src\\m4\\usb_input.s"
+  ]
+ },
+ "0x28e1c5b2": {
+  "xl": "0x28e22a02",
+  "why": "code med search score=0.88 next=0.00",
+  "used_in": [
+   "tools\\features\\more_snapshots.py"
+  ]
+ },
+ "0x28e1ead4": {
+  "xl": "0x28e24f00",
+  "why": "code high score=0.91 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e1eaf0": {
+  "xl": "0x28e24f1c",
+  "why": "code low search score=0.81 next=0.00",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e1ebbc": {
+  "xl": "0x28e24fe8",
+  "why": "code low search score=0.79 next=0.00",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e1ec66": {
+  "xl": "0x28e25092",
+  "why": "code high score=1.00 anchor_dist=0x6",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e1ed36": {
+  "xl": "0x28e25136",
+  "why": "code low score=0.53 anchor_dist=0x6",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e1ee68": {
+  "xl": "0x28e25294",
+  "why": "code high score=0.94 anchor_dist=0x18",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28e1f0d8": {
+  "xl": "0x28e25504",
+  "why": "code high score=0.94 anchor_dist=0x8",
+  "used_in": [
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x28e1f458": {
+  "xl": "0x28e25884",
+  "why": "code high score=0.94 anchor_dist=0x58",
+  "used_in": [
+   "tools\\setting_ids.py"
+  ]
+ },
+ "0x28e1f492": {
+  "xl": "0x28e258be",
+  "why": "code high score=0.94 anchor_dist=0x1e",
+  "used_in": [
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x28e1f844": {
+  "xl": "0x28e25c70",
+  "why": "code high score=0.97 anchor_dist=0x24",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e1f845": {
+  "xl": "0x28e25c71",
+  "why": "code high score=0.97 anchor_dist=0x25",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\breathing_line.s",
+   "src\\m4\\gr_meter.s",
+   "src\\m4\\long_press.s",
+   "src\\m4\\tap_color.s",
+   "src\\m4\\tap_command.s",
+   "src\\m4\\usb_monitor.s"
+  ]
+ },
+ "0x28e1f8f4": {
+  "xl": "0x28e25d20",
+  "why": "code high score=0.97 anchor_dist=0x5c",
+  "used_in": [
+   "tools\\patch_menu.py",
+   "tools\\setting_ids.py"
+  ]
+ },
+ "0x28e1f8f5": {
+  "xl": "0x28e25d21",
+  "why": "code high score=0.97 anchor_dist=0x5b",
+  "used_in": [
+   "src\\m4\\tap_color.s"
+  ]
+ },
+ "0x28e1f936": {
+  "xl": "0x28e25d62",
+  "why": "code high score=0.94 anchor_dist=0x1a",
+  "used_in": [
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x28e1fb7c": {
+  "xl": "0x28e25fa8",
+  "why": "code high score=1.00 anchor_dist=0x4",
+  "used_in": [
+   "tools\\setting_ids.py"
+  ]
+ },
+ "0x28e1fbce": {
+  "xl": "0x28e25ffa",
+  "why": "code high score=0.97 anchor_dist=0x32",
+  "used_in": [
+   "tools\\features\\bpm.py"
+  ]
+ },
+ "0x28e20250": {
+  "xl": "0x28e2667c",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e20255": {
+  "xl": "0x28e26681",
+  "why": "code high score=1.00 anchor_dist=0x5",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28e20261": {
+  "xl": "0x28e2668d",
+  "why": "code high score=1.00 anchor_dist=0x1",
+  "used_in": [
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28e20280": {
+  "xl": "0x28e266ac",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e24971": {
+  "xl": "0x28e2ad41",
+  "why": "code high callers 20/20",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\breathing_line.s",
+   "src\\m4\\dsp_meter.s",
+   "src\\m4\\gr_meter.s",
+   "src\\m4\\long_press.s",
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x28e24989": {
+  "xl": "0x28e2aea1",
+  "why": "code high callers 16/16",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e249d1": {
+  "xl": "0x28e2b009",
+  "why": "code high callers 20/20",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e249e9": {
+  "xl": "0x28e2ae41",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e24a19": {
+  "xl": "0x28e2afd1",
+  "why": "code high callers 14/14",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e24a28": {
+  "xl": "0x28e2ae78",
+  "why": "code high callers 19/19",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28e24a29": {
+  "xl": "0x28e2ae79",
+  "why": "code high callers 19/19",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s",
+   "src\\m4\\tap_color.s"
+  ]
+ },
+ "0x28e24a69": {
+  "xl": "0x28e2af01",
+  "why": "code high callers 20/20",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e24ac9": {
+  "xl": "0x28e2ade9",
+  "why": "code high callers 20/20",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e24ae9": {
+  "xl": "0x28e2adf1",
+  "why": "code high callers 13/13",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\breathing_line.s",
+   "src\\m4\\dsp_meter.s",
+   "src\\m4\\gr_meter.s",
+   "src\\m4\\long_press.s",
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x28e24af1": {
+  "xl": "0x28e2aeb9",
+  "why": "code high callers 22/22",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e24b01": {
+  "xl": "0x28e2afc1",
+  "why": "code high callers 15/15",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e24b29": {
+  "xl": "0x28e2aed1",
+  "why": "code high callers 21/21",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e24b41": {
+  "xl": "0x28e2ad99",
+  "why": "code high callers 8/8",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e24b59": {
+  "xl": "0x28e2ae11",
+  "why": "code high callers 15/15",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e24b79": {
+  "xl": "0x28e2afb9",
+  "why": "code high callers 36/36",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "src\\m4\\more_snapshots.s"
+  ]
+ },
+ "0x28e24b99": {
+  "xl": "0x28e2ad91",
+  "why": "code high callers 17/17",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\gr_meter.s"
+  ]
+ },
+ "0x28e24bb0": {
+  "xl": "0x28e2aef8",
+  "why": "code high callers 35/35",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28e24bb1": {
+  "xl": "0x28e2aef9",
+  "why": "code high callers 35/35",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "src\\m4\\more_snapshots.s",
+   "src\\m4\\screen_mirror.s",
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28e24bc1": {
+  "xl": "0x28e2adc9",
+  "why": "code high callers 26/26",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e24bc9": {
+  "xl": "0x28e2ae89",
+  "why": "code high callers 19/19",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e24c00": {
+  "xl": "0x28e2ae80",
+  "why": "code high callers 38/38",
+  "used_in": [
+   "tools\\features\\screen_mirror.py"
+  ]
+ },
+ "0x28e24c01": {
+  "xl": "0x28e2ae81",
+  "why": "code high callers 38/38",
+  "used_in": [
+   "src\\m4\\long_press.s",
+   "src\\m4\\more_snapshots.s",
+   "src\\m4\\screen_mirror.s",
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28e24c18": {
+  "xl": "0x28e2ade0",
+  "why": "code high callers 35/35",
+  "used_in": [
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28e24c19": {
+  "xl": "0x28e2ade1",
+  "why": "code high callers 35/35",
+  "used_in": [
+   "src\\m4\\preset_color.s",
+   "src\\m4\\strip.s",
+   "src\\m4\\tap_color.s"
+  ]
+ },
+ "0x28e24c31": {
+  "xl": "0x28e2ae39",
+  "why": "code high callers 7/7",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e24c58": {
+  "xl": "0x28e2aee0",
+  "why": "code high callers 38/38",
+  "used_in": [
+   "tools\\features\\bpm.py",
+   "tools\\features\\breathing_line.py",
+   "tools\\features\\screen_mirror.py",
+   "tools\\features\\usb_input.py"
+  ]
+ },
+ "0x28e24c59": {
+  "xl": "0x28e2aee1",
+  "why": "code high callers 38/38",
+  "used_in": [
+   "src\\m4\\screen_mirror.s",
+   "src\\m4\\usb_input.s"
+  ]
+ },
+ "0x28e24c69": {
+  "xl": "0x28e2ae51",
+  "why": "code high callers 37/37",
+  "used_in": [
+   "src\\m4\\strip.s"
+  ]
+ },
+ "0x28e24c78": {
+  "xl": "0x28e2af78",
+  "why": "code high callers 39/39",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e24c79": {
+  "xl": "0x28e2af79",
+  "why": "code high callers 39/39",
+  "used_in": [
+   "src\\m4\\more_snapshots.s",
+   "src\\m4\\virtual_settings.s"
+  ]
+ },
+ "0x28e24c91": {
+  "xl": "0x28e2aef1",
+  "why": "code high callers 12/12",
+  "used_in": [
+   "src\\m4\\bpm.s",
+   "src\\m4\\dsp_meter.s"
+  ]
+ },
+ "0x28e24cf4": {
+  "xl": "0x28e2b0d8",
+  "why": "code low score=0.31 anchor_dist=0x2c",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x28e24d14": {
+  "xl": "0x28e2b0f8",
+  "why": "code low search score=0.67 next=0.00",
+  "used_in": [
+   "tools\\features\\splash.py"
+  ]
+ },
+ "0x28e25624": {
+  "xl": "0x28e2ba60",
+  "why": "code high score=1.00 anchor_dist=0x14",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e26498": {
+  "xl": "0x28e2c8d4",
+  "why": "code high score=1.00 anchor_dist=0x28",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e280ac": {
+  "xl": "0x28e2e4f4",
+  "why": "code low search score=0.75 next=0.00",
+  "used_in": [
+   "src\\m4\\tap_command.s"
+  ]
+ },
+ "0x28e280b0": {
+  "xl": "0x28e2e4f8",
+  "why": "code low search score=0.71 next=0.00",
+  "used_in": [
+   "src\\m4\\tap_command.s",
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28e2815c": {
+  "xl": "0x28e2e5a8",
+  "why": "code high score=1.00 anchor_dist=0xc",
+  "used_in": [
+   "src\\m4\\tap_color.s",
+   "tools\\features\\metronome.py",
+   "tools\\features\\tap_color.py"
+  ]
+ },
+ "0x28e3b540": {
+  "xl": "0x28e41bdc",
+  "why": "code low search score=0.69 next=0.00",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3b550": {
+  "xl": "0x28e41bec",
+  "why": "code low score=0.53 anchor_dist=0x20",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3b55c": {
+  "xl": "0x28e41c00",
+  "why": "code low score=0.59 anchor_dist=0x4",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3b588": {
+  "xl": "0x28e41c2c",
+  "why": "code high score=0.97 anchor_dist=0x18",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3b5b8": {
+  "xl": "0x28e41c5c",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3b5d0": {
+  "xl": "0x28e41c74",
+  "why": "code high score=1.00 anchor_dist=0x20",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3b5f8": {
+  "xl": "0x28e41c9c",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3b610": {
+  "xl": "0x28e41cb4",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3b628": {
+  "xl": "0x28e41ccc",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\patch_menu.py"
+  ]
+ },
+ "0x28e3c4a0": {
+  "xl": "0x28e42bcc",
+  "why": "code high score=1.00 anchor_dist=0x0",
+  "used_in": [
+   "tools\\features\\preset_color.py"
+  ]
+ },
+ "0x28e3c5f4": {
+  "xl": "0x28e42d18",
+  "why": "code med score=1.00 anchor_dist=0x14",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28e3c628": {
+  "xl": "0x28e42d58",
+  "why": "code high score=0.97 anchor_dist=0x8",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ },
+ "0x28e3c6d8": {
+  "xl": "0x28e42e08",
+  "why": "code high score=1.00 anchor_dist=0x8",
+  "used_in": [
+   "tools\\features\\tap_command.py"
+  ]
+ }
+}

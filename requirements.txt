@@ -1,0 +1,6 @@
+# build (python build.py) and tests (src/test_*.py); LLVM clang is needed too (see README.md)
+numpy
+msgpack
+capstone
+pillow
+unicorn==2.1.4

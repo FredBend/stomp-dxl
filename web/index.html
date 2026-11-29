@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stomp DXL Builder</title>
+<meta name="description" content="Build Stomp DXL, an unofficial custom firmware for the Line 6 HX Stomp XL, in your browser from your own copy of the official firmware.">
+<link rel="icon" href="../docs/images/avatar.png">
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --text: #1d1e22; --muted: #5d606b; --line: #dcdcd8;
+    --accent: #2f8fd6; --accent-text: #ffffff; --warn-bg: #fff6e0; --warn-line: #e3a52a;
+    --ok: #2e9e52; --bad: #d13c44; --log-bg: #f0f0ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121317; --card: #1b1c21; --text: #e9e9ec; --muted: #a2a5b0; --line: #30323a;
+      --accent: #3d9be0; --accent-text: #ffffff; --warn-bg: #2a2416; --warn-line: #b8862a;
+      --ok: #48c06e; --bad: #ef5a62; --log-bg: #15161a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 56px; }
+  header img { display: block; width: 100%; max-width: 480px; height: auto; margin: 8px 0 18px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent); }
+  .lead { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 14px;
+          margin: 16px 0; }
+  .warn { background: var(--warn-bg); border-color: var(--warn-line); }
+  .warn ul { margin: 6px 0 4px; padding-left: 20px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-text);
+         font-weight: 700; display: grid; place-items: center; font-size: .95rem; margin-top: 1px; }
+  .step > div { min-width: 0; flex: 1; }
+  code { font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer;
+          transition: border-color .15s; }
+  .drop.over, .drop:hover { border-color: var(--accent); }
+  .drop input { display: none; }
+  .file { margin-top: 8px; color: var(--muted); overflow-wrap: anywhere; }
+  label.check { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 12px; cursor: pointer; }
+  label.check input { margin-top: 5px; flex: none; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 11px 20px; cursor: pointer;
+           background: var(--accent); color: var(--accent-text); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 14px 0 6px; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .status { color: var(--muted); min-height: 1.5em; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--muted); }
+  pre { background: var(--log-bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 320px;
+        overflow: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hidden { display: none; }
+  footer { color: var(--muted); font-size: .9rem; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="../docs/images/logo.svg" alt="Stomp DXL" width="640" height="170">
+    <h1>Build Stomp DXL</h1>
+    <p class="lead">Unofficial custom firmware for the Line 6 HX Stomp XL (firmware 3.80.0), not affiliated with or endorsed
+      by Line 6. This page builds it from your own copy of the official firmware, <strong>inside your browser</strong>: your
+      file is not uploaded anywhere. See the <a class="readme" href="../README.md">README</a> for the features.</p>
+  </header>
+
+  <section class="card warn" aria-labelledby="w">
+    <h2 id="w">Before you start</h2>
+    <ul>
+      <li><strong>Back up</strong> your unit with HX Edit (File &gt; Create Backup) and keep the official firmware file.</li>
+      <li>Read <a class="readme" href="../README.md#recovery">Recovery</a> and <a class="readme" href="../README.md#known-limitations">Known limitations</a>.</li>
+      <li>Stomp DXL is experimental and comes with <strong>no warranty</strong>: use it at your own risk.</li>
+      <li><strong>Never share</strong> the built file: it contains Line 6's firmware.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">1</span><div>
+      <h2>Choose the official firmware</h2>
+      <p>The file Line 6 Updater installs: <code>HX_Stomp_XL_v3.80.0_0x103966115.hxf</code>.</p>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose the official firmware file">
+        <input type="file" id="pick" accept=".hxf">
+        Drop the file here, or <a href="#" id="browse">choose it</a>
+        <div class="file" id="file"></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">2</span><div>
+      <h2>Build</h2>
+      <label class="check"><input type="checkbox" id="agree">
+        <span>I have backed up my unit, I have read the warnings, and I install this firmware at my own risk.</span></label>
+      <button id="go" disabled>Build Stomp DXL</button>
+      <div class="bar hidden" id="bar"><div></div></div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <p class="hidden" id="slow">This takes a few minutes. Keep this tab open.</p>
+      <details id="logbox" class="hidden"><summary>Build log</summary><pre id="log"></pre></details>
+    </div></div>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">3</span><div>
+      <h2>Install</h2>
+      <p id="dl" class="hidden"><button id="save">Download the firmware</button></p>
+      <p>Open <strong>Line 6 Updater</strong>, choose your HX Stomp XL, then <strong>Choose File</strong> and select the built
+        <code>.hxf</code>. To go back, install the official file the same way.</p>
+    </div></div>
+  </section>
+
+  <footer>
+    <p>Stomp DXL by FredBend, GPL-3.0. Built on <a href="https://github.com/wisemandenny/hxtra">HXtra</a> (wisemandenny) and
+      <a href="https://github.com/nocaseguy/hx-stomp-nam-lite">hx-stomp-nam-lite</a> (nocaseguy), both GPL-3.0; their tools run
+      here from <code>web/vendor/</code>. Python runs in your browser with <a href="https://pyodide.org">Pyodide</a>.</p>
+  </footer>
+</main>
+<script>
+(function () {
+  var stock = null, result = null, worker = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var drop = $("drop"), pick = $("pick"), go = $("go"), agree = $("agree");
+
+  function ready() { go.disabled = !(stock && agree.checked) || !!worker; }
+  function status(text, kind) { var s = $("status"); s.textContent = text; s.className = "status" + (kind ? " " + kind : ""); }
+  function log(text) { var l = $("log"); l.textContent += text; l.scrollTop = l.scrollHeight; }
+
+  function take(f) {
+    if (!f) return;
+    $("file").textContent = f.name + " (" + (f.size / 1048576).toFixed(1) + " MB)";
+    f.arrayBuffer().then(function (b) { stock = b; result = null; $("dl").classList.add("hidden"); ready(); });
+  }
+  // links to the README: the repository's page on GitHub when this page is its GitHub Pages site (USER.github.io/REPO/web/)
+  var site = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split("/")[1];
+  if (site && repo) {
+    Array.prototype.forEach.call(document.querySelectorAll("a.readme"), function (a) {
+      var hash = a.getAttribute("href").split("#")[1];
+      a.href = "https://github.com/" + site[1] + "/" + repo + (hash ? "#" + hash : "");
+    });
+  }
+
+  $("browse").onclick = function (e) { e.preventDefault(); pick.click(); };
+  drop.onclick = function (e) { if (e.target === drop) pick.click(); };
+  drop.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick.click(); } };
+  pick.onchange = function () { take(pick.files[0]); };
+  drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = function () { drop.classList.remove("over"); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files[0]); };
+  agree.onchange = ready;
+
+  function build(buffer) {
+    worker = new Worker("build-worker.js");
+    ready();
+    $("bar").classList.remove("hidden"); $("slow").classList.remove("hidden"); $("logbox").classList.remove("hidden");
+    $("log").textContent = "";
+    status("Starting…");
+    worker.onmessage = function (e) {
+      var m = e.data;
+      if (m.type === "progress") {
+        $("bar").firstElementChild.style.width = Math.round(100 * (m.step - 1) / m.of) + "%";
+        status("Step " + m.step + " of " + m.of + ": " + m.text);
+      } else if (m.type === "log") {
+        log(m.text);
+      } else if (m.type === "done") {
+        $("bar").firstElementChild.style.width = "100%";
+        result = { name: m.file, blob: new Blob([m.bytes], { type: "application/octet-stream" }) };
+        log("\nMD5 " + m.md5 + (m.pinned ? " (identical to the reference build)" : " (DIFFERENT from the reference build)") + "\n");
+        if (m.pinned) {
+          status("Done: Stomp DXL v" + m.version + ", identical to the reference build. Download it below.", "ok");
+          $("dl").classList.remove("hidden");
+        } else {
+          status("The result differs from the reference build: do not install it. Please report this (see the README).", "bad");
+        }
+        $("slow").classList.add("hidden");
+        worker.terminate(); worker = null; ready();
+      } else if (m.type === "error") {
+        status(m.text, "bad");
+        $("slow").classList.add("hidden");
+        worker.terminate(); worker = null; ready();
+      }
+    };
+    worker.onerror = function (e) {
+      status("The build stopped: " + (e.message || "error") + ".", "bad");
+      worker = null; ready();
+    };
+    worker.postMessage({ type: "build", stock: buffer });
+  }
+  go.onclick = function () { if (stock) build(stock.slice(0)); };
+
+  $("save").onclick = function () {
+    if (!result) return;
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(result.blob);
+    a.download = result.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+  };
+})();
+</script>
+</body>
+</html>

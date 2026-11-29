@@ -1,0 +1,9 @@
+# built firmware contains Line 6's firmware: never commit it
+build/
+*.hxf
+*.l6ia
+*.dfu
+# build dependencies, cloned by the user (third_party/README.md)
+third_party/*/
+__pycache__/
+*.pyc

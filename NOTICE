@@ -1,0 +1,46 @@
+Stomp DXL
+Copyright (C) 2026 FredBend
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed WITHOUT ANY WARRANTY; see LICENSE.
+
+What is not here
+----------------
+No Line 6 firmware, code or data is included or distributed. The build reads
+the user's own copy of the official HX Stomp XL 3.80.0 firmware file and
+changes it on the user's computer; it checks the input's MD5 first. The
+patcher contains the addresses, table layouts and short byte patterns it needs
+to find and check the places it changes. Pictures shown on the unit (narrowed
+footswitch boxes, snapshot badges, strip icons) are generated at build time
+from the user's own firmware file. Firmware built with it contains Line 6's
+firmware and must not be redistributed.
+
+Built on
+--------
+This project is built on two GPL-3.0 projects, used as build dependencies
+(third_party/, not copied into this repository):
+
+- HXtra, https://github.com/wisemandenny/hxtra (Copyright (C) 2026 Derek Bui,
+  per its NOTICE): its tools (m4asm, patch_amp, l6ia, image_store, hxf,
+  patch_click, and the Global Settings engine patch_menu, run by
+  src/menu_xl.py with the XL's addresses), and the features this project
+  ports to the XL from its M4 sources: the BPM display (src/m4/bpm_xl.s), the
+  DSP usage display (src/m4/dsp_meter_xl.s), the metronome
+  (src/m4/metronome_xl.s), long press (src/m4/long_press.s), more snapshots
+  and the preset file keys (src/m4/snaps.s, src/m4/preset_keys.s), and
+  src/m4/menu/strip_xl.s and src/m4/menu/virtual_settings_xl.s (its strip.s
+  and virtual_settings.s with the XL's addresses).
+- hx-stomp-nam-lite, https://github.com/nocaseguy/hx-stomp-nam-lite
+  (Copyright (C) 2026 Derek Bui, per its NOTICE): NAM A2 Lite, the first
+  step of the build.
+
+This project is not affiliated with, endorsed by or supported by the authors
+of HXtra or hx-stomp-nam-lite; please report its bugs here, not to them.
+
+Trademarks
+----------
+Line 6, Helix, HX Stomp, HX Stomp XL and HX Edit are trademarks of Yamaha
+Guitar Group, Inc. This project is not affiliated with, endorsed by or
+supported by Line 6 or Yamaha Guitar Group.
