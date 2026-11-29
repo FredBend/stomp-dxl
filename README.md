@@ -9,6 +9,9 @@ You build it yourself from your own copy of the official firmware, in your brows
 **[build page](https://fredbend.github.io/stomp-dxl/)** (nothing to install) or on your computer: this repository
 contains no Line 6 code or data, and a built firmware must never be shared.
 
+<p align="center"><a href="https://www.youtube.com/watch?v=Rjhsw39w6rs"><img src="https://img.youtube.com/vi/Rjhsw39w6rs/hqdefault.jpg" alt="Stomp DXL: the video" width="480"></a><br>
+<a href="https://www.youtube.com/watch?v=Rjhsw39w6rs">▶ Watch the presentation video</a></p>
+
 > **Version 1.0** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
 > not been tried on other units yet.
 
@@ -136,7 +139,9 @@ Settings are kept through power-off, as the stock ones.
   - switching between a snapshot 1–4 and a snapshot 5–8 can show a brief glitch on the screen;
   - in Stomp mode, a footswitch with a Command Center **Preset** command (its box shows the preset's number above its
     name): the box is laid out for the stock, wider and taller boxes, so the preset's name may run over the box or not
-    read well.
+    read well;
+  - when some presets with a long name load, a black rectangle can hide the end of the name until a footswitch is
+    pressed.
 
 Tip: a footswitch that needs two presses to change snapshot usually has **leftover assignments**: a Command Center
 command whose value differs from one snapshot to another, or blocks assigned to the same switch (hidden behind the
