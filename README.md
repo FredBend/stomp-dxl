@@ -5,8 +5,9 @@ Line 6. *DXL* stands for deluxe XL. I am a guitarist and I made it for the stage
 effect switches, eight snapshots, and a Home screen that shows at a glance what every switch does and which snapshot is
 playing.
 
-You build it yourself, on your computer, from your own copy of the official firmware: this repository contains no Line 6
-code or data, and a built firmware must never be shared.
+You build it yourself from your own copy of the official firmware, in your browser on the
+**[build page](https://fredbend.github.io/stomp-dxl/)** (nothing to install) or on your computer: this repository
+contains no Line 6 code or data, and a built firmware must never be shared.
 
 > **Version 1.0** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
 > not been tried on other units yet.
@@ -145,7 +146,7 @@ snapshot box). Clear the switch's Command Center commands and assign them again.
 
 ### In your browser (nothing to install)
 
-Open the [build page](web/index.html), choose your copy of the official **HX_Stomp_XL_v3.80.0_0x103966115.hxf** and
+Open the **[build page](https://fredbend.github.io/stomp-dxl/)**, choose your copy of the official **HX_Stomp_XL_v3.80.0_0x103966115.hxf** and
 click **Build Stomp DXL**. It runs the same `build.py` inside your browser, in a minute or two: your file is not uploaded
 anywhere. The page then checks that the result is identical, byte for byte, to the reference build, and offers it for
 download.
