@@ -1,4 +1,4 @@
-# Stomp DXL
+<h1 align="center"><img src="docs/images/logo.svg" alt="Stomp DXL" width="560"></h1>
 
 **Unofficial** custom firmware for the **Line 6 HX Stomp XL** (firmware 3.80.0), not affiliated with or endorsed by
 Line 6. *DXL* stands for deluxe XL. I am a guitarist and I made it for the stage: all eight footswitches usable as

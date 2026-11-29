@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Stomp DXL">
+  <title>Stomp DXL</title>
+  <!-- the avatar (GitHub, Ko-fi, the page's icon): logo.svg's screen over DXL. avatar.png (1024) and avatar-512.png come
+       from it (headless Chrome screenshot) -->
+  <rect width="512" height="512" fill="#17181d"/>
+  <g transform="translate(91.9 70) scale(1.45)">
+  <rect x="18" y="16" width="190" height="138" rx="20" fill="#0e0f12" stroke="#3a3d48" stroke-width="3"/>
+  <!-- the snapshot bar and badge: snapshot 8, blue -->
+  <rect x="34" y="28" width="124" height="6" rx="3" fill="#2f8fd6"/>
+  <rect x="164" y="21" width="26" height="20" rx="5" fill="#2f8fd6"/>
+  <text x="177" y="37" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16"
+        font-weight="700" fill="#ffffff">8</text>
+  <!-- the signal chain -->
+  <line x1="40" y1="50" x2="184" y2="50" stroke="#7b797b" stroke-width="2"/>
+    <rect x="34.5" y="44.5" width="11" height="11" rx="2.5" fill="#e0434b"/>
+    <rect x="55.1" y="44.5" width="11" height="11" rx="2.5" fill="#e3a52a"/>
+    <rect x="75.6" y="44.5" width="11" height="11" rx="2.5" fill="#f2d03b"/>
+    <rect x="96.2" y="44.5" width="11" height="11" rx="2.5" fill="#3fbf5f"/>
+    <rect x="116.8" y="44.5" width="11" height="11" rx="2.5" fill="#2fb8a6"/>
+    <rect x="137.4" y="44.5" width="11" height="11" rx="2.5" fill="#2f8fd6"/>
+    <rect x="157.9" y="44.5" width="11" height="11" rx="2.5" fill="#9b59d0"/>
+    <rect x="178.5" y="44.5" width="11" height="11" rx="2.5" fill="#e8558f"/>
+  <!-- the eight switches -->
+  <rect x="34" y="60" width="36" height="40" rx="7" fill="#e0434b"/>
+  <rect x="74" y="60" width="36" height="40" rx="7" fill="#3fbf5f"/>
+  <rect x="114" y="60" width="36" height="40" rx="7" fill="#e3a52a"/>
+  <rect x="154" y="60" width="36" height="40" rx="7" fill="#f2d03b"/>
+  <rect x="34" y="104" width="36" height="40" rx="7" fill="#9b59d0"/>
+  <rect x="74" y="104" width="36" height="40" rx="7" fill="#e8558f"/>
+  <rect x="114" y="104" width="36" height="40" rx="7" fill="#2fb8a6"/>
+  <rect x="154" y="104" width="36" height="40" rx="7" fill="#f4f1e8"/>
+  </g>
+  <text x="256" y="402" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="104"
+        font-weight="700" letter-spacing="2" fill="#3d9be6">DXL</text>
+</svg>
