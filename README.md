@@ -147,37 +147,16 @@ Tip: a footswitch that needs two presses to change snapshot usually has **leftov
 command whose value differs from one snapshot to another, or blocks assigned to the same switch (hidden behind the
 snapshot box). Clear the switch's Command Center commands and assign them again.
 
-## Build
+## Get it
 
-### In your browser (nothing to install)
+Open the **[build page](https://fredbend.github.io/stomp-dxl/)**, choose your copy of the official
+**HX_Stomp_XL_v3.80.0_0x103966115.hxf** (the file Line 6 Updater installs, available from Line 6) and click
+**Build Stomp DXL**. It takes a minute or two, right in your browser: nothing to install, and your file is not uploaded
+anywhere. The page checks the result before offering it for download.
 
-Open the **[build page](https://fredbend.github.io/stomp-dxl/)**, choose your copy of the official **HX_Stomp_XL_v3.80.0_0x103966115.hxf** and
-click **Build Stomp DXL**. It runs the same `build.py` inside your browser, in a minute or two: your file is not uploaded
-anywhere. The page then checks that the result is identical, byte for byte, to the reference build, and offers it for
-download. It also converts your NAM captures for NAM A2 Lite, and explains how to load them, and how to recover.
-
-### On your computer
-
-You need:
-- your copy of the official **HX_Stomp_XL_v3.80.0_0x103966115.hxf** (the file Line 6 Updater installs;
-  MD5 `329e3a26d60d3de1988b6785fa833ee1`);
-- **Python 3.12** and `pip install -r requirements.txt`;
-- **LLVM clang** ([releases](https://github.com/llvm/llvm-project/releases); on Windows the installer's default
-  `C:\Program Files\LLVM\bin\clang.exe` is found, elsewhere set `HX_CLANG` to clang's path if needed);
-- the two projects it builds on, cloned into `third_party/` (see [third_party/README.md](third_party/README.md)).
-
-Then:
-
-```sh
-python build.py path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf
-```
-
-The firmware is written to `build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v1.0.hxf` (`-o` to choose another name). The build is
-reproducible: the same inputs give the same file, byte for byte (MD5 `fed8bec75c648ae07d033adb64a23c33` for v1.0),
-from the build page as from `build.py`.
+The same page converts your NAM captures for NAM A2 Lite, shows how to load them, and how to recover.
 
 ## Install
-
 1. **Back up** with HX Edit (File > Create Backup).
 2. Open **Line 6 Updater**, choose your HX Stomp XL, then **Choose File** and select the built `.hxf`.
 3. After the restart, check a preset or two. Presets saved with Stomp DXL load on the official firmware too.
@@ -201,8 +180,34 @@ limited, so replies may take a while, and not every request can be taken on. Tha
 
 ## Development
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): the layout of `src/`, running a build from the unit's RAM without
-installing it, the tests, and the address maps in `research/`.
+**For developers only.** You do not need any of this to use Stomp DXL: the [build page](https://fredbend.github.io/stomp-dxl/)
+does it all. This is for those who want to change the code, or to check that the page gives the same file as the
+published sources.
+
+<details>
+<summary><b>Building from source, on your computer</b></summary>
+
+You need:
+- your copy of the official **HX_Stomp_XL_v3.80.0_0x103966115.hxf** (MD5 `329e3a26d60d3de1988b6785fa833ee1`);
+- **Python 3.12** and `pip install -r requirements.txt`;
+- **LLVM clang** ([releases](https://github.com/llvm/llvm-project/releases); on Windows the installer's default
+  `C:\Program Files\LLVM\bin\clang.exe` is found, elsewhere set `HX_CLANG` to clang's path if needed);
+- the two projects it builds on, cloned into `third_party/` (see [third_party/README.md](third_party/README.md)).
+
+Then:
+
+```sh
+python build.py path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf
+```
+
+The firmware is written to `build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v1.0.hxf` (`-o` to choose another name). The build is
+reproducible: the same inputs give the same file, byte for byte (MD5 `fed8bec75c648ae07d033adb64a23c33` for v1.0),
+from the build page as from `build.py`, which the page itself runs in the browser.
+
+</details>
+
+More in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): the layout of `src/`, the build page and its cache, running a build
+from the unit's RAM without installing it, the tests, and the address maps in `research/`.
 
 ## How this was made
 
@@ -225,8 +230,14 @@ please consider supporting their author too.
 
 Stomp DXL is free software under the **GNU GPL v3 or later** ([LICENSE](LICENSE)). It is built on
 [HXtra](https://github.com/wisemandenny/hxtra) and [hx-stomp-nam-lite](https://github.com/nocaseguy/hx-stomp-nam-lite),
-both GPL-3.0: thank you to their author, whose tools and research made this possible. It is not affiliated with them:
+both GPL-3.0: thank you to their authors, whose tools and research made this possible. It is not affiliated with them:
 report its bugs here. Details in [NOTICE](NOTICE).
+
+The [build page](https://fredbend.github.io/stomp-dxl/) follows their own build pages
+([HXtra's](https://wisemandenny.github.io/hxtra/web/), [hx-stomp-nam-lite's](https://nocaseguy.github.io/hx-stomp-nam-lite/web/)):
+the idea of building in the browser with the projects' own Python tools run by Pyodide, the M4 code prepared in advance
+since a browser has no assembler, and the page's steps (convert your captures, load and play them, recovery, questions).
+The capture converter is hx-stomp-nam-lite's own, and the capture and recovery instructions are adapted from both pages.
 
 Line 6, HX Stomp, HX Stomp XL and HX Edit are trademarks of Yamaha Guitar Group, Inc. This project is not affiliated with,
 endorsed by or supported by Line 6 or Yamaha Guitar Group. **Use at your own risk.**

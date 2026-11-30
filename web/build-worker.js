@@ -6,6 +6,9 @@
 // reads: ours from the repository (../src, ../build.py), the GPL-3.0 tools of HXtra and hx-stomp-nam-lite from vendor/.
 // The result's MD5 is checked against the reference build's, pinned in webcache.json.
 //
+// Modelled on the web/firmware-worker.js of HXtra (wisemandenny) and hx-stomp-nam-lite (nocaseguy), GPL-3.0: Pyodide from
+// jsDelivr, the repository's Python scripts run in place, and the M4 code taken from a cache made at release time.
+//
 // in:  {type: "build", stock: ArrayBuffer}
 // out: {type: "progress", step, of, text} | {type: "log", text} | {type: "done", file, bytes, md5, pinned} | {type: "error", text}
 
