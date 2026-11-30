@@ -9,6 +9,21 @@
 .equ EDIT_LAYOUT, 0x28dc4731        @ (view): the Edit view's block row placed (Stomp 0x28dc1634)
 .equ EDIT_PICS,   0x28dc49ed        @ (view): and its pictures set from the block model (Stomp 0x28dc18f0)
 
+.equ PR_LINE1_RET, 0x28dcb8da + 5   @ the Preset command box's setPos calls (box code 0x28dcb74e..), their return addresses:
+.equ PR_LINE2_RET, 0x28dcb8ee + 5   @ name line 1 (+0x31), line 2 (+0x1b)
+
+.thumb_func
+.global tc_pr_line2_fit
+tc_pr_line2_fit:                    @ in place of a Preset command box's second name line fit (0x28dcb89c: name, out, font,
+    push {r0, r1, r2, r3, lr}       @ width, [sp] length): the stock box's width, so "STOMP DXL" ran over the narrow box
+    bl tc_grid                      @ (test 104). In grid mode the narrow box's, less a margin
+    cbz r0, 1f
+    movs r0, #BOX_W - 6
+    str r0, [sp, #12]
+1:  pop {r0, r1, r2, r3, lr}
+    ldr r12, =NAME_FIT
+    bx r12
+
 tc_row_shift:                       @ r0 box 0..5 -> r0 how far down its row moves in grid mode
     cmp r0, #3
     ite lo
@@ -21,7 +36,8 @@ tc_row_shift:                       @ r0 box 0..5 -> r0 how far down its row mov
 tc_textpos:                         @ setPos in the box code (text widget, x, y): a box text in grid mode goes down with its row
     push {r0, r1, r2, lr}
     bl tc_grid
-    cbz r0, 9f
+    cmp r0, #0
+    beq 9f
     ldr r0, [sp]
     ldr r1, =PNAME                  @ the preset name (the name update 0x28dcac00 puts it at 197): the smaller name's place
     cmp r0, r1
@@ -47,14 +63,25 @@ tc_textpos:                         @ setPos in the box code (text widget, x, y)
     bhs 9f
 1:  movs r0, #0x30                  @ (test 100 also centred lines 1-2 here: wrong for the Preset command box's number,
     udiv r0, r1, r0                 @ undone) the box
+    mov r3, r0                      @ r3: the box (tc_row_shift keeps r1..r3)
     bl tc_row_shift
     subs r0, #TEXT_ADJ              @ lower with the box, less half the height it lost: centred in it
+    ldr r2, [sp, #12]               @ the caller: a Preset command box stacks its number and two name lines for a 70 px box
+    ldr r1, =PR_LINE1_RET           @ (0x46, 0x31, 0x1b): in our 62 px box the second line fell off its foot (user,
+    cmp r2, r1                      @ 2026-11-30, "015 / Keep- / Clean"): the lines closer, 18 px apart under the number
+    it eq
+    subeq r0, r0, #1                @ (test 104: line 2 touched line 1, with room under it: line 1 up 1, line 2 up 4)
+    ldr r1, =PR_LINE2_RET
+    cmp r2, r1
+    it eq
+    subeq r0, r0, #4
     ldr r1, [sp, #8]
     subs r1, r1, r0
     str r1, [sp, #8]
-9:  pop {r0, r1, r2, lr}
+9:  pop {r0, r1, r2, lr}                @ (its number, the small text, is placed by tc_layout, box_grid.s)
     ldr r12, =TEXT_POS
     bx r12
+.ltorg                              @ (tc_textpos's constants, within its loads' reach)
 
 @ The chain row, as the HX Stomp's own Home screen draws its signal flow (user, 2026-11-28): 13 px block thumbs
 @ (Block_*Thumb, thumb_map.inc), a round input and output (Block_InputOutputThumb), a grey line along each path under
@@ -96,6 +123,7 @@ tc_textpos:                         @ setPos in the box code (text widget, x, y)
 .thumb_func
 .global tc_dirty_pos
 tc_dirty_pos:                       @ in place of the name update's setPos of the "edited" marker (0x28dca09c, image
+ch_dirty_pos:                       @ (local alias, for tc_fit's call)
     push {r0, r1, r2, lr}           @ widget VIEW + 0xb90, after the name, at its y 197). In grid mode a long name would
     bl tc_grid                      @ put it under the snapshot badge: beside the preset number instead, 6 px after it
     cbz r0, 9f
@@ -115,6 +143,7 @@ tc_dirty_pos:                       @ in place of the name update's setPos of th
     ldr r12, =IMG_POS
     bx r12
 
+.equ MARKER,      VIEW + 0xb90      @ the "edited" marker, an image widget (node at +0x20)
 .equ NAME_FIT,    0x28d99535        @ (name, out, font, width, [sp] length): the name cut to fit width in font
 .equ NAME_FONT,   5                 @ the name's font in grid mode (tc_titles): 41 Lite (35 Bold broke the name: test 69)
 .equ NAME_SMALL,  3                 @ 28 Lite, for a name 41 Lite cannot show whole
@@ -161,22 +190,57 @@ tc_fit:                             @ in place of the two name updates' calls of
     blx r12
     mov r7, r0
     movs r1, #NAME_SMALL
-2:  adr.w r0, tc_name_font_now
-    strb r1, [r0]
+2:  adr.w r0, tc_name_font_now      @ Only what changes is set. This runs outside the widget lock (the preset load's name
+    ldrb r2, [r0]                   @ update takes it after), and setting the same font or place again while a paint ran
+    strb r1, [r0]                   @ left a black rectangle over a long name's end on the installed firmware, never in RAM
+    cmp r2, r1                      @ (user, 2026-11-30: preset changes; v1.0, test 105)
+    beq 4f
     ldr r0, =PNAME
     ldr r3, =TEXT_ALIGN             @ [+0x18]: the font
     blx r3
-    bl tc_grid                      @ in grid mode its place with it: the update's own setPos came later, and between the two
+4:  bl tc_grid                      @ in grid mode its place with it: the update's own setPos came later, and between the two
     cbz r0, 3f                      @ a paint showed the new font at the old height (user, 2026-11-29: long <-> short names)
     bl tc_name_y
     mov r2, r1
     ldr r0, =PNAME
-    movs r1, #160
+    ldr r3, [r0, #0xc]              @ (its x, y at +8, +0xc)
+    cmp r3, r2
+    bne 5f
+    ldr r3, [r0, #8]
+    cmp r3, #160
+    beq 6f
+5:  movs r1, #160
     ldr r3, =TEXT_POS
     blx r3
+6:  ldr r0, =MARKER                 @ and the "edited" marker beside the number now: the preset load's name update
+    ldr r1, [r0, #0x10]             @ (0x28dcac00) shows or hides it without placing it, so it kept the stock place after a
+    cmp r1, #PNUM_Y                 @ short name (once: then it stays beside the number, at y PNUM_Y)
+    beq 3f
+    movs r1, #0
+    movs r2, #0
+    bl ch_dirty_pos
 3:  mov r0, r7
     add sp, #8
     pop {r4, r5, r6, r7, r8, pc}
+
+tc_name_twice:                      @ (paint's start, under the lock) a name drawn by the last paint is drawn once more: on the
+    push {r4, lr}                   @ installed firmware, never in RAM, a preset change drew the new name clipped to the old
+    bl tc_grid                      @ one's place, its end missing ("NAM NGL+MSA PH" after "FURIES JCM", "DEMO STOMP D" with
+    cbz r0, 9f                      @ half its "XL") until a footswitch drew it again (user, 2026-11-30, tests 105, 106)
+    ldr r0, =PNAME
+    ldr r0, [r0, #0x2c]             @ its node: +0x24 dirty
+    cbz r0, 9f
+    adr.w r1, tc_name_font_now + 1  @ (the byte after the font: "draw it again")
+    ldrb r2, [r1]
+    cbz r2, 1f
+    movs r2, #0
+    strb r2, [r1]
+    movs r2, #1
+    strb r2, [r0, #0x24]
+    b 9f
+1:  ldrb r2, [r0, #0x24]            @ drawn in this paint: once more in the next
+    strb r2, [r1]
+9:  pop {r4, pc}
 
 tc_name_font:                       @ -> r1 the name's font in grid mode (41 Lite, or 28 Lite for a long name); r0 kept
     adr.w r1, tc_name_font_now

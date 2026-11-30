@@ -30,6 +30,7 @@
 .equ TOP_SHIFT,   23                @ grid mode: the top row's box 150 -> 127 (62 px high, 3 px gap), its texts with it
 .equ BOTTOM_SHIFT, 12               @ the bottom row's 74 -> 62
 .equ ROW_PITCH,   76 - TOP_SHIFT + BOTTOM_SHIFT
+.equ PR_NUM_UP,   5                 @ grid: the small text (a Preset command box's number) this much higher (test 103)
 
 tc_grid:                            @ -> r0 1 while the boxes take the grid: Stomp footswitch mode
     adr.w r0, tc_obj
@@ -285,6 +286,8 @@ tc_layout:                          @ the label update's last call: the boxes to
     mov r3, r0
     pop {r0, r1, r2}
     subs r2, r2, r3
+    add.w r1, r9, #HALF_W           @ grid: centred in its box (the stock table's x, scaled, left the Preset command box's
+    adds r2, #PR_NUM_UP             @ number off the box: tests 102, 103), and higher, clear of the name's first line
 6:  ldr r3, =TEXT_POS
     blx r3
     adds r4, #1

@@ -100,6 +100,10 @@ snaps_cross:                        @ (manager, index, index being left): the ot
     add.w r0, r4, #4
     ldr r3, =SN_UNLOCK
     blx r3
+    ldr r0, =VIEW                   @ the boxes left alone while select runs (the flag the stock paint honours): a paint
+    ldrb r7, [r0, #3]               @ meanwhile showed the stand-in record and the blocks' states half done, a flicker
+    movs r1, #1                     @ and a late on/off across banks (user, 2026-11-30); the redraw below paints them once
+    strb r1, [r0, #3]
     mov r0, r4
     mov r1, r5
     ldr r3, =SN_SELECT
@@ -115,6 +119,8 @@ snaps_cross:                        @ (manager, index, index being left): the ot
     add.w r0, r4, #4
     ldr r3, =SN_UNLOCK
     blx r3
+    ldr r0, =VIEW                   @ the boxes painted again, as they were before
+    strb r7, [r0, #3]
     movs r0, #1
     movs r1, #0
     ldr r3, =SN_REDRAW

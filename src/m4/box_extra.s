@@ -483,7 +483,8 @@ tc_paint_pre:                       @ the main view's paint, its first call (the
     ldr r3, =VIEW
     ldrb r3, [r3, #3]               @ the stock paint leaves the boxes alone while this is set
     cbnz r3, 9f
-    mov r8, r4
+    bl tc_name_twice                @ (box_chain.s) a new preset name drawn twice: before the chain's erase pass, which reads
+    mov r8, r4                      @ the name's dirty mark
     movs r5, #0
 1:  mov r0, r5
     bl tc_ebase

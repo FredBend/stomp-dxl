@@ -44,6 +44,10 @@ def hook(uc, addr, size, _):
     elif name == 'SELECT':
         uc.mem_write(MGR + CUR, bytes([r1]))
         uc.reg_write(UC_ARM_REG_R0, 7)
+        boxes_held.append(uc.mem_read(0x2812b5e8 + 3, 1)[0])
+
+
+boxes_held = []
 
 
 u.hook_add(UC_HOOK_CODE, hook, begin=0x28d00000, end=0x28efffff)
@@ -87,7 +91,10 @@ u.mem_write(MGR + CUR, b'\x02')
 call('tc_snap_goto', MGR, 1)
 check('snapshot 2 from 3, bank A: stock select(1)', [(c[0], c[2]) for c in calls if c[0] == 'SELECT'], [('SELECT', 1)])
 u.mem_write(MGR + CUR, b'\x02')
+boxes_held.clear()
 got = call('tc_snap_goto', MGR, 5)                  # snapshot 6 from snapshot 3
+check('  across banks: the boxes held (view +3) during select, released after (one paint, no flicker)',
+      (boxes_held, u.mem_read(0x2812b5e8 + 3, 1)[0]), ([1], 0))
 sel = [c for c in calls if c[0] == 'SELECT']
 check('snapshot 6 from 3: one select(1), from record 0 standing for snapshot 3', [(c[2], c[4]) for c in sel], [(1, 0)])
 check('  bank B made: four default records', [c[0] for c in calls].count('REC_INIT'), 4)

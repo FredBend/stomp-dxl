@@ -227,7 +227,17 @@ tc_badge_paint:                     @ (ctx r0, erase 1 / draw 0 in r1)
     mov r6, r1
     adr.w r5, tc_badge
     cbz r6, 1f
-    ldr r0, [r5, #B_IMG + 0x20]     @ either dirty: both. Erasing the digit alone blacks its rectangle, which only the
+    ldr r0, =MARKER                 @ the "edited" marker dirty: its erase may black where it was, at a long name's end
+    ldr r0, [r0, #0x20]             @ (user, 2026-11-30), so the name is drawn again too
+    cbz r0, 5f
+    ldrb r0, [r0, #0x24]
+    cbz r0, 5f
+    ldr r0, =PNAME
+    ldr r0, [r0, #0x2c]
+    cbz r0, 5f
+    movs r1, #1
+    strb r1, [r0, #0x24]
+5:  ldr r0, [r5, #B_IMG + 0x20]     @ either dirty: both. Erasing the digit alone blacks its rectangle, which only the
     ldr r1, [r5, #B_TEXT + 0x2c]    @ camera, drawn again, fills back in
     ldrb r2, [r0, #0x24]
     ldrb r3, [r1, #0x24]

@@ -118,6 +118,7 @@ NAME_FIT_CALLS = (0x28dcac5e, 0x28dca03c)   # both name updates: the name cut to
 LINE1_TEXT_CALLS = (0x28dcbf68, 0x28dcbb8c,    # (2 lines) box fill / snapshot painter: setText of a box's first line
                     0x28dcc0e0, 0x28dcbd8c) # (1 line: "Autofilter") the same two's single-line case -> tc_line1_text # box fill / snapshot painter: setText of a box's first line -> tc_line1_text
 EDIT_NAME_FIT = 0x28dc50d6                 # the Edit view's preset name fit (font 3, 250 px less the marker) -> dm_name_fit
+PR_LINE2_FIT = 0x28dcb89c                  # a Preset command box's second name line fit (stock width) -> tc_pr_line2_fit
 CC69_RANGE = 0x28d9e390                     # cmp r1, #3 (values 0..3): -> #7
 CC69_VALUE = 0x28d9e4e6                     # the value path's bl 0x28d98c34 (the manager)
 CC69_SELECT = 0x28d9e3d0                    # b.w select
@@ -492,6 +493,7 @@ def main(stock, out):
     for a in LAYOUT_TEXT_POS:
         put(a, branch(a, addr['tc_keep_text_pos'], True), branch(a, TEXT_POS, True))
     put(EDIT_NAME_FIT, branch(EDIT_NAME_FIT, addr['dm_name_fit'], True), branch(EDIT_NAME_FIT, 0x28d99534, True))
+    put(PR_LINE2_FIT, branch(PR_LINE2_FIT, addr['tc_pr_line2_fit'], True), branch(PR_LINE2_FIT, 0x28d99534, True))
     for a in LINE1_TEXT_CALLS:              # a word cut in a box's first line ends with a dot (grid mode)
         put(a, branch(a, addr['tc_line1_text'], True), branch(a, 0x28e2adc8, True))
     for a in NAME_FIT_CALLS:                # the name fitted in its smaller font (grid mode)

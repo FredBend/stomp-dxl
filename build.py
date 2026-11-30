@@ -16,7 +16,7 @@ import os
 import subprocess
 import sys
 
-VERSION = '1.0'                                     # Stomp DXL's version: 1.1, 1.2... for fixes, 2.0 for a big change
+VERSION = '1.1'                                     # Stomp DXL's version: 1.1, 1.2... for fixes, 2.0 for a big change
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
 STOCK_MD5 = '329e3a26d60d3de1988b6785fa833ee1'      # HX_Stomp_XL_v3.80.0_0x103966115.hxf

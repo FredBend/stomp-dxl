@@ -164,7 +164,10 @@ check('grid image x, y', img[:6], [(1, 127), (81, 127), (161, 127), (1, 62), (81
 check('grid line 1 centres', [x for w, x, y in txt if VIEW + 0x228 <= w < VIEW + 0x348], [40, 120, 200, 40, 120, 200])
 t3 = [(x, y) for w, x, y in txt if VIEW + 0x718 <= w < VIEW + 0x838]
 check('grid small text x', [x for x, y in t3[0::2]], [0, 98, 193, 0, 98, 193])
-check('grid small text y (its row, lower)', [y for x, y in t3[1::2]], [123, 123, 123, 58, 58, 58])
+check('grid small text y (its row, lower; 5 px up, clear of line 1: test 103)', [y for x, y in t3[1::2]],
+      [128, 128, 128, 63, 63, 63])
+check('grid small text, finally: centred in its box (a Preset command box\'s number, off its box in tests 102, 103)',
+      [x for x, y in t3[1::2]], [40, 120, 200, 40, 120, 200])
 check('texts keep y', [y for w, x, y in txt if VIEW + 0x4a0 <= w < VIEW + 0x5c0], [100, 100, 100, 24, 24, 24])
 check('tail call', r.calls[-1][0], 'LU_TAIL')
 NOT_EXTRA = lambda w: w == AT + sym['tc_badge'] or AT + sym['tc_chain'] <= w < AT + sym['tc_chain'] + 13 * 0x4c
@@ -354,14 +357,17 @@ def fit_hook(uc, addr, size, _):
     elif name == 'STRLEN':
         uc.reg_write(UC_ARM_REG_R0, len(cstr(uc.reg_read(UC_ARM_REG_R0))))
 u.hook_add(UC_HOOK_CODE, fit_hook, begin=0x28d99534, end=0x28e2ae40)
-for text, font, y in ((b'Clean Tone', 5, 203), (b'ABCDEFGHIJKLMNOP', 3, 203 - 6)):
+for text, font, y in ((b'Clean Tone', None, 203), (b'ABCDEFGHIJKLMNOP', 3, 203 - 6)):   # None: 41 Lite already, not set
+    # again (only what changes is set: outside the lock, a repeat while a paint ran blacked a long name's end, 2026-11-30)
     u.mem_write(FIT_SRC, text + b'\0')
     r.call('tc_fit', FIT_SRC, FIT_DST, 5, 320)
     fonts = [c[2] for c in r.calls if c[0] == 'FONT' and c[1] == VIEW + 0xacc]
     check(f'  {text.decode()!r}: placed with its font, at once', [(c[2], c[3]) for c in r.calls if c[0] == 'TEXT_POS' and c[1] == VIEW + 0xacc], [(160, y)])
+    check(f'  {text.decode()!r}: the "edited" marker moved beside the number (y 238), off the name',
+          [c[3] for c in r.calls if c[0] == 'IMG_POS' and c[1] == VIEW + 0xb90], [238])
     r.call('tc_textpos', VIEW + 0xacc, 160, 197)
     check(f'name {text.decode()!r}: whole, font {font}, at y {y}',
-          (cstr(FIT_DST), fonts, [c[3] for c in r.calls if c[0] == 'TEXT_POS']), (text, [font], [y]))
+          (cstr(FIT_DST), fonts, [c[3] for c in r.calls if c[0] == 'TEXT_POS']), (text, [font] if font else [], [y]))
 mode(1)                                     # Preset mode: the same choice (it ran off both edges there), the stock width,
 for text, font in ((b'Clean Tone', 5), (b'ABCDEFGHIJKLMNOP', 3)):   # the place left to the stock update
     u.mem_write(FIT_SRC, text + b'\0')
@@ -375,6 +381,14 @@ r.call('tc_fit', FIT_SRC, FIT_DST, 5, 320)
 # the name drawn again (its erase blacks the chain's top): the chain's nodes marked to be drawn again too
 PNODE = 0x2000a200
 u.mem_write(VIEW + 0xacc + 0x2c, struct.pack('<I', PNODE))
+seq = []                                    # a new name drawn twice: the next paint draws it once more, then no more
+for dirty in (1, 0, 0):
+    u.mem_write(PNODE + 0x24, bytes([dirty]))
+    r.call('tc_name_twice')
+    seq.append(u.mem_read(PNODE + 0x24, 1)[0])
+check('a preset change: the name drawn by a paint, drawn again by the next only', seq, [1, 1, 0])
+
+
 def chain_nodes(dirty=None):
     nodes = [AT + sym['tc_chain'] + k * CSZ + 0x24 for k in range(13)] + \
             [AT + sym['tc_lines'] + k * (0x1c + 0x28) + 0x1c for k in range(2)]

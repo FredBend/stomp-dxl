@@ -12,8 +12,8 @@ contains no Line 6 code or data, and a built firmware must never be shared.
 <p align="center"><a href="https://www.youtube.com/watch?v=Rjhsw39w6rs"><img src="https://img.youtube.com/vi/Rjhsw39w6rs/hqdefault.jpg" alt="Stomp DXL: the video" width="480"></a><br>
 <a href="https://www.youtube.com/watch?v=Rjhsw39w6rs">▶ Watch the presentation video</a></p>
 
-> **Version 1.0** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
-> not been tried on other units yet.
+> **Version 1.1** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
+> not been tried on other units yet. See [What's new](#whats-new).
 
 > [!WARNING]
 > **Back up before you install.** Before installing Stomp DXL, make a full backup of your unit with HX Edit
@@ -30,6 +30,18 @@ contains no Line 6 code or data, and a built firmware must never be shared.
 > **Use at your own risk.** Stomp DXL is unofficial, experimental firmware, provided "as is", without warranty of
 > any kind (GNU GPL v3, sections 15 and 16). Installing modified firmware may void your warranty. I accept no liability
 > for any damage, loss of data, or other consequence of building, installing or using it.
+
+## What's new
+
+**1.1**
+- Switching between a snapshot 1–4 and a snapshot 5–8 no longer flickers, and the blocks' on/off show at once.
+- Footswitches with a Command Center **Preset** command: the preset's number is centred in its box and the name fits
+  inside it, on two lines.
+- A long preset name no longer stays cut off after a preset change.
+- The [build page](https://fredbend.github.io/stomp-dxl/) can now try the firmware from RAM without installing it, convert
+  NAM captures, and explains how to load them, how to recover, and more.
+
+**1.0**: first public version.
 
 ## Why
 
@@ -135,13 +147,10 @@ Settings are kept through power-off, as the stock ones.
 - **The boxes are narrower** than the stock ones (four columns instead of three): about seven or eight characters per line
   fit; give your snapshots and blocks short names.
 - A footswitch that has a long press acts on its **release** (the hold has to be told from a click).
-- **Known display glitches**, harmless, to be improved later:
-  - switching between a snapshot 1–4 and a snapshot 5–8 can show a brief glitch on the screen;
-  - in Stomp mode, a footswitch with a Command Center **Preset** command (its box shows the preset's number above its
-    name): the box is laid out for the stock, wider and taller boxes, so the preset's name may run over the box or not
-    read well;
-  - when some presets with a long name load, a black rectangle can hide the end of the name until a footswitch is
-    pressed.
+- **Known display glitch**, harmless: when a preset with a long name loads, the end of its name can be hidden for a
+  split second before it shows whole.
+- A footswitch with a Command Center **Preset** command shows the preset's number and its name on two lines; a long name
+  is cut to fit the narrow box.
 
 Tip: a footswitch that needs two presses to change snapshot usually has **leftover assignments**: a Command Center
 command whose value differs from one snapshot to another, or blocks assigned to the same switch (hidden behind the
@@ -200,8 +209,8 @@ Then:
 python build.py path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf
 ```
 
-The firmware is written to `build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v1.0.hxf` (`-o` to choose another name). The build is
-reproducible: the same inputs give the same file, byte for byte (MD5 `fed8bec75c648ae07d033adb64a23c33` for v1.0),
+The firmware is written to `build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v1.1.hxf` (`-o` to choose another name). The build is
+reproducible: the same inputs give the same file, byte for byte (MD5 `9294c07b56179ad26797fbb006e65a2f` for v1.1),
 from the build page as from `build.py`, which the page itself runs in the browser.
 
 </details>
