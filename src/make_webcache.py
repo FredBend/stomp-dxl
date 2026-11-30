@@ -45,8 +45,13 @@ if _log:
     sys.addaudithook(_hook)
     atexit.register(_write)
 '''
-# files of the dependencies the page runs itself: nam-lite's .nam -> .wav converter (web/index.html, step 4)
-PAGE_ASSETS = (('hx-stomp-nam-lite', 'web/nam2ir-core.js'),)
+# files of the dependencies the page runs itself: nam-lite's .nam -> .wav converter (web/index.html, step 4), and HXtra's
+# RAM run: its WebUSB driver and its RAM loader (HXtra's own program, src/ramboot, already published in its repository)
+PAGE_ASSETS = (('hx-stomp-nam-lite', 'web/nam2ir-core.js'), ('hxtra', 'web/ramrun.js'),
+               ('hxtra', 'tools/ramboot/firmware-ramboot.dfu'))
+# files the page's worker runs besides the build (not read by build.py): the RAM run's plan
+WORKER_EXTRA = (('hxtra', 'tools/hxf_ram.py'), ('hxtra', 'tools/ramboot/ramboot-hook.bin'))   # (the hook: HXtra's own
+#                                                                       704-byte program, src/ramboot/ramboot_hook.c)
 # the cache's check: a capstone that cannot load, and no clang
 NO_CAPSTONE = 'raise ImportError("no capstone in the web build")\n'
 
@@ -99,6 +104,7 @@ def main():
         for d, _, names in os.walk(webcache.M4):        # the whole of src/m4: webcache checks it (m4_digest)
             ours.update(os.path.relpath(os.path.join(d, n), ROOT).replace(os.sep, '/') for n in names
                         if n.endswith(('.s', '.inc')))
+        theirs.update(WORKER_EXTRA)
         for name in set(deps.values()):
             for lic in ('LICENSE', 'LICENSE.md', 'COPYING'):
                 base = next(b for b, n in deps.items() if n == name)
@@ -111,7 +117,8 @@ def main():
                 shutil.rmtree(os.path.join(VENDOR, name))
         for name, rel in sorted(theirs):
             base = next(b for b, n in deps.items() if n == name)
-            if rel.endswith(('.hxf', '.l6ia', '.dfu', '.bin')) or os.path.getsize(os.path.join(base, rel)) > 1 << 20:
+            if ((rel.endswith(('.hxf', '.l6ia', '.dfu', '.bin')) and (name, rel) not in WORKER_EXTRA)
+                    or os.path.getsize(os.path.join(base, rel)) > 1 << 20):
                 sys.exit(f'make_webcache: {name}/{rel} looks like firmware data, not a source: refusing to copy it')
             dst = os.path.join(VENDOR, name, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)

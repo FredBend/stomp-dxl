@@ -53,6 +53,10 @@ python -m http.server 8000
 then open http://localhost:8000/web/. On GitHub Pages (Settings > Pages > Deploy from a branch, `main`, `/ (root)`), the
 page is at `https://<user>.github.io/<repository>/web/`; `.nojekyll` keeps Pages from dropping `__init__.py`.
 
+The page's optional RAM run (step 3) uses HXtra's `web/ramrun.js` and RAM loader, copied to `web/vendor/hxtra/` by
+`make_webcache.py` (`PAGE_ASSETS`, `WORKER_EXTRA`); after a build that matches the reference MD5, the worker runs HXtra's
+`tools/hxf_ram.py plan` to make the regions it sends.
+
 ## Running a build from RAM
 
 A build can run from the unit's RAM without being installed: nothing is written to the unit, and a power cycle brings the

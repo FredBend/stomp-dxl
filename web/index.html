@@ -82,6 +82,12 @@
   .faq details { border-top: 1px solid var(--line); margin: 0; padding: 10px 0; }
   .faq summary { color: var(--text); font-weight: 600; }
   .faq details p { margin: 8px 0 2px; }
+  details.ram { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 4px 0 14px; }
+  details.ram > summary { color: var(--text); }
+  details.ram[open] > summary { margin-bottom: 10px; }
+  details.trouble { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px;
+                    padding: 8px 12px; margin: 12px 0 10px; }
+  details.trouble > summary { color: var(--text); }
   footer { color: var(--muted); font-size: .9rem; margin-top: 28px; }
 </style>
 </head>
@@ -134,6 +140,67 @@
     <div class="step"><span class="num">3</span><div>
       <h2>Install it with Line 6 Updater</h2>
       <p id="dl" class="hidden"><button id="save">Download the firmware</button></p>
+
+      <details class="ram" id="ramrun">
+        <summary><strong>Optional: try it first from RAM, without installing</strong> (advanced)</summary>
+        <script>if (location.hash === "#ramrun") document.currentScript.parentNode.open = true;</script>
+        <p>This runs the firmware you just built from the unit's memory, for one session. Nothing is written to the
+          HX Stomp XL: turn it off and on, and it starts the installed firmware again, as before.</p>
+        <p><strong>Before you start</strong></p>
+        <ul>
+          <li>Your HX Stomp XL has <strong>Line 6's official firmware 3.80.0</strong> installed (or this same Stomp DXL
+            version), not another custom firmware: the run relies on it, and the page cannot check it on the XL.</li>
+          <li>Use <strong>Chrome or Edge</strong> on a computer (WebUSB). Quit <strong>HX Edit</strong> and
+            <strong>Line 6 Updater</strong>: they hold the USB connection.</li>
+          <li>What you change during the run (presets, settings, imported IRs) is <strong>gone</strong> when you turn the
+            unit off: import your captures with the installed firmware first. Knobs can react slowly in a RAM run; an
+            installed firmware does not.</li>
+        </ul>
+        <p><strong>Run it</strong></p>
+        <ol>
+          <li>Connect the HX Stomp XL with USB, turn it on, and click <strong>Run from RAM</strong>. Pick the HX Stomp XL
+            in the browser's list.</li>
+          <li>As the unit restarts, the page asks twice more: each time, click <strong>Continue</strong> and pick the device
+            the browser lists (first the unit in update mode, then the RAM loader, an unknown device 1209:0001).</li>
+          <li>If the unit is not in the first list, turn it off, hold <strong>Page ›</strong> while you turn it on (dark
+            screen), and click Run from RAM again.</li>
+        </ol>
+        <p><button id="ramgo" disabled>Run from RAM</button> <button id="ramnext" class="hidden">Continue</button></p>
+        <div class="bar hidden" id="rambar"><div></div></div>
+        <div class="status" id="ramstatus" aria-live="polite">Build the firmware in step 2 first: the run uses it.</div>
+        <details id="ramlogbox" class="hidden"><summary>RAM run log</summary><pre id="ramlog"></pre></details>
+        <details class="trouble" id="ramhelp">
+        <summary><strong>It doesn't work?</strong> The list is empty at the RAM loader step (Windows)</summary>
+        <p>On a Mac, nothing needs installing. On Windows, the first time, Windows may have no driver for the RAM loader,
+          so the browser's list is empty at that step (the page then says no device was chosen). Install the WinUSB driver
+          for it once, with <a href="https://zadig.akeo.ie/">Zadig</a>:</p>
+        <ol>
+          <li>Leave the unit as it is (dark screen, RAM loader running), and open Zadig.</li>
+          <li>Menu <strong>Options › List All Devices</strong>, then pick the device whose <strong>USB ID is 1209 0001</strong>.
+            Check the ID: never change the driver of another device.</li>
+          <li>Choose <strong>WinUSB</strong> and click <strong>Install Driver</strong> (or Replace Driver).</li>
+          <li>Back here, click <strong>Run from RAM</strong> again: the page picks up from the RAM loader.</li>
+        </ol>
+        <p><strong>No Zadig?</strong> (it may not install on every computer) Windows' <strong>Device Manager</strong> does the
+          same:</p>
+        <ol>
+          <li>With the RAM loader running (dark screen), open Device Manager (right-click the Start button).</li>
+          <li>Under <strong>Other devices</strong>, find the unknown device with a yellow mark. Check it is the right one:
+            right-click › <strong>Properties › Details › Hardware Ids</strong> must show <code>USB\VID_1209&amp;PID_0001</code>.</li>
+          <li>Right-click it › <strong>Update driver › Browse my computer for drivers › Let me pick from a list of available
+            drivers on my computer</strong>.</li>
+          <li>Pick <strong>Universal Serial Bus devices</strong> (or Show All Devices), then manufacturer
+            <strong>WinUsb Device</strong>, model <strong>WinUsb Device</strong>, and click Next (accept the warning).</li>
+          <li>It now shows as <strong>WinUsb Device</strong>. Back here, click <strong>Run from RAM</strong> again.</li>
+        </ol>
+        <p class="note">On Linux, the browser needs a udev rule giving access to the USB devices 0e41:4253, 1fc9:000c and
+          1209:0001.</p>
+        </details>
+        <p class="note">This RAM run is HXtra's (its <code>ramrun.js</code> and its RAM loader, by wisemandenny). It has been
+          used on a real HX Stomp XL throughout Stomp DXL's development; on the XL the loader cannot check the installed
+          firmware first, hence the official firmware above. If anything goes wrong, turn the unit off and on.</p>
+      </details>
+
       <ol>
         <li>Close <strong>HX Edit</strong> if it is open: Line 6 Updater cannot reach the unit while HX Edit uses it.</li>
         <li>Connect the HX Stomp XL with USB and turn it on.</li>
@@ -258,7 +325,8 @@
           <a href="https://github.com/wisemandenny/hxtra">HXtra</a>; for NAM alone on the HX Stomp, HX Stomp XL or HX Effects,
           see <a href="https://github.com/nocaseguy/hx-stomp-nam-lite">hx-stomp-nam-lite</a>.</p></details>
       <details><summary>Can I try it without installing it?</summary>
-        <p>Not from this page yet: running it from the unit's memory is planned for a later version.</p></details>
+        <p>Yes, from its RAM, for one session: see <a href="#ramrun" onclick="document.getElementById('ramrun').open = true">Optional: try it first from RAM</a> in step 3 (Chrome or
+          Edge, and on Windows a driver to install once). Nothing is written to the unit.</p></details>
       <details><summary>I found a bug. Where do I report it?</summary>
         <p>In the repository's <a href="https://github.com/FredBend/stomp-dxl/issues">Issues</a>: say what you did, what
           you expected and what happened, ideally with a photo of the screen. My time is limited, but I read everything.</p></details>
@@ -277,6 +345,77 @@
   </footer>
 </main>
 <script src="vendor/hx-stomp-nam-lite/web/nam2ir-core.js"></script>
+<script src="vendor/hxtra/web/ramrun.js"></script>
+<script>
+// step 3, optional: the RAM run of the built firmware, with HXtra's ramrun.js (window.RAMRUN) and its RAM loader
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var plan = null, busy = false;
+  var STAGES = { reboot: "Asking the unit to restart in update mode…", dfu: "Sending the RAM loader…",
+                 loader: "Talking to the RAM loader…", emmc: "Checking the installed firmware…",
+                 upload: "Sending the firmware to the unit's RAM…", start: "Starting the firmware…" };
+  var ASK = { dfu: "The unit is in update mode. Click Continue and pick it in the browser's list (LPC, or an unknown device).",
+              loader: "The RAM loader is running. Click Continue and pick it in the browser's list (an unknown device, 1209:0001)." };
+  var ERRORS = {
+    busy: "The unit's USB connection is busy: quit HX Edit and Line 6 Updater, then click Run from RAM again.",
+    line6: "The unit did not switch to update mode. Turn it off, hold Page › while you turn it on, then click Run from RAM again.",
+    dfu: "Sending the RAM loader failed. Turn the unit off and on, then try again.",
+    loader: "The RAM loader did not answer as expected. Turn the unit off and on, then try again.",
+    sdram: "The unit's memory test failed. Turn the unit off and on: it starts the installed firmware.",
+    crc: "A part of the firmware arrived damaged. Turn the unit off and on, then try again.",
+    emmc: "The firmware installed on the unit is not Line 6's official 3.80.0: install that first, or install Stomp DXL directly.",
+    go: "The RAM loader did not start the firmware. Turn the unit off and on, then try again.",
+    gone: "The unit did not come back in time. Turn it off and on, then try again.",
+    cancel: "No device was chosen. If the list was empty at the RAM loader step, see “It doesn't work?” below, then click Run from RAM again."
+  };
+  function status(text, kind) { var s = $("ramstatus"); s.textContent = text; s.className = "status" + (kind ? " " + kind : ""); }
+  function log(text) { var l = $("ramlog"); l.textContent += text; l.scrollTop = l.scrollHeight; }
+  function bar(f) { $("rambar").firstElementChild.style.width = Math.round(100 * f) + "%"; }
+
+  window.dxlRamReady = function (ram) {
+    if (!ram || !ram.regions) { plan = null; status("The RAM run is not available for this build (see the build log)."); return; }
+    plan = { regions: ram.regions.map(function (r) { return { addr: r.addr, label: r.label, bytes: new Uint8Array(r.bytes) }; }),
+             checks: ram.checks || [] };
+    if (!(navigator.usb && navigator.usb.requestDevice)) {
+      status("This browser has no WebUSB: open the page in Chrome or Edge on a computer to run from RAM.");
+      return;
+    }
+    $("ramgo").disabled = false;
+    status("Ready: follow the steps above, then click Run from RAM.");
+  };
+
+  $("ramgo").onclick = function () {
+    if (!plan || busy) return;
+    busy = true; $("ramgo").disabled = true;
+    $("rambar").classList.remove("hidden"); $("ramlogbox").classList.remove("hidden"); $("ramlog").textContent = "";
+    bar(0); status("Starting…");
+    fetch("vendor/hxtra/tools/ramboot/firmware-ramboot.dfu").then(function (r) {
+      if (!r.ok) throw new Error("Could not load the RAM loader (" + r.status + ").");
+      return r.arrayBuffer();
+    }).then(function (loader) {
+      return RAMRUN.run({
+        usb: navigator.usb, plan: plan, loader: new Uint8Array(loader), log: log,
+        stage: function (s) { bar(0); status(STAGES[s] || s); },
+        progress: function (f) { bar(f); },
+        ask: function (s) {
+          status(ASK[s] || "Click Continue and pick the device in the browser's list.");
+          $("ramnext").classList.remove("hidden");
+          return new Promise(function (res) { $("ramnext").onclick = function () { $("ramnext").classList.add("hidden"); res(); }; });
+        },
+        unask: function () { $("ramnext").classList.add("hidden"); }
+      });
+    }).then(function () {
+      bar(1);
+      status("Stomp DXL is running from the unit's RAM. Try it! To stop, turn the unit off and on: the installed firmware comes back.", "ok");
+    }, function (e) {
+      $("ramnext").classList.add("hidden");
+      log("\n" + (e && e.message ? e.message : e) + "\n");
+      status((e && ERRORS[e.code]) || ("The RAM run stopped: " + (e && e.message ? e.message : e)), "bad");
+      if (e && e.code === "cancel") $("ramhelp").open = true;
+    }).then(function () { busy = false; $("ramgo").disabled = !plan; });
+  };
+})();
+</script>
 <script>
 // step 4: .nam captures -> .wav for the User IR slots, with nam-lite's converter (window.NAM2IR)
 (function () {
@@ -415,6 +554,7 @@
         if (m.pinned) {
           status("Done: Stomp DXL v" + m.version + ", identical to the reference build. Download it below.", "ok");
           $("dl").classList.remove("hidden");
+          if (window.dxlRamReady) window.dxlRamReady(m.ram);
         } else {
           status("The result differs from the reference build: do not install it. Please report this (see the README).", "bad");
         }

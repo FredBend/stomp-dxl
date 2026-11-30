@@ -7,5 +7,7 @@ The files of the two GPL-3.0 projects Stomp DXL builds on that the build page ru
 - `hx-stomp-nam-lite/`: [hx-stomp-nam-lite](https://github.com/nocaseguy/hx-stomp-nam-lite) by nocaseguy, GPL-3.0
   (`hx-stomp-nam-lite/LICENSE`)
 
-Only the files the build reads are here, plus nam-lite's capture converter `web/nam2ir-core.js` (the page's step 4), as of
-the versions given in [third_party/README.md](../../third_party/README.md).
+Only the files the build reads are here, plus what the page runs itself: nam-lite's capture converter
+`web/nam2ir-core.js` (step 4), and HXtra's RAM run (`web/ramrun.js`, `tools/hxf_ram.py`, and its RAM loader
+`tools/ramboot/firmware-ramboot.dfu` and `ramboot-hook.bin`, HXtra's own small programs, built from its `src/ramboot`).
+As of the versions given in [third_party/README.md](../../third_party/README.md).

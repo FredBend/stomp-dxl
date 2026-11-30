@@ -10,7 +10,8 @@
 // jsDelivr, the repository's Python scripts run in place, and the M4 code taken from a cache made at release time.
 //
 // in:  {type: "build", stock: ArrayBuffer}
-// out: {type: "progress", step, of, text} | {type: "log", text} | {type: "done", file, bytes, md5, pinned} | {type: "error", text}
+// out: {type: "progress", step, of, text} | {type: "log", text} | {type: "error", text}
+//      | {type: "done", file, bytes, md5, pinned, version, ram: {regions, checks} | {error}}
 
 var PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
 var HERE = new URL("./", self.location.href).href;         // web/
@@ -72,6 +73,7 @@ var STEPS = {
   "patch_click.py": [4, "Adding the Metronome's click"],
   "build_tap.py": [5, "Adding the footswitches, the screen and the snapshots"],
   "menu_xl.py": [6, "Adding the Extra Features settings"],
+  "hxf_ram.py": [7, "Preparing the optional RAM run"],
 };
 var OF = 7;
 function progress(step, text) { post({ type: "progress", step: step, of: OF, text: text }); }
@@ -137,14 +139,45 @@ async function build(stock) {
     "os.environ['PYTHONUTF8'] = '1'",
     "subprocess.run([sys.executable or 'python'] + list(_argv), cwd='/repo').returncode",
   ].join("\n"));
-  try { p.FS.unlink("/repo/stock/HX_Stomp_XL_v3.80.0_0x103966115.hxf"); } catch (e) { /* gone */ }
-  if (code !== 0) throw new Error("The build failed (see the log).");
+  if (code !== 0) {
+    try { p.FS.unlink("/repo/stock/HX_Stomp_XL_v3.80.0_0x103966115.hxf"); } catch (e) { /* gone */ }
+    throw new Error("The build failed (see the log).");
+  }
   progress(7, "Checking the result…");
-  var bytes = p.FS.readFile(out);
   var outMd5 = p.runPython("import hashlib; hashlib.md5(open('" + out + "','rb').read()).hexdigest()");
+  var ram = outMd5 === cache.md5 ? ramPlan(p, out) : { error: "not the reference build" };
+  try { p.FS.unlink("/repo/stock/HX_Stomp_XL_v3.80.0_0x103966115.hxf"); } catch (e) { /* gone */ }
+  var bytes = p.FS.readFile(out);
   p.FS.unlink(out);
   var buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  post({ type: "done", file: file, bytes: buf, md5: outMd5, pinned: outMd5 === cache.md5, version: cache.version }, [buf]);
+  post({ type: "done", file: file, bytes: buf, md5: outMd5, pinned: outMd5 === cache.md5, version: cache.version, ram: ram },
+       [buf].concat(ram.regions ? ram.regions.map(function (r) { return r.bytes; }) : []));
+}
+
+// The RAM run of the built file (the page's "try it first"), as HXtra's page makes it: what HXtra's tools/hxf_ram.py
+// plan gives, the regions to send to the unit's RAM and the checks. A failure leaves the build as it is, without a RAM run.
+function ramPlan(p, out) {
+  var dir = "/repo/build/ram";
+  try {
+    p.globals.set("_ram_argv", p.toPy(["/repo/third_party/hxtra/tools/hxf_ram.py", "plan", out,
+                                       "--stock", "/repo/stock/HX_Stomp_XL_v3.80.0_0x103966115.hxf", "--out", dir]));
+    var code = p.runPython("subprocess.run([sys.executable or 'python'] + list(_ram_argv), cwd='/repo').returncode");
+    if (code !== 0) throw new Error("hxf_ram.py plan failed (exit " + code + ")");
+    var meta = JSON.parse(new TextDecoder().decode(p.FS.readFile(dir + "/plan.json")));
+    var regions = meta.regions.map(function (r) {
+      var b = p.FS.readFile(dir + "/" + r.file);
+      return { addr: r.addr, label: r.label, bytes: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) };
+    });
+    return { regions: regions, checks: meta.checks };
+  } catch (e) {
+    post({ type: "log", text: "RAM run not available: " + (e && e.message ? e.message : e) + "\n" });
+    return { error: String(e && e.message ? e.message : e) };
+  } finally {
+    try {
+      p.FS.readdir(dir).forEach(function (f) { if (f !== "." && f !== "..") p.FS.unlink(dir + "/" + f); });
+      p.FS.rmdir(dir);
+    } catch (e) { /* not made */ }
+  }
 }
 
 self.onmessage = function (e) {

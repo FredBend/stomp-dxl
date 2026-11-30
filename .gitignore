@@ -3,6 +3,8 @@ build/
 *.hxf
 *.l6ia
 *.dfu
+# except HXtra's RAM loader (its own 4 KB program, src/ramboot in its repository), which the build page's RAM run sends
+!web/vendor/hxtra/tools/ramboot/firmware-ramboot.dfu
 # build dependencies, cloned by the user (third_party/README.md)
 third_party/*/
 __pycache__/
