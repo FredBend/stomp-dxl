@@ -154,7 +154,7 @@ snapshot box). Clear the switch's Command Center commands and assign them again.
 Open the **[build page](https://fredbend.github.io/stomp-dxl/)**, choose your copy of the official **HX_Stomp_XL_v3.80.0_0x103966115.hxf** and
 click **Build Stomp DXL**. It runs the same `build.py` inside your browser, in a minute or two: your file is not uploaded
 anywhere. The page then checks that the result is identical, byte for byte, to the reference build, and offers it for
-download.
+download. It also converts your NAM captures for NAM A2 Lite, and explains how to load them, and how to recover.
 
 ### On your computer
 

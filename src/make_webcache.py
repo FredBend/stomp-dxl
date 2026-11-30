@@ -45,6 +45,8 @@ if _log:
     sys.addaudithook(_hook)
     atexit.register(_write)
 '''
+# files of the dependencies the page runs itself: nam-lite's .nam -> .wav converter (web/index.html, step 4)
+PAGE_ASSETS = (('hx-stomp-nam-lite', 'web/nam2ir-core.js'),)
 # the cache's check: a capstone that cannot load, and no clang
 NO_CAPSTONE = 'raise ImportError("no capstone in the web build")\n'
 
@@ -111,6 +113,11 @@ def main():
             base = next(b for b, n in deps.items() if n == name)
             if rel.endswith(('.hxf', '.l6ia', '.dfu', '.bin')) or os.path.getsize(os.path.join(base, rel)) > 1 << 20:
                 sys.exit(f'make_webcache: {name}/{rel} looks like firmware data, not a source: refusing to copy it')
+            dst = os.path.join(VENDOR, name, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(base, rel), dst)
+        for name, rel in PAGE_ASSETS:                # run by the page itself, not by the build
+            base = next(b for b, n in deps.items() if n == name)
             dst = os.path.join(VENDOR, name, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(os.path.join(base, rel), dst)

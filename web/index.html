@@ -57,6 +57,31 @@
   pre { background: var(--log-bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 320px;
         overflow: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
   .hidden { display: none; }
+  ol, .card ul { padding-left: 20px; margin: 6px 0 12px; }
+  li { margin: 3px 0; }
+  .note { color: var(--muted); font-size: .95rem; }
+  .recovery { border-color: var(--warn-line); }
+  .recovery .num { background: var(--warn-line); }
+  .rows { margin-top: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; border-top: 1px solid var(--line);
+         padding: 10px 0; }
+  .row .name { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
+  .row .out { display: block; color: var(--muted); font-size: .85rem; }
+  .row .err { flex-basis: 100%; color: var(--bad); font-size: .9rem; }
+  .row .chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--muted); }
+  .row button { padding: 7px 14px; }
+  .row button.x { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 6px 11px; }
+  .tools { display: flex; gap: 10px; margin-top: 10px; }
+  .tools button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: 8px 0 12px; }
+  th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--line); padding: 7px 8px 7px 0; }
+  th { color: var(--muted); font-weight: 600; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  .faq details { border-top: 1px solid var(--line); margin: 0; padding: 10px 0; }
+  .faq summary { color: var(--text); font-weight: 600; }
+  .faq details p { margin: 8px 0 2px; }
   footer { color: var(--muted); font-size: .9rem; margin-top: 28px; }
 </style>
 </head>
@@ -74,7 +99,7 @@
     <h2 id="w">Before you start</h2>
     <ul>
       <li><strong>Back up</strong> your unit with HX Edit (File &gt; Create Backup) and keep the official firmware file.</li>
-      <li>Read <a class="readme" href="../README.md#recovery">Recovery</a> and <a class="readme" href="../README.md#known-limitations">Known limitations</a>.</li>
+      <li>Read <a href="#recovery">Recovery</a> and <a class="readme" href="../README.md#known-limitations">Known limitations</a>.</li>
       <li>Stomp DXL is experimental and comes with <strong>no warranty</strong>: use it at your own risk.</li>
       <li><strong>Never share</strong> the built file: it contains Line 6's firmware.</li>
     </ul>
@@ -105,21 +130,234 @@
     </div></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="install">
     <div class="step"><span class="num">3</span><div>
-      <h2>Install</h2>
+      <h2>Install it with Line 6 Updater</h2>
       <p id="dl" class="hidden"><button id="save">Download the firmware</button></p>
-      <p>Open <strong>Line 6 Updater</strong>, choose your HX Stomp XL, then <strong>Choose File</strong> and select the built
-        <code>.hxf</code>. To go back, install the official file the same way.</p>
+      <ol>
+        <li>Close <strong>HX Edit</strong> if it is open: Line 6 Updater cannot reach the unit while HX Edit uses it.</li>
+        <li>Connect the HX Stomp XL with USB and turn it on.</li>
+        <li>Open <strong>Line 6 Updater</strong>, sign in and select your HX Stomp XL.</li>
+        <li>Click <strong>Choose File</strong> (not the normal update) and pick the downloaded file,
+          <code>HX_Stomp_XL_v3.80.0_Stomp-DXL_v1.0.hxf</code>.</li>
+        <li>Let it finish: do not unplug or switch off the unit during the update. It restarts on its own.</li>
+      </ol>
+      <p><strong>Check it worked:</strong> in Stomp mode, the Home screen shows eight boxes in two rows of four, and Global
+        Settings has a new <strong>Extra Features</strong> section (the star icon).</p>
+      <p class="note">To go back to the official firmware, install the official file the same way. Stuck at the splash
+        screen? See <a href="#recovery">Recovery</a>.</p>
+    </div></div>
+  </section>
+
+  <section class="card" id="convert">
+    <div class="step"><span class="num">4</span><div>
+      <h2>Convert your NAM captures</h2>
+      <p>Only if you use NAM. Stomp DXL includes <strong>NAM A2 Lite</strong> by nocaseguy, which plays Neural Amp Modeler
+        captures from the unit's <strong>User IR</strong> slots. This turns each <code>.nam</code> file into a
+        <code>.wav</code> that HX Edit can import there.</p>
+      <div class="drop" id="namdrop" tabindex="0" role="button" aria-label="Choose .nam captures">
+        <input type="file" id="nampick" accept=".nam" multiple>
+        Drop <code>.nam</code> files here, or <a href="#" id="nambrowse">choose them</a> (several at once is fine)
+      </div>
+      <div class="rows" id="namlist"></div>
+      <div class="tools hidden" id="namtools">
+        <button id="namall">Download all</button>
+        <button class="ghost" id="namclear">Clear the list</button>
+      </div>
+      <p class="note">Only the <strong>3-channel A2 Lite</strong> size works: on ToneHunt and similar sites, look for
+        “A2 Lite”. A <code>.nam</code> holding several sizes works too: its A2 Lite model is used. The <code>.wav</code> is not
+        a sound but the capture's numbers: never load it into a Cab or IR block, only into NAM A2 Lite. Your files stay on
+        this computer.</p>
+    </div></div>
+  </section>
+
+  <section class="card" id="play">
+    <div class="step"><span class="num">5</span><div>
+      <h2>Load a capture and play</h2>
+      <ol>
+        <li>Open HX Edit with the unit connected, and open the <strong>Impulses</strong> list.</li>
+        <li>Drag a <code>.wav</code> from step 4 onto a free slot, and note its number, for example 5.</li>
+        <li>Add an amp block and pick <strong>Amp › NAM › NAM A2 Lite</strong>.</li>
+        <li>Set <strong>Model</strong> (the first knob of the block's page 3) to that slot number: you hear the capture.</li>
+      </ol>
+      <div class="table"><table>
+        <thead><tr><th>Knob</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Model</td><td>Which capture plays: the User IR slot (1–128) that holds it. A slot with a normal cab IR, or
+            an empty one, is silent.</td></tr>
+          <tr><td>Input</td><td>Level into the capture, −20 to +20 dB. 5.0 is the capture's own level.</td></tr>
+          <tr><td>Bass, Mid, Treble</td><td>Tone controls after the capture, ±12 dB each; 5.0 is flat. Bass is a low shelf
+            at 150 Hz, Mid a band at Mid Freq, Treble a band at 2.5 kHz.</td></tr>
+          <tr><td>Mid Freq, Q</td><td>Where Mid sits, 150 Hz to 3 kHz (650 Hz by default), and how wide: Q 0.7 (wide), 1.4 or
+            2.8 (narrow).</td></tr>
+          <tr><td>High Cut</td><td>A low-pass filter: 10.0 is off, 0.0 cuts at 2 kHz.</td></tr>
+          <tr><td>Output</td><td>Output level: 5.0 is unchanged, 10 is +12 dB.</td></tr>
+          <tr><td>Polarity</td><td>Normal or Inverted (flips the output's phase).</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="note">
+        <li>Up to <strong>three</strong> NAM A2 Lite blocks per preset, each with its own capture; they do not count toward
+          the limit of two amps. Each uses about a quarter of the DSP (the DSP usage display shows it).</li>
+        <li>Presets remember the slot <strong>number</strong>: if you move a capture to another slot, update the presets that
+          use it. Changing Model, by hand or in a snapshot, switches smoothly.</li>
+        <li>The block has ten knobs: Input, Treble, Output | Polarity, Bass, Mid | Model, Mid Freq, Q | High Cut. HX Edit shows
+          it as <strong>Xenomorph Fuzz</strong> with Xenomorph's knob names (Gain is Input, Tone is Treble, Level is Output,
+          Clipping is Polarity, OscLevel is Bass, OscTone is Mid, MinFreq is Model, MaxFreq is Mid Freq, WaveShape is Q,
+          Sensitivity is High Cut).</li>
+        <li>NAM A2 Lite takes the place of <strong>Xenomorph Fuzz Mono</strong>, which is gone (Xenomorph Fuzz Stereo stays):
+          a preset that used it plays NAM instead.</li>
+      </ul>
+    </div></div>
+  </section>
+
+  <section class="card recovery" id="recovery">
+    <div class="step"><span class="num">!</span><div>
+      <h2>Recovery, or going back to the official firmware</h2>
+      <p>If the unit stops at the splash screen, or you just want the official firmware back:</p>
+      <ol>
+        <li>Turn the HX Stomp XL off.</li>
+        <li>Hold <strong>Page ›</strong> (page right) while you turn it on. It starts in update mode, with a dark screen.</li>
+        <li>Open Line 6 Updater: it shows an <strong>NXP - DFU</strong> device and asks which unit it is. Choose
+          <strong>HX Stomp XL</strong>.</li>
+        <li>Click <strong>Choose File</strong> and pick the official file, <code>HX_Stomp_XL_v3.80.0_0x103966115.hxf</code>.</li>
+        <li>If needed, restore your backup in HX Edit (File &gt; Restore From Backup).</li>
+      </ol>
+      <p class="note">This works because Stomp DXL never touches the unit's boot loader, where the update mode lives. It has
+        been checked on a real HX Stomp XL.</p>
+    </div></div>
+  </section>
+
+  <section class="card faq" id="questions">
+    <div class="step"><span class="num">?</span><div>
+      <h2>Questions</h2>
+      <details><summary>Why do I need my own firmware file?</summary>
+        <p>Stomp DXL is a set of changes applied to Line 6's firmware, which belongs to Line 6 and cannot be shared. So this
+          page applies the changes to your own copy, from Line 6, on your computer. For the same reason, never share the
+          built file.</p></details>
+      <details><summary>Is my file uploaded anywhere?</summary>
+        <p>No. The build runs inside this browser tab (Python compiled to WebAssembly, with
+          <a href="https://pyodide.org">Pyodide</a>). The page only downloads its tools; your firmware file and your
+          captures never leave your computer.</p></details>
+      <details><summary>How do I know the built file is right?</summary>
+        <p>The page compares the result's fingerprint (MD5) with the reference build's: the same file, byte for byte, as
+          <code>build.py</code> gives on a computer. It offers the download only when they match.</p></details>
+      <details><summary>The page says it isn't the right firmware.</summary>
+        <p>It needs Line 6's HX Stomp XL file for firmware 3.80.0, unchanged:
+          <code>HX_Stomp_XL_v3.80.0_0x103966115.hxf</code>. Not the HX Stomp's (without XL), not another version, not a file
+          already modified. Download it again from Line 6 if in doubt.</p></details>
+      <details><summary>My capture says it is not an A2 Lite capture.</summary>
+        <p>NAM A2 Lite plays the 3-channel “A2 Lite” size only: the standard, larger NAM models are too heavy for the unit.
+          Look for an A2 Lite version of the capture.</p></details>
+      <details><summary>Do my presets still work? Can I go back?</summary>
+        <p>Your presets load as before (a Xenomorph Fuzz Mono block becomes NAM A2 Lite). Presets saved with Stomp DXL also
+          load on the official firmware, with a few differences around snapshots 5–8: see
+          <a class="readme" href="../README.md#known-limitations">Known limitations</a>. To go back, install the official file
+          with Line 6 Updater (Choose File).</p></details>
+      <details><summary>Does it work on the HX Stomp, HX Effects or Helix?</summary>
+        <p>No: Stomp DXL is made for the HX Stomp XL only, and the page refuses other files. For the HX Stomp, see
+          <a href="https://github.com/wisemandenny/hxtra">HXtra</a>; for NAM alone on the HX Stomp, HX Stomp XL or HX Effects,
+          see <a href="https://github.com/nocaseguy/hx-stomp-nam-lite">hx-stomp-nam-lite</a>.</p></details>
+      <details><summary>Can I try it without installing it?</summary>
+        <p>Not from this page yet: running it from the unit's memory is planned for a later version.</p></details>
+      <details><summary>I found a bug. Where do I report it?</summary>
+        <p>In the repository's <a href="https://github.com/FredBend/stomp-dxl/issues">Issues</a>: say what you did, what
+          you expected and what happened, ideally with a photo of the screen. My time is limited, but I read everything.</p></details>
     </div></div>
   </section>
 
   <footer>
     <p>Stomp DXL by FredBend, GPL-3.0. Built on <a href="https://github.com/wisemandenny/hxtra">HXtra</a> (wisemandenny) and
       <a href="https://github.com/nocaseguy/hx-stomp-nam-lite">hx-stomp-nam-lite</a> (nocaseguy), both GPL-3.0; their tools run
-      here from <code>web/vendor/</code>. Python runs in your browser with <a href="https://pyodide.org">Pyodide</a>.</p>
+      here from <code>web/vendor/</code>, and the capture converter is nam-lite's <code>nam2ir-core.js</code>. Python runs in
+      your browser with <a href="https://pyodide.org">Pyodide</a>. Neural Amp Modeler is the work of its own authors.</p>
   </footer>
 </main>
+<script src="vendor/hx-stomp-nam-lite/web/nam2ir-core.js"></script>
+<script>
+// step 4: .nam captures -> .wav for the User IR slots, with nam-lite's converter (window.NAM2IR)
+(function () {
+  var items = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var drop = $("namdrop"), pick = $("nampick"), list = $("namlist");
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function base(name) { return name.replace(/\.nam$/i, ""); }
+  function outName(it) { return (base(it.file.name).replace(/[\\/:*?"<>|]+/g, "_").trim() || "capture") + " NAM.wav"; }
+  function save(it) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([it.wav], { type: "audio/wav" }));
+    a.download = outName(it);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+  }
+
+  function render() {
+    list.textContent = "";
+    var good = items.filter(function (x) { return x.ok; }).length;
+    $("namtools").classList.toggle("hidden", !items.length);
+    $("namall").classList.toggle("hidden", good < 2);
+    items.forEach(function (it, i) {
+      var row = el("div", "row");
+      var name = el("div", "name", (it.ok ? "✓ " : "✕ ") + (it.info && it.info.name ? it.info.name : base(it.file.name)));
+      name.appendChild(el("span", "out", it.ok ? outName(it) : it.file.name));
+      row.appendChild(name);
+      if (it.ok) {
+        var dl = el("button", "", "Download");
+        dl.type = "button";
+        dl.onclick = function () { save(it); };
+        row.appendChild(dl);
+      }
+      var rm = el("button", "x", "✕");
+      rm.type = "button";
+      rm.setAttribute("aria-label", "Remove " + it.file.name);
+      rm.onclick = function () { items.splice(i, 1); render(); };
+      row.appendChild(rm);
+      if (it.ok) {
+        var chips = el("div", "chips");
+        if (it.info.gear) chips.appendChild(el("span", "chip", it.info.gear));
+        if (it.info.modeledBy) chips.appendChild(el("span", "chip", "by " + it.info.modeledBy));
+        if (it.info.slimmable) chips.appendChild(el("span", "chip", "A2 Lite size of a multi-size file"));
+        if (it.info.inputDbu !== null) chips.appendChild(el("span", "chip", "input level " + it.info.inputDbu + " dBu"));
+        if (it.info.loudDb !== null) chips.appendChild(el("span", "chip", "loudness " + (it.info.loudDb > 0 ? "+" : "") + it.info.loudDb.toFixed(1) + " dB"));
+        if (chips.childNodes.length) row.appendChild(chips);
+      } else {
+        row.appendChild(el("div", "err", it.error));
+      }
+      list.appendChild(row);
+    });
+  }
+
+  function add(files) {
+    var todo = Array.prototype.slice.call(files || []), left = todo.length;
+    todo.forEach(function (file) {
+      var it = { file: file, ok: false };
+      items.push(it);
+      if (/\.hxf$/i.test(file.name)) {
+        it.error = "This is a firmware file: drop it in step 1, not here.";
+        if (--left === 0) render();
+        return;
+      }
+      file.text().then(function (text) {
+        try { var r = NAM2IR.convert(text); it.ok = true; it.wav = r.wav; it.info = r.info; }
+        catch (e) { it.error = e.message; }
+      }, function () { it.error = "The file could not be read."; }).then(function () { if (--left === 0) render(); });
+    });
+  }
+
+  $("nambrowse").onclick = function (e) { e.preventDefault(); pick.click(); };
+  drop.onclick = function (e) { if (e.target === drop) pick.click(); };
+  drop.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick.click(); } };
+  pick.onchange = function () { add(pick.files); pick.value = ""; };
+  drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = function () { drop.classList.remove("over"); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("over"); add(e.dataTransfer.files); };
+  $("namclear").onclick = function () { items = []; render(); };
+  $("namall").onclick = function () {
+    var ok = items.filter(function (x) { return x.ok; }), k = 0;
+    (function next() { if (k < ok.length) { save(ok[k++]); setTimeout(next, 400); } })();
+  };
+})();
+</script>
 <script>
 (function () {
   var stock = null, result = null, worker = null;
