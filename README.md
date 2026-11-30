@@ -9,8 +9,8 @@ You build it yourself from your own copy of the official firmware, in your brows
 **[build page](https://fredbend.github.io/stomp-dxl/)** (nothing to install) or on your computer: this repository
 contains no Line 6 code or data, and a built firmware must never be shared.
 
-<p align="center"><a href="https://www.youtube.com/watch?v=Rjhsw39w6rs"><img src="https://img.youtube.com/vi/Rjhsw39w6rs/hqdefault.jpg" alt="Stomp DXL: the video" width="480"></a><br>
-<a href="https://www.youtube.com/watch?v=Rjhsw39w6rs">▶ Watch the presentation video</a></p>
+<p align="center"><a href="https://www.youtube.com/watch?v=-PdGVvX5YVk"><img src="https://img.youtube.com/vi/-PdGVvX5YVk/hqdefault.jpg" alt="Stomp DXL: the video" width="480"></a><br>
+<a href="https://www.youtube.com/watch?v=-PdGVvX5YVk">▶ Watch the presentation video</a></p>
 
 > **Version 1.1** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
 > not been tried on other units yet. See [What's new](#whats-new).
