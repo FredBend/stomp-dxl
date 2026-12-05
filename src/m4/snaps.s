@@ -210,7 +210,8 @@ snaps_copy:                         @ (to, from): a record
 
 .thumb_func
 .global tc_cur_abs
-tc_cur_abs:                         @ in place of a current-snapshot read (manager) in the Command Center LED code: 0..7;
+snaps_cur_abs:                      @ (the same, for a local bl)
+tc_cur_abs:                        @ in place of a current-snapshot read (manager) in the Command Center LED code: 0..7;
     adr.w r1, snaps_data            @ during a save's flip, the snapshot played (test 74: FS1's snapshot 5 LED changed)
     ldrb r2, [r1, #2]
     cbnz r2, 1f
@@ -242,9 +243,115 @@ tc_colour_abs:                      @ in place of the snapshot colour read (mana
 2:  movs r0, #0
     bx lr
 
+@ The snapshots a footswitch's Snapshot command calls, over every snapshot of the preset: HX Edit saves the command's
+@ values in each snapshot (a footswitch entry, 9 bytes from a record's +0x1e8: CC slot, then the parameters 0..7), and
+@ select applies the one reached (0x28de9080). User's FS cycling 1 -> 2 -> 3 (test 127, 2026-12-02).
+snaps_fs_set:                       @ (manager, CC slot) -> r0 bit i set when some snapshot's entry calls snapshot i + 1
+    push {r4, r5, r6, r7, r8, lr}   @ (Press, else Release, 3..10); 0 without an entry
+    mov r4, r0
+    mov r7, r1
+    ldrb.w r5, [r4, #SN_SWITCHES]
+    cmp r5, #14
+    it hi
+    movhi r5, #14
+    movs r6, #0
+1:  cmp r6, r5
+    bhs 8f
+    movs r0, #9
+    mla r8, r0, r6, r4
+    ldrb.w r0, [r8, #SN_RECS + 0x1e8]
+    cmp r0, r7
+    beq 2f
+    adds r6, #1
+    b 1b
+2:  movs r0, #9                     @ r8 the entry's offset in a record
+    mul r8, r0, r6
+    add.w r8, r8, #0x1e8
+    movs r6, #0                     @ r6 the set
+    movs r5, #0                     @ r5 snapshot 0..7
+3:  adr.w r2, snaps_data
+    ldrb r3, [r2]
+    lsrs r12, r5, #2
+    and r1, r5, #3
+    mov r0, r4
+    cmp r3, r12
+    beq 4f                          @ the live bank: the manager's record
+    ldrb r3, [r2, #1]
+    cbz r3, 6f                      @ no other bank yet
+    adr.w r0, snaps_shadow - SN_RECS
+4:  mov.w r3, #SN_REC
+    mla r0, r3, r1, r0
+    add r0, r8
+    ldrb.w r1, [r0, #SN_RECS]       @ (this record's entry there: this switch's, else skipped: audit, test 143)
+    cmp r1, r7
+    bne 6f
+    ldrb.w r1, [r0, #SN_RECS + 3]   @ Press (parameter 2)
+    cbnz r1, 5f
+    ldrb.w r1, [r0, #SN_RECS + 4]   @ Release
+5:  subs r1, #3
+    cmp r1, #8
+    bhs 6f
+    movs r0, #1
+    lsls r0, r1
+    orrs r6, r0
+6:  adds r5, #1
+    cmp r5, #8
+    blo 3b
+    mov r0, r6
+    pop {r4, r5, r6, r7, r8, pc}
+8:  movs r0, #0
+    pop {r4, r5, r6, r7, r8, pc}
+
+snaps_fs_val:                       @ (manager, CC slot, snapshot 0..7) -> r0 that snapshot's entry value for the switch
+    push {r4, r5, r6, r7, r8, lr}   @ (Press, else Release: the snapshot a press there calls); 0 without one (test 223)
+    mov r4, r0
+    mov r7, r1
+    mov r8, r2
+    ldrb.w r5, [r4, #SN_SWITCHES]
+    cmp r5, #14
+    it hi
+    movhi r5, #14
+    movs r6, #0
+1:  cmp r6, r5
+    bhs 8f
+    movs r0, #9
+    mla r0, r0, r6, r4
+    ldrb.w r0, [r0, #SN_RECS + 0x1e8]
+    cmp r0, r7
+    beq 2f
+    adds r6, #1
+    b 1b
+2:  movs r0, #9                     @ r6 the entry's offset in a record
+    mul r6, r0, r6
+    add.w r6, r6, #0x1e8
+    adr.w r2, snaps_data
+    ldrb r3, [r2]
+    lsr.w r12, r8, #2
+    and r1, r8, #3
+    mov r0, r4
+    cmp r3, r12
+    beq 4f                          @ the live bank: the manager's record
+    ldrb r3, [r2, #1]
+    cmp r3, #0
+    beq 8f                          @ no other bank yet
+    adr.w r0, snaps_shadow - SN_RECS
+4:  mov.w r3, #SN_REC
+    mla r0, r3, r1, r0
+    add r0, r6
+    ldrb.w r1, [r0, #SN_RECS]       @ (this record's entry there: this switch's)
+    cmp r1, r7
+    bne 8f
+    ldrb.w r1, [r0, #SN_RECS + 3]   @ Press
+    cbnz r1, 5f
+    ldrb.w r1, [r0, #SN_RECS + 4]   @ Release
+5:  mov r0, r1
+    pop {r4, r5, r6, r7, r8, pc}
+8:  movs r0, #0
+    pop {r4, r5, r6, r7, r8, pc}
+
 .thumb_func
 .global tc_snap_paint
-snaps_paint:                        @ (the same, for a local bl)
+snaps_paint:                       @ (the same, for a local bl)
 tc_snap_paint:                      @ the main view's snapshot box (view, box, 0..7): the painter knows four records and pictures;
     push {r4, lr}                   @ its record reads (tc_pr_*) take the bank of the snapshot painted, kept meanwhile in
     adr.w r12, snaps_data           @ snaps_data + 4 (0xff: none, the stock reads)
@@ -267,7 +374,18 @@ tc_snap_paint:                      @ the main view's snapshot box (view, box, 0
 @ default name)
 .thumb_func
 .global tc_pr_colour
-tc_pr_colour:
+tc_pr_colour:                       @ (the painter's colour read: r4 the box, r1 the snapshot 0..3) also noted for its camera
+    push {r0, r1, r2, r3, r12, lr}  @ with its bank (snap_cam.s tc_scam_note)
+    adr.w r12, snaps_data
+    ldrb r2, [r12, #4]
+    cmp r2, #0xff
+    it eq
+    ldrbeq r2, [r12]
+    and r1, r1, #3
+    add.w r1, r1, r2, lsl #2
+    mov r0, r4
+    bl tc_scam_note
+    pop {r0, r1, r2, r3, r12, lr}
     ldr r12, =0x28de8dbd
     b snaps_pr
 .thumb_func
@@ -310,7 +428,14 @@ tc_snap58:                                    @ (r1 a picture ID) for tc_setimag
     bl tc_grid
     pop {r1, lr}
     cbz r0, 3f
-    adr.w r2, tc_snap58_map
+    push {r1, lr}                   @ (the chain row Off: the tall narrow copies)
+    bl tc_tall
+    pop {r1, lr}
+    cbz r0, 4f
+    adr.w r2, tc_snap58t_map
+    movs r3, #SNAP58T_N
+    b 1f
+4:  adr.w r2, tc_snap58_map
     movs r3, #SNAP58_N
     b 1f
 3:  adr.w r2, tc_snap58f_map
@@ -331,9 +456,23 @@ tc_snap58f_map:
 .balign 4
 tc_snap58_map:
 .include "snap58_map.inc"
+.balign 4
+tc_snap58t_map:
+.include "snap58t_map.inc"
 .thumb_func
 .global tc_pr_name
-tc_pr_name:
+tc_pr_name:                         @ (the painter's name read: r4 the box) the name also kept for its camera (snap_cam.s)
+.if SCAM_NAME
+    push {r4, lr}
+    ldr r12, =0x28de96d1
+    bl snaps_pr
+    push {r0, r1}
+    mov r1, r0
+    mov r0, r4
+    bl tc_scam_name
+    pop {r0, r1}
+    pop {r4, pc}
+.endif
     ldr r12, =0x28de96d1
 snaps_pr:
     push {r4, r5}
@@ -386,6 +525,7 @@ tc_snap_number:                     @ -> r0 the current snapshot 0..7 (the live 
 .global tc_parse_entry
 tc_parse_entry:                     @ the preset snapshot parser, before it fills the records: bank A; bank B the file's
     push {r0-r4, lr}                @ (read with its section 10, preset_keys.s), or none until a move to 5..8 makes it
+    bl tc_ear_stale                 @ (box_ear.s) a preset loading: the long-press corners worked out anew
     adr.w r4, snaps_data
     movs r0, #0
     str r0, [r4]

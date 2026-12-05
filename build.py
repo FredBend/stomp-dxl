@@ -8,7 +8,7 @@ runs four steps, each reading the previous one's output:
   1. NAM A2 Lite              third_party/hx-stomp-nam-lite/build.py   (nocaseguy, GPL-3.0)
   2. the Metronome's click    third_party/hxtra/tools/patch_click.py   (wisemandenny, GPL-3.0)
   3. footswitches, screen, snapshots 5..8, long press, BPM, DSP display   src/build_tap.py
-  4. the Global Settings section "Extra Features"                         src/menu_xl.py (HXtra's settings engine)
+  4. the Global Settings section "Stomp DXL"                         src/menu_xl.py (HXtra's settings engine)
 Intermediate files go to build/ (kept with --keep). Never share a built .hxf: it contains Line 6's firmware.
 """
 import hashlib
@@ -16,7 +16,7 @@ import os
 import subprocess
 import sys
 
-VERSION = '1.1'                                     # Stomp DXL's version: 1.1, 1.2... for fixes, 2.0 for a big change
+VERSION = '2.0'                                     # Stomp DXL's version: 1.1, 1.2... for fixes, 2.0 for a big change
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
 STOCK_MD5 = '329e3a26d60d3de1988b6785fa833ee1'      # HX_Stomp_XL_v3.80.0_0x103966115.hxf

@@ -65,7 +65,8 @@ lp_event:                           @ r0 event {1, code, -, -, type}, r1 the han
     bne lp_pass
     ldrb r7, [r4, #1]
     subs r7, #LP_FS1_CODE
-    cmp r7, #LP_SLOTS
+    bl lp_nslots                    @ (TAP, slot 7, too with FS8 Hold FS16: test 176)
+    cmp r7, r0
     bhs lp_touch
     adr.w r8, lp_pending
     ldr r0, [r4, #4]
@@ -83,8 +84,12 @@ lp_event:                           @ r0 event {1, code, -, -, type}, r1 the han
     add.w r1, r5, r7                @ its touch hold, after this one, would ask "Assign block to FS?" in the Edit view
     strb.w r0, [r1, #LP_TOUCHED]
     cmp r7, #LP_MODE_SLOT
+    bne 1f
+    adr.w r0, lp_vfs                @ FS7 Hold Mode: the MODE switch; FS15: its virtual footswitch, as FS1..FS6's
+    ldrb r0, [r0]
+    tst r0, #1
     beq lp_mode
-    mov r0, r7
+1:  mov r0, r7
     bl lp_toggle_cc
     b lp_out
 lp_mode:                            @ the MODE footswitch held (r7): the stock MODE switch's function, as its release would
@@ -130,7 +135,8 @@ lp_click:
     b lp_out
 lp_touch:                           @ a touch hold of a slot whose press is held back: dropped
     adds r7, #LP_FS1_CODE - LP_TOUCH_CODE
-    cmp r7, #LP_SLOTS
+    bl lp_nslots
+    cmp r7, r0
     bhs lp_pass
     ldr r0, [r4, #4]
     cmp r0, #LP_HOLD
@@ -183,8 +189,12 @@ lp_eligible:                        @ r0 slot (r5 the handler's object) -> r0 1 
     cmp r0, #LP_SNAPSHOT_K + 1
     bne 8f
 1:  cmp r4, #LP_MODE_SLOT           @ FS7: always held back, so its hold reaches MODE (a looper or momentary block on it
-    beq 2f                          @ then toggles on the click); with MODE (stock) set, slot 6 is MODE again, not Stomp
-    mov r0, r4
+    bne 0f                          @ then toggles on the click); with MODE (stock) set, slot 6 is MODE again, not Stomp.
+    adr.w r0, lp_vfs                @ FS7 Hold FS15: as FS1..FS6
+    ldrb r0, [r0]
+    tst r0, #1
+    beq 2f
+0:  mov r0, r4
     bl lp_hosts_looper              @ bit 0 a looper, bit 1 any block
     tst r0, #1
     bne 8f
@@ -249,25 +259,26 @@ lp_hosts_looper:                    @ r0 footswitch -> r0 1 when a looper is amo
     add sp, #LP_INFO
     pop {r4, r5, r6, r7, pc}
 
-lp_toggle_cc:                       @ r0 slot 0..6: the blocks on MIDI CC 20 + r0 to the opposite of the first one's state
-    push {r4, r5, r6, r7, r8, lr}
-    sub sp, #8
-    mov r8, r0
-    add.w r4, r0, #LP_CC
+lp_cc_block:                        @ r0 a MIDI CC number -> r0 the first block whose bypass is on it, -1 for none (also
+    movs r1, #2                     @ box_ear.s: a virtual footswitch in use)
+lp_cc_node:                         @ (CC, kind) -> r0 the first block with an assignment of that kind on the CC, -1 for none.
+    push {r4, r5, r6, r7, lr}       @ A node's kind at +0x28, as the CC apply 0x28de40d0 reads it: 0 a block's parameter,
+    mov r7, r1                      @ 1 a global one, 2 a bypass; the block at +0x2c for 0 and 2
+    mov r4, r0
     ldr r3, =CONTROLLERS
     blx r3
     mov r5, r0
     adds r0, r5, #4
     ldr r3, =CTRL_LOCK
     blx r3
-    mvn r6, #0                      @ the first block on the CC, -1 for none
+    mvn r6, #0
     add.w r3, r5, #CTRL_NODES
     movs r2, #64
 1:  ldrb r1, [r3, #0x44]
     cmp r1, #0x40                   @ a free node
     beq 2f
     ldrb r1, [r3, #0x28]
-    cmp r1, #2                      @ a bypass assignment
+    cmp r1, r7                      @ an assignment of that kind
     bne 2f
     ldrb r1, [r3, #0x10]
     cmp r1, #MIDI_CC_KIND
@@ -283,10 +294,185 @@ lp_toggle_cc:                       @ r0 slot 0..6: the blocks on MIDI CC 20 + r
 3:  adds r0, r5, #4
     ldr r3, =CTRL_UNLOCK
     blx r3
+    mov r0, r6
+    pop {r4, r5, r6, r7, pc}
+
+lp_cc_sign:                         @ () -> r0 a signature of the virtual footswitches' assignments (each block whose bypass is
+    push {r4, r5, lr}               @ on MIDI CC 20..26, with its CC), read without the controllers' lock: a few us (box_ear.s:
+    ldr r3, =CONTROLLERS            @ an assignment changed, the long-press corners worked out again; the lock, busy at
+    blx r3                          @ snapshot changes, cost 33 ms: test 148)
+    add.w r3, r0, #CTRL_NODES
+    adr.w r0, lp_vfs                @ (the FS7 / FS8 Hold settings in it: a change works the holds out again, test 176)
+    ldrb r0, [r0]
+    movs r2, #64
+1:  ldrb r1, [r3, #0x44]
+    cmp r1, #0x40                   @ a free node
+    beq 2f
+    ldrb r1, [r3, #0x28]
+    cmp r1, #2                      @ a bypass assignment, or a block's parameter (their corner too: user, 2026-12-03)
+    beq 3f
+    cmp r1, #0
+    bne 2f
+3:  mov r12, r1
+    ldrb r1, [r3, #0x10]
+    cmp r1, #MIDI_CC_KIND
+    bne 2f
+    ldr r4, [r3, #0x14]
+    subs r1, r4, #LP_CC
+    cmp r1, #LP_VIRTUAL + 2
+    bhs 2f
+    ldr r5, [r3, #0x2c]
+    eor r4, r4, r5, lsl #8
+    eor r4, r4, r12, lsl #16
+    movs r1, #31
+    mla r0, r0, r1, r4
+2:  adds r3, #0x48
+    subs r2, #1
+    bne 1b
+    pop {r4, r5, pc}
+
+.equ PARAM_GET, 0x28e0aa8d          @ (tone, block, parameter ref (node + 0x30, 9 bytes), out): a block parameter's live
+                                    @ value, out +0 its type, +1 the value (as the CC apply's set 0x28e0ab74; read so at
+                                    @ 0x28dcd7aa, with a controller node's own block and ref at 0x28de99a8); < 0 failed
+lp_param_at_max:                    @ (CC) -> r0 1: the first block parameter on it is at (or nearer) its controller's Max,
+    push {r4, r5, r6, lr}           @ 0: nearer its Min, -1: unknown (user, 2026-12-03: a long press goes the other way
+    sub sp, #40                     @ from where the parameter is, not from the last value sent). The node read under the
+    mov r4, r0                      @ controllers' lock into sp: +0 its ref (9 bytes), +12 the block, +16 the value type
+    ldr r3, =CONTROLLERS            @ (node + 0x18, as the CC apply 0x28de413e: 1 a switch, its Min / Max bytes; 2, 8, 9
+    blx r3                          @ integers; 3 floats), +20 Min, +24 Max (node + 0x1c, + 0x24); +28 the value read
+    mov r5, r0
+    adds r0, r5, #4
+    ldr r3, =CTRL_LOCK
+    blx r3
+    movs r6, #0
+    add.w r3, r5, #CTRL_NODES
+    movs r2, #64
+1:  ldrb r1, [r3, #0x44]
+    cmp r1, #0x40                   @ a free node
+    beq 2f
+    ldrb r1, [r3, #0x28]
+    cmp r1, #0                      @ a block's parameter
+    bne 2f
+    ldrb r1, [r3, #0x10]
+    cmp r1, #MIDI_CC_KIND
+    bne 2f
+    ldr r1, [r3, #0x14]
+    cmp r1, r4
+    bne 2f
+    ldr r1, [r3, #0x30]
+    str r1, [sp]
+    ldr r1, [r3, #0x34]
+    str r1, [sp, #4]
+    ldrb r1, [r3, #0x38]
+    str r1, [sp, #8]
+    ldr r1, [r3, #0x2c]
+    str r1, [sp, #12]
+    ldrb r1, [r3, #0x18]
+    str r1, [sp, #16]
+    ldr r1, [r3, #0x1c]
+    str r1, [sp, #20]
+    ldr r1, [r3, #0x24]
+    str r1, [sp, #24]
+    movs r6, #1
+    b 3f
+2:  adds r3, #0x48
+    subs r2, #1
+    bne 1b
+3:  adds r0, r5, #4
+    ldr r3, =CTRL_UNLOCK
+    blx r3
+    mvn r4, #0                      @ r4 the answer, unknown so far
+    cmp r6, #0
+    beq 9f
+    movs r0, #0
+    str r0, [sp, #28]
+    str r0, [sp, #32]
+    ldr r3, =TONE
+    blx r3
+    ldr r1, [sp, #12]
+    mov r2, sp
+    add r3, sp, #28
+    ldr r12, =PARAM_GET
+    blx r12
+    cmp r0, #0
+    blt 9f
+    ldr r0, [sp, #16]
+    cmp r0, #1
+    beq 4f
+    cmp r0, #3
+    beq 5f
+    cmp r0, #2
+    beq 6f
+    cmp r0, #8
+    beq 6f
+    cmp r0, #9
+    bne 9f
+6:  ldr.w r0, [sp, #29]             @ integers: the nearer of the two (the value unaligned, as 0x28dcd7ae reads it)
+    ldr r1, [sp, #24]
+    subs r1, r0, r1
+    it mi
+    rsbmi r1, r1, #0                @ |value - Max|
+    ldr r2, [sp, #20]
+    subs r2, r0, r2
+    it mi
+    rsbmi r2, r2, #0                @ |value - Min|
+    movs r4, #0
+    cmp r1, r2
+    it ls
+    movls r4, #1
+    b 9f
+4:  ldrb.w r0, [sp, #29]            @ a switch: on its Max or not
+    ldrb.w r1, [sp, #24]
+    movs r4, #0
+    cmp r0, r1
+    it eq
+    moveq r4, #1
+    b 9f
+5:  ldr.w r0, [sp, #29]             @ floats: the nearer of the two
+    vmov s0, r0
+    vldr s1, [sp, #20]
+    vldr s2, [sp, #24]
+    vsub.f32 s3, s0, s2
+    vabs.f32 s3, s3
+    vsub.f32 s4, s0, s1
+    vabs.f32 s4, s4
+    movs r4, #0
+    vcmp.f32 s3, s4
+    vmrs APSR_nzcv, fpscr
+    it ls
+    movls r4, #1
+9:  mov r0, r4
+    add sp, #40
+    pop {r4, r5, r6, pc}
+
+lp_toggle_cc:                       @ r0 slot 0..6: the blocks on MIDI CC 20 + r0 to the opposite of the first one's state
+    push {r4, r5, r6, r7, r8, lr}
+    sub sp, #16                     @ +0 the bypass byte, +8 the flash's block, +12 1: only parameters on the CC
+    mov r8, r0
+    add.w r4, r0, #LP_CC
+    mov r0, r4
+    bl lp_cc_block
+    mov r6, r0                      @ the first block on the CC, -1 for none
+    str r6, [sp, #8]
+    movs r1, #0
+    str r1, [sp, #12]
+    adds r0, r6, #1
+    bne 6f
+    mov r0, r4                      @ no bypass on it: a block's parameter? (the flash reads MAX / MIN in its block's
+    movs r1, #0                     @ colour, user 2026-12-03; the state stays the last one sent)
+    bl lp_cc_node
+    adds r1, r0, #1
+    beq 6f
+    str r0, [sp, #8]
+    movs r1, #1
+    str r1, [sp, #12]
+6:  ldr r3, =CONTROLLERS
+    blx r3
+    mov r5, r0
     movs r7, #0xff
     strb r7, [sp]
     adds r0, r6, #1
-    beq 4f
+    beq 3f
     ldr r3, =TONE
     blx r3
     mov r1, r6
@@ -294,6 +480,14 @@ lp_toggle_cc:                       @ r0 slot 0..6: the blocks on MIDI CC 20 + r
     ldr r3, =BYPASS_OF
     blx r3
     ldrb r7, [sp]
+    b 4f
+3:  ldr r0, [sp, #12]               @ only parameters: the other way from where the first one is (r7 1: to its Max)
+    cbz r0, 4f
+    mov r0, r4
+    bl lp_param_at_max
+    adds r1, r0, #1
+    beq 4f                          @ (unknown: the last value sent, flipped)
+    eor r7, r0, #1
 4:  adr.w r3, lp_latched
     cmp r7, #0xff
     bne 5f
@@ -309,8 +503,14 @@ lp_toggle_cc:                       @ r0 slot 0..6: the blocks on MIDI CC 20 + r
     movtne r3, #0x3f80              @ 1.0f
     ldr.w r12, =CC_SET
     blx r12
-    add sp, #8
+    mov r0, r8                      @ a confirmation: the LED blinks, a tile on the box (flash.s)
+    mov r1, r7
+    ldr r2, [sp, #8]
+    ldr r3, [sp, #12]
+    bl tc_flash_start
+    add sp, #16
     pop {r4, r5, r6, r7, r8, pc}
+
 
 .if LP_PROBE
 @ Diagnostic: every key event of a footswitch shows in the preset name's place: "C<code> T<type> F<function>
@@ -418,8 +618,11 @@ lp_itoa_fs:                         @ in place of those bl itoa (CC, buffer + 2)
     blx r3
     pop {r0, r1}
     subs r0, #LP_CC
-    cmp r0, #LP_VIRTUAL - 1
-    bhi 9f
+    push {r0, r1}
+    bl lp_named
+    mov r2, r0
+    pop {r0, r1}
+    cbz r2, 9f
     subs r1, #2
     movs r2, #'F'
     strb r2, [r1]
@@ -441,6 +644,15 @@ lp_itoa_fs:                         @ in place of those bl itoa (CC, buffer + 2)
 9:  pop {r4, pc}
 
 .thumb_func
+.global lp_ctrl_first
+lp_ctrl_first:                      @ Controller Assign, a controller chosen (build_tap.py CTRL_FIRST_CALL): the kind in r1 ->
+    movs r2, #0                     @ r2 its first CC, 20 (FS9) for MIDI CC (stock: 4, as Bypass Assign's MIDI In)
+    cmp r1, #MIDI_CC_KIND
+    it eq
+    moveq r2, #LP_CC
+    bx lr
+
+.thumb_func
 .global lp_label_redraw
 lp_label_redraw:                    @ Bypass Assign's redraw: the MIDI In node in r5
     mov r2, r5
@@ -449,15 +661,113 @@ lp_label_redraw:                    @ Bypass Assign's redraw: the MIDI In node i
 .global lp_label_refresh
 lp_label_refresh:                   @ its knob refresh: the node in r4
     mov r2, r4
-lp_label:                           @ (knob, "MIDI In", node or 0): FS9..FS14 read "FootswIn"
+lp_label:                           @ (knob, "MIDI In", node or 0): FS9..FS14 read "FootswIn" (FS15, FS16 with their setting)
     cbz r2, 9f
-    ldr r3, [r2, #0x14]
-    subs r3, #LP_CC
-    cmp r3, #LP_VIRTUAL - 1
-    bhi 9f
+    push {r0, r1, r4, lr}
+    ldr r0, [r2, #0x14]
+    subs r0, #LP_CC
+    bl lp_named
+    mov r2, r0
+    pop {r0, r1, r4, lr}
+    cbz r2, 9f
     adr.w r1, lp_footsw_in
 9:  ldr r3, =LP_KNOB_LABEL
     bx r3
+
+lp_named:                           @ r0 CC - 20 -> r0 1 when that CC is a virtual footswitch: FS9..FS14, and FS15 / FS16
+    cmp r0, #LP_VIRTUAL             @ (CC 26 / 27) with FS7 / FS8 Hold set to them (lp_vfs); r1-r3 kept
+    blo 1f
+    cmp r0, #LP_VIRTUAL + 2
+    bhs 8f
+    subs r0, #LP_VIRTUAL
+    adr.w r12, lp_vfs
+    ldrb.w r12, [r12]
+    lsr.w r0, r12, r0
+    and r0, r0, #1
+    bx lr
+1:  movs r0, #1
+    bx lr
+8:  movs r0, #0
+    bx lr
+
+lp_nslots:                          @ () -> r0 the slots with a long press: FS1..FS7, and TAP (FS8) with FS8 Hold FS16;
+    adr.w r0, lp_vfs                @ r1-r3 kept
+    ldrb r0, [r0]
+    ubfx r0, r0, #1, #1
+    adds r0, #LP_SLOTS
+    bx lr
+
+@ Hold Time (user, 2026-12-03, test 177): the key task (0x28dbbd28) adds the time since its last pass to each held key's
+@ counter and posts the hold (type 5) past 0xf423f µs (1 s), for every key. Its add + cmp (build_tap.py HOLD_CMP) call
+@ lp_hold_cmp: the footswitches FS1..FS8 (keys 0x11..0x18) against the Hold Time setting, the other keys (touches,
+@ buttons) at 1 s still. In the key task: no lock, only a word read.
+.equ LP_SET_HOLD, 0xf0              @ Stomp DXL > Hold Time (menu_xl.py): 0 1.0 s, 1 0.8 s, 2 0.6 s, 3 0.5 s, 4 0.4 s
+.thumb_func
+lp_hold_cmp:                        @ (r0 key k's counter, r7 the time since the last pass, r4 k, r8 the stock 1 s):
+    add r0, r7                      @ r0 + r7, compared (cmp) with k's hold time; flags out, r1-r3 and r12 kept (the
+    push {r1}                       @ task stores ip, 0 here, in the hold event after)
+    sub.w r1, r4, #LP_FS1_CODE
+    cmp r1, #8
+    bhs 1f
+    adr.w r1, lp_hold_us
+    ldr r1, [r1]
+    b 2f
+1:  mov r1, r8
+2:  cmp r0, r1
+    pop {r1}
+    bx lr
+
+lp_hold_read:                       @ (): Hold Time kept in lp_hold_us (tc_extras, before the widget lock); r0-r3 used
+    push {lr}
+    sub sp, #12
+    movs r0, #LP_SET_HOLD
+    mov r1, sp
+    ldr r3, =TC_SET_GET
+    blx r3
+    ldr r1, [sp, #4]
+    add sp, #12
+    cmp r0, #0
+    it lt
+    movlt r1, #0
+    cmp r1, #5
+    it hs
+    movhs r1, #0
+    adr.w r0, lp_hold_times
+    ldr.w r1, [r0, r1, lsl #2]
+    adr.w r0, lp_hold_us
+    str r1, [r0]
+    pop {pc}
+
+.equ LP_SET_FS7, 0xf2               @ Stomp DXL > FS7 Hold (menu_xl.py): 0 Mode, 1 FS15
+.equ LP_SET_FS8, 0xf1               @ FS8 Hold: 0 Tuner, 1 FS16
+lp_vfs_read:                        @ (): the FS7 / FS8 Hold settings kept in lp_vfs, bit 0 FS15, bit 1 FS16 (tc_extras, before
+    push {r4, lr}                   @ the widget lock, as tc_tap_read); r0-r3 used. No menu, a value out of range: off
+    sub sp, #16
+    movs r4, #0
+    movs r0, #LP_SET_FS7
+    mov r1, sp
+    ldr r3, =TC_SET_GET
+    blx r3
+    cmp r0, #0
+    blt 1f
+    ldr r1, [sp, #4]
+    cmp r1, #1
+    it eq
+    orreq r4, r4, #1
+1:  movs r0, #LP_SET_FS8
+    mov r1, sp
+    ldr r3, =TC_SET_GET
+    blx r3
+    cmp r0, #0
+    blt 2f
+    ldr r1, [sp, #4]
+    cmp r1, #1
+    it eq
+    orreq r4, r4, #2
+2:  adr.w r0, lp_vfs
+    strb r4, [r0]
+    add sp, #16
+    pop {r4, pc}
 
 .ltorg
 .balign 4
@@ -472,3 +782,9 @@ lp_pending:                         @ per slot 0..6: its press was held back
     .space 8
 lp_latched:                         @ per virtual footswitch: 1 when the last value sent turned its blocks on
     .space 8
+lp_vfs:                             @ lp_vfs_read: bit 0 FS7's hold is FS15, bit 1 FS8's is FS16
+    .space 4
+lp_hold_us:                         @ lp_hold_read: the footswitches' hold time (µs - 1), stock 1 s until the first read
+    .word 999999
+lp_hold_times:                      @ Hold Time 0..4: 1.0, 0.8, 0.6, 0.5, 0.4 s (the stock compare: counter > this)
+    .word 999999, 799999, 599999, 499999, 399999

@@ -72,7 +72,7 @@ var STEPS = {
   "hxf.py": [3, "Adding NAM A2 Lite"],
   "patch_click.py": [4, "Adding the Metronome's click"],
   "build_tap.py": [5, "Adding the footswitches, the screen and the snapshots"],
-  "menu_xl.py": [6, "Adding the Extra Features settings"],
+  "menu_xl.py": [6, "Adding the Stomp DXL settings"],
   "hxf_ram.py": [7, "Preparing the optional RAM run"],
 };
 var OF = 7;

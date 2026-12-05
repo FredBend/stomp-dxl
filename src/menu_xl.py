@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """menu_xl.py - HXtra's Global Settings engine (upstream/hxtra/tools/patch_menu.py, wisemandenny, GPL-3.0) on the HX Stomp XL
 3.80.0: its constants swapped for the XL's (port/MENU_XL_MAP.md, every one verified), its two M4 modules taken from port/m4/menu
 (the same code, XL addresses), and our own section "HXtra XL" with our settings as virtual IDs from the top of the free range.
@@ -54,22 +54,55 @@ MODULES = {'src/m4/strip.s': os.path.join(HERE, 'm4', 'menu', 'strip_xl.s'),
 
 # --- our section: settings as virtual IDs from the top (MENU_XL_MAP.md 9.2), all in container 116
 FEATURE = 'hxtra_xl'
-TITLE = 'Extra Features'        # (user, 2026-11-29: not "HXtra XL", the user is not affiliated with HXtra's author)
+STAR_RIGHT = 3                  # px: our section's icon in the category strip, right of its slot's middle
+TITLE = 'Stomp DXL'             # (user, 2026-11-29: not "HXtra XL", the user is not affiliated with HXtra's author;
+                                # "Extra Features" until test 165, user 2026-12-03: the firmware's own name, where they come from)
 # (a label's last line shows on top: b'Hold\nMode FS' reads "Mode FS" over "Hold"). Chain On/Off (0xf7, bits 8..9) was tried
-# in test 77 and dropped (user, 2026-11-29: it only left a black line): its bits stay unused.
+# in test 77 and dropped (user, 2026-11-29: it only left a black line); back in v1.2 (test 136) with taller boxes.
 SETTINGS = (
     features.Setting('mode_switch', b'Switch\nMODE', (b'HOLD', b'PRESS')),  # tap_combo.s tc_mode_stock: the MODE switch
     # gives MODE on its hold (a stomp, FS7, on its press) or on its press as stock (user's wording, 2026-11-29: HOLD /
     # PRESS; "FS7" in the label was unclear, the switch is printed MODE); the slot shows about 7 characters
     # (test 78 offered FS1..FS7 for the MODE hold; user, 2026-11-29: others would rather give MODE back its own press)
+    features.Setting('stomp_view', b'View\nStomp', (b'Both', b'Play', b'Classic')),   # box_chain.s tc_play: Stomp
+    # mode's view: Play View always, the classic view always (VIEW then to Edit, as stock), or Both, VIEW turning Play
+    # View on and off from Home (user, 2026-12-03: "Classic" over "OG Stomp", Both the default: no surprise at an update;
+    # second in the section, on its first page: user, 2026-12-04, test 222)
+    features.Setting('chain_row', b'Row\nChain', (b'Off', b'On')),   # box_grid.s tc_chain_on: Stomp mode's chain row; Off:
+    # no chain, taller boxes (user, 2026-12-03, v1.2; second in the section, test 140). Off first, the default (0) since
+    # RC8 (user, 2026-12-03: the chain matters mostly to those who use the virtual footswitches)
+    features.Setting('tap_switch', b'Stomp\nTAP in', (b'On', b'Off')),  # tap_combo.s tc_tap_read: in Stomp mode (Play
+    # View too), FS8 toggles its blocks and taps the tempo (On) or only toggles them (Off: no tap, no beat on its LED;
+    # the tempo in Preset mode, by FS7's hold; user, 2026-12-03, a request: quick presses on an effect taken for taps;
+    # the user's wording, "TAP disable in Stomp / Play View", after COMBO / STOMP read as misleading; lines 8 at most)
+    features.Setting('fs7_hold', b'Hold\nFS7', (b'Mode', b'FS15')),   # long_press.s lp_vfs_read: FS7's hold opens the
+    # next footswitch mode (MODE Switch HOLD) or toggles virtual footswitch FS15, MIDI CC 26 (user, 2026-12-03, test 176)
+    features.Setting('fs8_hold', b'Hold\nFS8', (b'Tuner', b'FS16')),  # FS8's hold opens the tuner or toggles FS16, CC 27
+    features.Setting('hold_time', b'Time\nHold', (b'1.0 s', b'0.8 s', b'0.6 s', b'0.5 s', b'0.4 s')),   # long_press.s
+    # lp_hold_read: how long FS1..FS8 are held for a hold (every hold of theirs, stock ones too: tuner, looper undo);
+    # 1.0 s, the stock time, first (user, 2026-12-03, test 177)
+    features.Setting('ear_size', b'Size\nCorners', (b'Large', b'Medium', b'Small')),   # box_ear.s tc_ear_size_read:
+    # the folded corners (two snapshots on a switch; a hold toggling its virtual twin), 20 / 17 / 14 px (user, 2026-12-03:
+    # seen from afar, then a choice; Large first, the default)
+    features.Setting('cycle_dots', b'Dots\nCycle', (b'Large', b'Small')),   # snap_dots.s tc_dots_read: Play View's
+    # snapshot cycle, the waiting snapshots as rings the current one's size (Large, 16 px) or smaller (Small, 10 px)
+    # (user, 2026-12-03, test 164)
     # DSP Usage Display (dsp_meter_xl.s dm_read_settings), as HXtra's dsp_meter settings and on its IDs (container 107)
     features.Setting('dsp_total', b'Total\nDSP', (b'On', b'Off')),   # the Small total; Large dropped (user, 2026-11-29)
     features.Setting('dsp_blocks', b'Blocks\nDSP Edit', (b'On', b'Off')),
     features.Setting('dsp_browser', b'Browser\nDSP Model', (b'On', b'Off')),
-)   # (a default snapshot colour, 0xf8 bits 4..7, was tried in test 79 and dropped: user, 2026-11-29; its bits stay unused)
+)   # (Play View was a setting here in tests 108..117, ID 0xf6, container 116 bits 12..15; it is the VIEW button's now,
+    # user 2026-12-02: those bits stay unused)   # (a default snapshot colour, 0xf8 bits 4..7, was tried in test 79 and dropped: user, 2026-11-29; its bits are the
+    # TAP Switch's since test 157)
 IDS = {f'{FEATURE}.mode_switch': 0xf9, f'{FEATURE}.dsp_blocks': 0xe3, f'{FEATURE}.dsp_total': 0xe4,
-       f'{FEATURE}.dsp_browser': 0xe5}
-PACKING = {0xf9: (116, 0, 4), 0xe3: (107, 4, 4), 0xe4: (107, 8, 4), 0xe5: (107, 12, 4)}   # setting_ids.VIRTUAL's DSP fields
+       f'{FEATURE}.dsp_browser': 0xe5, f'{FEATURE}.chain_row': 0xf7, f'{FEATURE}.tap_switch': 0xf8,
+       f'{FEATURE}.ear_size': 0xf5, f'{FEATURE}.stomp_view': 0xf4,
+       f'{FEATURE}.cycle_dots': 0xf3, f'{FEATURE}.fs7_hold': 0xf2, f'{FEATURE}.fs8_hold': 0xf1,
+       f'{FEATURE}.hold_time': 0xf0}
+PACKING = {0xf9: (116, 0, 4), 0xf7: (116, 8, 4), 0xf8: (116, 4, 4), 0xf5: (116, 16, 4), 0xf4: (116, 20, 4),
+           0xf3: (115, 0, 4),        # (116 bits 16..23 and container 115 never used before)
+           0xf2: (115, 4, 4), 0xf1: (115, 8, 4), 0xf0: (115, 12, 4),
+           0xe3: (107, 4, 4), 0xe4: (107, 8, 4), 0xe5: (107, 12, 4)}   # setting_ids.VIRTUAL's DSP fields
 
 
 def section():
@@ -95,6 +128,12 @@ def xl_engine():
         finally:
             pm.ROOT = saved
     pm.Patch.module = module
+    stock_strip = pm.strip_pictures
+
+    def strip_pictures(p, icon):            # the star a little right of its slot's middle (user, test 140): the strip
+        dim, lit, w = stock_strip(p, icon)  # centres an icon from its width alone (strip_xl.s)
+        return dim, lit, w - 2 * STAR_RIGHT
+    pm.strip_pictures = strip_pictures
 
 
 def menu_xl(l6ia_bytes, log=print):

@@ -23,6 +23,7 @@ u.mem_map(RET, 0x1000)
 u.mem_write(AT, code)
 for a in (SERIALIZE, TOC_WRITE, SECTION_READ, PRESET, PRESET_FLAG, MEMCPY, WRITE_FN):
     u.mem_write(a, b'\x70\x47')
+u.mem_write(0x28da93ac, b'\x70\x47')                # the µs clock (box_ear.s tc_ear_stale, from tc_parse_entry since RC5)
 u.mem_write(PARSE_BODY, b'\xbd\xe8\xf0\x8f')        # pop.w {r4-r11, pc}: its push.w ran in our entry
 u.mem_write(STREAM, struct.pack('<II', SINK, WRITE_FN | 1))
 written, section, flag, saving = [], [b''], [0], []

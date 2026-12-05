@@ -9,3 +9,5 @@ build/
 third_party/*/
 __pycache__/
 *.pyc
+# the model codes' source table (Line 6's model names) stays local: only src/model_codes.txt is published
+work/

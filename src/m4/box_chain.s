@@ -24,11 +24,21 @@ tc_pr_line2_fit:                    @ in place of a Preset command box's second 
     ldr r12, =NAME_FIT
     bx r12
 
-tc_row_shift:                       @ r0 box 0..5 -> r0 how far down its row moves in grid mode
+tc_row_shift:                       @ r0 box 0..5 -> r0 how far down its row moves in grid mode: 0 with the chain row Off
+    push {r0, lr}                   @ (the boxes at the stock height and places, tc_tall); r1-r3 kept
+    bl tc_tall
+    cmp r0, #0
+    pop {r0, lr}
+    bne 1f
     cmp r0, #3
     ite lo
     movlo r0, #TOP_SHIFT
     movhs r0, #BOTTOM_SHIFT
+    bx lr
+1:  cmp r0, #3                      @ (up: the taller boxes, under the name)
+    ite lo
+    mvnlo r0, #-TALL_TOP_SHIFT - 1
+    mvnhs r0, #-TALL_BOTTOM_SHIFT - 1
     bx lr
 
 .thumb_func
@@ -43,7 +53,7 @@ tc_textpos:                         @ setPos in the box code (text widget, x, y)
     cmp r0, r1
     bne 2f
     bl tc_name_y                    @ centred: the "edited" marker goes beside the number (tc_dirty_pos), not after it
-    movs r0, #160
+    bl tc_name_x                    @ (after the number in Play View)
     strd r0, r1, [sp, #4]
     b 9f
 2:  ldr r1, =BOX_TEXT1
@@ -65,7 +75,14 @@ tc_textpos:                         @ setPos in the box code (text widget, x, y)
     udiv r0, r1, r0                 @ undone) the box
     mov r3, r0                      @ r3: the box (tc_row_shift keeps r1..r3)
     bl tc_row_shift
-    subs r0, #TEXT_ADJ              @ lower with the box, less half the height it lost: centred in it
+    push {r0}                       @ the tall boxes (chain row Off): with their row, centred in the 80 px box
+    bl tc_tall
+    mov r1, r0
+    pop {r0}
+    cbz r1, 5f
+    adds r0, #(BOX_HT_TALL - 70) / 2
+    b 6f
+5:  subs r0, #TEXT_ADJ              @ lower with the box, less half the height it lost: centred in it
     ldr r2, [sp, #12]               @ the caller: a Preset command box stacks its number and two name lines for a 70 px box
     ldr r1, =PR_LINE1_RET           @ (0x46, 0x31, 0x1b): in our 62 px box the second line fell off its foot (user,
     cmp r2, r1                      @ 2026-11-30, "015 / Keep- / Clean"): the lines closer, 18 px apart under the number
@@ -75,6 +92,11 @@ tc_textpos:                         @ setPos in the box code (text widget, x, y)
     cmp r2, r1
     it eq
     subeq r0, r0, #4
+6:  push {r0}                       @ a name line over a virtual footswitch's bar: up by its lift (box_ear.s, test 170)
+    ldr r0, [sp, #4]
+    bl tc_text_lift
+    pop {r1}
+    subs r0, r1, r0
     ldr r1, [sp, #8]
     subs r1, r1, r0
     str r1, [sp, #8]
@@ -136,7 +158,13 @@ ch_dirty_pos:                       @ (local alias, for tc_fit's call)
     add sp, #8
     add.w r0, r0, r0, lsr #31
     asrs r0, r0, #1
-    adds r0, #160 + 6
+    push {r0, r1}
+    bl tc_play                      @ (the number at the top right in Play View: the marker 3 px before it)
+    pop {r1, r2}
+    cmp r0, #0
+    ite ne
+    rsbne r0, r1, #PLAY_NUM_X - 3 - PLAY_MARK_W
+    addeq r0, r1, #160 + 6
     movs r1, #PNUM_Y
     strd r0, r1, [sp, #4]
 9:  pop {r0, r1, r2, lr}
@@ -158,7 +186,19 @@ tc_fit:                             @ in place of the two name updates' calls of
     mov r5, r1                      @ name fitted in 28 Lite in Stomp mode ran off both edges in Preset mode in 41 Lite (2026-11-29)
     ldr r6, [sp, #32]               @ the caller's length argument
     mov r8, r3                      @ the stock width
-    bl tc_grid
+    bl tc_play                      @ Play View: the preset's name small (21 Regular) on the top line, after the number
+    cbz r0, 7f
+    str r6, [sp]
+    mov r0, r4
+    mov r1, r5
+    movs r2, #PLAY_FONT
+    movs r3, #PLAY_NAME_W
+    ldr r12, =NAME_FIT
+    blx r12
+    mov r7, r0
+    movs r1, #PLAY_FONT
+    b 4f
+7:  bl tc_grid
     cmp r0, #0
     it ne
     movwne r8, #NAME_WIDTH
@@ -190,27 +230,23 @@ tc_fit:                             @ in place of the two name updates' calls of
     blx r12
     mov r7, r0
     movs r1, #NAME_SMALL
-2:  adr.w r0, tc_name_font_now      @ Only what changes is set. This runs outside the widget lock (the preset load's name
-    ldrb r2, [r0]                   @ update takes it after), and setting the same font or place again while a paint ran
-    strb r1, [r0]                   @ left a black rectangle over a long name's end on the installed firmware, never in RAM
-    cmp r2, r1                      @ (user, 2026-11-30: preset changes; v1.0, test 105)
-    beq 4f
-    ldr r0, =PNAME
-    ldr r3, =TEXT_ALIGN             @ [+0x18]: the font
-    blx r3
-4:  bl tc_grid                      @ in grid mode its place with it: the update's own setPos came later, and between the two
+2:  adr.w r0, tc_name_font_now      @ the 41 / 28 Lite choice, for the views without Play View
+    strb r1, [r0]
+4:  bl ch_name_font                 @ Only what changes is set (outside the widget lock: test 105, 106)
+    bl tc_grid                      @ in grid mode its place with it: the update's own setPos came later, and between the two
     cbz r0, 3f                      @ a paint showed the new font at the old height (user, 2026-11-29: long <-> short names)
     bl tc_name_y
     mov r2, r1
+    bl tc_name_x
+    mov r1, r0
     ldr r0, =PNAME
     ldr r3, [r0, #0xc]              @ (its x, y at +8, +0xc)
     cmp r3, r2
     bne 5f
     ldr r3, [r0, #8]
-    cmp r3, #160
+    cmp r3, r1
     beq 6f
-5:  movs r1, #160
-    ldr r3, =TEXT_POS
+5:  ldr r3, =TEXT_POS
     blx r3
 6:  ldr r0, =MARKER                 @ and the "edited" marker beside the number now: the preset load's name update
     ldr r1, [r0, #0x10]             @ (0x28dcac00) shows or hides it without placing it, so it kept the stock place after a
@@ -237,24 +273,271 @@ tc_name_twice:                      @ (paint's start, under the lock) a name dra
     strb r2, [r1]
     movs r2, #1
     strb r2, [r0, #0x24]
+    ldr r0, =PNUM                   @ the number with it (Play View: they share the top line; test 115's number lost
+    ldr r0, [r0, #0x2c]             @ its foot at a RAM run's start)
+    cbz r0, 9f
+    strb r2, [r0, #0x24]
     b 9f
 1:  ldrb r2, [r0, #0x24]            @ drawn in this paint: once more in the next
     strb r2, [r1]
 9:  pop {r4, pc}
 
-tc_name_font:                       @ -> r1 the name's font in grid mode (41 Lite, or 28 Lite for a long name); r0 kept
-    adr.w r1, tc_name_font_now
-    ldrb r1, [r1]
+tc_play:                            @ -> r0 1 in grid mode with Play View on (r0..r3, r12 used): Extra Features > Stomp
+    push {lr}                       @ View (tc_view_read): Play, always; Classic, never; Both, as the VIEW button turns it
+    bl tc_grid                      @ on and off from the Home view (user, 2026-12-02), a RAM flag (user, 2026-12-03: the
+    cbz r0, 9f                      @ choice, Both the default)
+    adr.w r0, tc_play_on
+    ldrb r1, [r0, #2]               @ (the setting kept)
+    cmp r1, #1
+    beq 8f
+    cmp r1, #2
+    beq 7f
+    ldrb r0, [r0]
+    b 9f
+8:  movs r0, #1
+    b 9f
+7:  movs r0, #0
+9:  pop {pc}
+
+.equ SET_VIEW, 0xf4                 @ Extra Features > Stomp View (menu_xl.py): 0 Both, 1 Play, 2 Classic
+tc_view_read:                       @ (): the Stomp View setting kept (tc_play_on + 2), from tc_extras before the widget lock;
+    push {lr}                       @ r0-r3 used. No menu, or out of range: Both
+    sub sp, #12
+    movs r0, #SET_VIEW
+    mov r1, sp
+    ldr r3, =TC_SET_GET
+    blx r3
+    ldr r1, [sp, #4]
+    add sp, #12
+    cmp r0, #0
+    it lt
+    movlt r1, #0
+    cmp r1, #3
+    it hs
+    movhs r1, #0
+    adr.w r0, tc_play_on
+    strb r1, [r0, #2]
+    pop {pc}
+
+.equ BOX_FONT,      1                @ the boxes' name lines: 21 Regular (the stock's)
+.equ BOX_FONT_PLAY, 2                @ in Play View 28 Bold (test 196, user 2026-12-04: read from where you stand, short
+                                     @ labels of 5-6 letters; the line breaker still measures in 21 Regular)
+tc_box_font:                        @ (): under the widget lock (tc_extras), each box's name lines (FS1-FS6's lines 1-2, the
+    push {r4, r5, r6, r7, lr}       @ extra boxes') set to Play View's font, or the stock one, when that changes; a box that
+    bl tc_play                      @ calls a snapshot keeps the stock one (test 197, user 2026-12-04: a snapshot's name
+    mov r7, r0                      @ tells a whole sound, it may be longer)
+    movs r4, #0
+1:  movs r5, #BOX_FONT
+    cbz r7, 2f
+    mov r0, r4
+    bl tc_ear_snap                  @ (box_ear.s)
+    cbnz r0, 2f
+    mov r0, r4                      @ and a name that fits it: one line, 5 characters at most (test 202)
+    bl tc_box_short
+    cmp r0, #0
+    it ne
+    movne r5, #BOX_FONT_PLAY
+2:  adr.w r0, tc_box_fonts          @ (the font box k has, 0 before the first set)
+    ldrb r1, [r0, r4]
+    cmp r1, r5
+    beq 5f
+    strb r5, [r0, r4]
+    cmp r4, #6
+    bhs 3f
+    ldr r0, =BOX_TEXT1
+    movs r1, #0x30
+    mla r6, r1, r4, r0
+    movw r0, #BOX_TEXT2 - BOX_TEXT1
+    b 4f
+3:  subs r0, r4, #6
+    bl tc_ebase                     @ (box_extra.s)
+    add.w r6, r0, #E_T1
+    movs r0, #E_T2 - E_T1
+4:  push {r0}
+    mov r0, r6
+    mov r1, r5
+    ldr r3, =TEXT_ALIGN             @ [+0x18]: the font
+    blx r3
+    pop {r0}
+    add r0, r6
+    mov r1, r5
+    ldr r3, =TEXT_ALIGN
+    blx r3
+5:  adds r4, #1
+    cmp r4, #8
+    blo 1b
+    pop {r4, r5, r6, r7, pc}
+
+.thumb_func
+.global tc_label_blk
+tc_label_blk:                       @ in place of the label update's "own label?" for a block's box (bl 0x28de01a8 at
+label_blk:                          @ 0x28dcc68e; box_extra.s's FS7 / FS8 fill too): in the grid's normal view no own label,
+.if LBL_PROBE
+    push {r0, r1, r4, lr}           @ (diagnostic: what it sees, lbl_probe: grid, Play View, own label, calls)
+    ldr r3, =HAS_LABEL
+    blx r3
+    adr.w r4, lbl_probe
+    strb r0, [r4, #2]
+    bl tc_grid
+    strb r0, [r4]
+    bl tc_play
+    strb r0, [r4, #1]
+    ldrb r0, [r4, #3]
+    adds r0, #1
+    strb r0, [r4, #3]
+    pop {r0, r1, r4, lr}
+.endif
+    push {r0, r1, lr}               @ so the box shows its model's name; Play View its label (test 200, user 2026-12-04:
+    bl tc_grid                      @ normal view the full names, Play View the short ones); else stock
+    cbz r0, 8f
+    bl tc_play
+    cbnz r0, 8f
+    pop {r0, r1}
+    movs r0, #0
+    pop {pc}
+8:  pop {r0, r1, lr}
+    ldr r12, =HAS_LABEL
+    bx r12
+
+.thumb_func
+.global tc_model_name
+tc_model_name:                      @ in place of the label update's model name for a block's box with no own label (bl
+    push {r2, r3, r4, lr}           @ 0x28ddcee0 at 0x28dcc6b6: (models, index, buffer, 16)): the model's name, as stock;
+    ldr r12, =MODEL_NAME            @ then in the grid's Play View the user's code for that name (mn_code)
+    blx r12
+    ldr r0, [sp]
+    bl mn_code
+    pop {r2, r3, r4, pc}
+
+.thumb_func
+.global tc_node_name
+tc_node_name:                       @ in place of the label update's copy of the node's own name (bl STRCPY at 0x28dcc682:
+    push {r0, r1, r4, lr}           @ (buffer, node + 0x24)): a block whose model the list does not find, the case on the
+    ldr r3, =STRCPY                 @ device (test 206: tc_model_name never called), or a command with no label. Copied as
+    blx r3                          @ stock; for a block (node, sl, type 1) then the user's code in Play View
+    ldrb r0, [sl, #9]
+    cmp r0, #1
+    bne 9f
+    ldr r0, [sp]
+    bl mn_code
+9:  pop {r0, r1, r4, pc}
+
+mn_code:                            @ (a box's name buffer, 16 bytes) in the grid's Play View: the user's code for that name
+    push {r4, r5, r6, lr}           @ over it (model_codes.inc: a code or, left empty, the category's: test 206), if any
+    mov r5, r0
+    bl tc_play
+.if LBL_PROBE
+    mov r4, r0                      @ (diagnostic, test 206: lbl_probe + 20 calls, + 21 Play View, + 22 found, + 24 the
+    adr.w r1, lbl_probe             @ name's first 7 characters)
+    strb r4, [r1, #21]
+    ldrb r2, [r1, #20]
+    adds r2, #1
+    strb r2, [r1, #20]
+    mov r0, r5
+    bl tc_model_code
+    adr.w r1, lbl_probe
+    cmp r0, #0
+    it ne
+    movne r0, #1
+    strb r0, [r1, #22]
+    movs r2, #0
+5:  ldrb r3, [r5, r2]
+    adds r2, #24
+    strb r3, [r1, r2]
+    subs r2, #24
+    cbz r3, 6f
+    adds r2, #1
+    cmp r2, #7
+    blo 5b
+    movs r3, #0
+    adds r2, #24
+    strb r3, [r1, r2]
+6:  mov r0, r4
+.endif
+    cbz r0, 9f
+    mov r0, r5
+    bl tc_model_code
+    cbz r0, 9f
+    movs r1, #0                     @ the buffer cleared first (16 bytes): the name's end left after the code's 0 ("CH\0rus")
+    movs r2, #16                    @ made the line breaker see a cut word ("CH.") and two lines (the small font: test 207)
+1:  subs r2, #1
+    strb r1, [r5, r2]
+    bne 1b
+    mov r1, r0
+    mov r0, r5
+    ldr r3, =STRCPY
+    blx r3
+9:  pop {r4, r5, r6, pc}
+
+tc_model_code:                      @ (a model's name) -> r0 the user's code for it (tc_mcodes: the name's FNV-1a 32 hash,
+    ldr r2, =0x811c9dc5             @ 8 characters), 0 for none; r1-r3, r12 used. The hash: 15 characters at most, as
+    ldr r3, =0x01000193             @ the label update's 16-byte buffer holds (build_tap.py name_hash)
+    add.w r1, r0, #15
+2:  cmp r0, r1
+    beq 3f
+    ldrb.w r12, [r0], #1
+    cmp.w r12, #0
+    beq 3f
+    eor.w r2, r2, r12
+    mul r2, r2, r3
+    b 2b
+3:  ldr r1, =tc_mcodes - 7f - 4     @ (the table ends the module, tap_combo.s: out of adr's reach, so pc-relative by a
+7:  add r1, pc                      @ literal; pc here = 7f + 4)
+    ldr r3, =MCODES_N               @ (defined by the table, after: a literal)
+    cbz r3, 9f
+1:  ldr r0, [r1], #12
+    cmp r0, r2
+    beq 8f
+    subs r3, #1
+    bne 1b
+9:  movs r0, #0
+    bx lr
+8:  sub.w r0, r1, #8
     bx lr
 
-tc_name_y:                          @ -> r1 the name's top in grid mode: a 28 Lite name centred where a 41 Lite one sits
-    push {lr}
+tc_name_font:                       @ -> r1 the name's font in grid mode (41 Lite, or 28 Lite for a long name; 21 Regular in
+    push {r0, r2, r3, lr}           @ Play View); r0, r2, r3 kept
+    bl tc_play
+    cbnz r0, 1f
+    adr.w r1, tc_name_font_now
+    ldrb r1, [r1]
+    pop {r0, r2, r3, pc}
+1:  movs r1, #PLAY_FONT
+    pop {r0, r2, r3, pc}
+
+tc_name_y:                          @ -> r1 the name's top in grid mode: a 28 Lite name centred where a 41 Lite one sits; the
+    push {lr}                       @ top line in Play View
     bl tc_name_font
+    cmp r1, #PLAY_FONT
+    beq 1f
     cmp r1, #NAME_SMALL
     ite eq
     moveq r1, #NAME_Y - (41 - 28) / 2
     movne r1, #NAME_Y
     pop {pc}
+1:  movs r1, #PNUM_Y
+    pop {pc}
+
+tc_name_x:                          @ -> r0 the name's centre: 160, or after the number in Play View; r1..r3 kept
+    push {r1, r2, r3, lr}
+    bl tc_play
+    cmp r0, #0
+    ite ne
+    movne r0, #PLAY_NAME_X
+    moveq r0, #160
+    pop {r1, r2, r3, pc}
+
+ch_name_font:                       @ (r1 the font) the name set to it, only if it is not already
+    push {r4, lr}
+    adr.w r2, tc_name_font_now + 2
+    ldrb r3, [r2]
+    cmp r3, r1
+    beq 9f
+    strb r1, [r2]
+    ldr r0, =PNAME
+    ldr r3, =TEXT_ALIGN             @ [+0x18]: the font
+    blx r3
+9:  pop {r4, pc}
 
 tc_cbase:                           @ r0 k -> r0 chain image widget k
     movs r1, #C_SZ
@@ -632,6 +915,9 @@ tc_chain_paint:                     @ (ctx r0, erase 1 / draw 0 in r1): the line
     blo 15b
     cmp r7, #0
     beq 5f
+    bl tc_chain_on                  @ (box_grid.s) the chain row Off: the boxes reach up there (test 136: a hold's "edited"
+    cmp r0, #0                      @ marker blacked the top row's tops)
+    beq 5f
     adr.w r0, ch_wipe               @ the name changed (a preset change) or a piece went: the whole chain band black first,
     movs r1, #1                     @ then the visible pieces and the name drawn again. Marking or re-hiding a hidden piece
     ldr r3, =CH_RECT_VIS            @ did not erase it (tests 93, 94: path B's last thumb stayed on an empty preset)
@@ -681,10 +967,12 @@ tc_chain_paint:                     @ (ctx r0, erase 1 / draw 0 in r1): the line
     mov r0, r4
     mov r1, r4
     cmp r6, #0
-    ite ne
-    ldrne r3, =CH_RECT_ERASE
-    ldreq r3, =CH_RECT_DRAW
+    beq 11f
+    bl tc_gerase_rect               @ (the guard: a hidden one at (0, 0) not erased; audit 2026-12-05)
+    b 12f
+11: ldr r3, =CH_RECT_DRAW
     blx r3
+12:
     adds r5, #1
     cmp r5, #2
     blo 1b
@@ -695,10 +983,12 @@ tc_chain_paint:                     @ (ctx r0, erase 1 / draw 0 in r1): the line
     mov r0, r4
     mov r1, r4
     cmp r6, #0
-    ite ne
-    ldrne r3, =IMG_ERASE
-    ldreq r3, =IMG_DRAW
+    beq 11f
+    bl tc_gerase_img
+    b 12f
+11: ldr r3, =IMG_DRAW
     blx r3
+12:
     adds r5, #1
     cmp r5, #CH_IMGS
     blo 2b
@@ -719,8 +1009,137 @@ tc_chain:
     .space CH_IMGS * C_SZ
 tc_lines:
     .space 2 * R_SZ
-tc_name_font_now:                   @ the name's font in grid mode, as tc_fit last chose
-    .byte NAME_FONT, 0, 0, 0
+
+@ Play View by the VIEW button (user, 2026-12-02: not a menu setting). The cycle on the Home view: normal -> Play View
+@ -> Edit -> normal. The front-panel listener's VIEW release (0x28d98724, its release path 0x28d98ac6) only asks the UI
+@ task for a view change (request bit 0x800000); the UI task (0x28d969e4) takes Home's request at 0x28d97136. A press is
+@ noted at the release (tc_view_key); the UI task, on Home with a press noted (requests made by code are left stock),
+@ turns Play View on and shows Home again in place of the switch to Edit (tc_view_ui), or turns it off and lets the
+@ switch to Edit go on.
+.equ CUR_VIEW,    0x28128558        @ the current view: 8 Home (Performance), 0 Edit
+.equ CUR_PANEL,   0x28128550        @ its panel: 0 on Home
+.equ FS_STATE,    0x28128e90        @ +0x41, +0x4d: footswitch states that send VIEW elsewhere (stock checks, 0x28d97554)
+.equ VIEW_LOCK,   0x28e2ae01        @ what the release calls first (the lock before the request)
+.equ HOME_SHOW,   0x28dcc965        @ (view): Home shown again (layout, labels, name, then a redraw), as after Edit
+.equ UI_NO_SWITCH, 0x28d96be5       @ the UI task past its VIEW request: no view change
+.thumb_func
+.global tc_view_key
+tc_view_key:                        @ in place of the VIEW release's bl VIEW_LOCK: a press on Home noted (tc_play_on + 1)
+    push {r0, r1, r2, lr}
+    movs r2, #0
+    ldr r0, =CUR_VIEW
+    ldrb r0, [r0]
+    cmp r0, #8
+    bne 1f
+    ldr r0, =CUR_PANEL
+    ldrb r0, [r0]
+    cmp r0, #0
+    it eq
+    moveq r2, #1
+1:  adr.w r0, tc_play_on
+    strb r2, [r0, #1]
+    pop {r0, r1, r2, lr}
+    ldr r12, =VIEW_LOCK
+    bx r12
+
+.thumb_func
+.global tc_view_ui
+tc_view_ui:                         @ in place of the UI task's "ldr r3, =CUR_VIEW; ldrb r7, [r3]" (0x28d97136), the same
+    ldr r3, =CUR_VIEW               @ two, then on Home with a press noted: Play View on (Home again, no switch), or off
+    ldrb r7, [r3]                   @ (on to Edit, as stock)
+    cmp r7, #8
+    it ne
+    bxne lr
+    push {r0, r1, r2, r3, r12, lr}
+    adr.w r0, tc_play_on
+    ldrb r1, [r0, #1]
+    movs r2, #0
+    strb r2, [r0, #1]
+    cbz r1, 8f                      @ a request made by code: stock
+    ldrb r1, [r0, #2]               @ Stomp View Play or Classic: one view only, VIEW to Edit as stock
+    cbnz r1, 8f
+    ldrb r1, [r0]
+    cbnz r1, 7f                     @ Play View on: off, and on to Edit
+    bl tc_grid
+    cbz r0, 8f                      @ not the Stomp (grid) mode: no Play View, VIEW as stock
+    ldr r0, =FS_STATE
+    ldrb.w r1, [r0, #0x41]
+    cbnz r1, 8f
+    ldrb.w r1, [r0, #0x4d]
+    cmp r1, #2
+    beq 8f
+    cmp r1, #3
+    beq 8f
+    adr.w r0, tc_play_on
+    movs r1, #1
+    strb r1, [r0]
+    ldr r0, =VIEW
+    ldr r3, =HOME_SHOW
+    blx r3
+    pop {r0, r1, r2, r3, r12, lr}
+    ldr lr, =UI_NO_SWITCH
+    bx lr
+7:  movs r1, #0
+    strb r1, [r0]
+8:  pop {r0, r1, r2, r3, r12, pc}
+.ltorg
+.balign 4
+.if LBL_PROBE
+tc_lbl_probe:                       @ (diagnostic) "G P H S F N" in the preset name's place: lbl_probe's grid, Play View, own
+    push {r4, r5, lr}               @ label; test 206: "M P K name" tc_model_name's calls (mod 10), Play View, code found,
+    adr.w r4, lbl_probe             @ the name's start
+    add.w r5, r4, #32
+    movs r0, #'G'
+    ldrb r1, [r4]
+    bl 1f
+    movs r0, #'H'
+    ldrb r1, [r4, #2]
+    bl 1f
+    movs r0, #'M'
+    ldrb r1, [r4, #20]
+    movs r2, #10
+    udiv r3, r1, r2
+    mls r1, r3, r2, r1
+    bl 1f
+    movs r0, #'P'
+    ldrb r1, [r4, #21]
+    bl 1f
+    movs r0, #'K'
+    ldrb r1, [r4, #22]
+    bl 1f
+    movs r0, #' '
+    strb r0, [r5], #1
+    add.w r1, r4, #24
+2:  ldrb r0, [r1], #1
+    cbz r0, 3f
+    strb r0, [r5], #1
+    b 2b
+3:  movs r0, #0
+    strb r0, [r5]
+    add.w r1, r4, #32
+    sub.w r2, r5, r1
+    ldr r0, =VIEW + 0xacc
+    ldr r3, =SET_TEXT
+    blx r3
+    pop {r4, r5, pc}
+1:  strb r0, [r5], #1               @ (letter, value 0..9)
+    cmp r1, #9
+    it hi
+    movhi r1, #9
+    adds r1, #'0'
+    strb r1, [r5], #1
+    bx lr
+.ltorg
+.balign 4
+lbl_probe:                          @ grid, Play View, own label, calls; + 20 tc_model_name's (test 206); + 32 the text
+    .space 32 + 24
+.endif
+tc_play_on:                        @ Play View: 0 off (the power-on view), 1 on (tc_view_key); +1 a VIEW press noted; +2
+    .byte 0, 0, 0, 0                @ Stomp View kept (tc_view_read): 0 Both, 1 Play, 2 Classic
+tc_box_fonts:                       @ per box 0..7: the font its name lines have (tc_box_font; 0 before the first set)
+    .space 8
+tc_name_font_now:                   @ the name's font in grid mode, as tc_fit last chose; "draw it again" (tc_name_twice); the
+    .byte NAME_FONT, 0, NAME_FONT, 0  @ font the name widget has (ch_name_font: its constructor's, 41 Lite)
 ch_shown:                           @ each chain widget's visible byte at the last draw: the 2 lines, then the 13 images
     .space 2 + CH_IMGS
 .balign 4

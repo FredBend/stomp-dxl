@@ -9,11 +9,13 @@ You build it yourself from your own copy of the official firmware, in your brows
 **[build page](https://fredbend.github.io/stomp-dxl/)** (nothing to install) or on your computer: this repository
 contains no Line 6 code or data, and a built firmware must never be shared.
 
-<p align="center"><a href="https://www.youtube.com/watch?v=-PdGVvX5YVk"><img src="https://img.youtube.com/vi/-PdGVvX5YVk/hqdefault.jpg" alt="Stomp DXL: the video" width="480"></a><br>
-<a href="https://www.youtube.com/watch?v=-PdGVvX5YVk">▶ Watch the presentation video</a></p>
+<p align="center"><a href="https://www.youtube.com/watch?v=inz-eTJ8VrI"><img src="https://img.youtube.com/vi/inz-eTJ8VrI/hqdefault.jpg" alt="Stomp DXL: the video" width="480"></a><br>
+<a href="https://www.youtube.com/watch?v=inz-eTJ8VrI">▶ Watch the presentation video</a></p>
 
-> **Version 1.1** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
-> not been tried on other units yet. See [What's new](#whats-new).
+<p align="center"><img src="docs/images/board.jpg" alt="An HX Stomp XL running Stomp DXL, Play View on the screen" width="720"></p>
+
+> **Version 2.0** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
+> not been tried on other units yet. See [What's new](#whats-new) and [Reading the screen](#reading-the-screen).
 
 > [!WARNING]
 > **Back up before you install.** Before installing Stomp DXL, make a full backup of your unit with HX Edit
@@ -33,6 +35,25 @@ contains no Line 6 code or data, and a built firmware must never be shared.
 
 ## What's new
 
+**2.0**
+- **Play View**: press **VIEW** on the Home screen for a stage view of the current snapshot, its name big on a tile in
+  its colour (VIEW again goes on to the Edit view, as stock). See [Reading the screen](#reading-the-screen).
+- **Footswitches cycling through snapshots** (a Command Center Snapshot command whose value differs from one snapshot
+  to the next, e.g. 1 → 2 → 3 → 1): the LED and the box now show the snapshot **playing** when that switch called it,
+  lit, instead of the one it will call next; a **folded corner** at the top right of the box marks such a switch, in
+  the colour of the snapshot it will call next, and in Play View **dots** show where you are in its cycle.
+- **Snapshot boxes**: a **camera** with the snapshot's number, big in Play View, small with the snapshot's name in the
+  normal view; **lit** when that snapshot is playing (white, or near black on a light colour), **grey** otherwise, as a block's name when it is off.
+- **Long press**: a ***virtual bar*** at the foot of a box, in the colour of the effect, marks a switch whose hold toggles a
+  virtual footswitch (FS9–FS14), and shows its **state at all times**, like an LED: the effect's colour inside a white
+  ring when the effect is on (or the parameter at its Max), black inside a ring of its colour when off (or at its Min).
+  The box's name moves up to make room. After a hold the *virtual bar* changes at once, and the switch's LED blinks five times.
+- **Chain Row** setting (Stomp DXL): the signal chain is **off by default**, for **taller boxes**. Turn it on to see the whole signal chain; the virtual footswitches' states show on their bars either way.
+- The **normal Home screen** is back to the stock look at the top: Line 6's own snapshot icon (the coloured badge and bar
+  are gone). The **tempo** (*HXtra's BPM display*, not part of Line 6's firmware) stays **at the top left**, in every view.
+- Fixes: a freeze when changing preset during a long press's confirmation; black bits left on boxes next to the one
+  repainted.
+
 **1.1**
 - Switching between a snapshot 1–4 and a snapshot 5–8 no longer flickers, and the blocks' on/off show at once.
 - Footswitches with a Command Center **Preset** command: the preset's number is centred in its box and the name fits
@@ -47,30 +68,48 @@ contains no Line 6 code or data, and a built firmware must never be shared.
 
 These choices come from my way of using the Stomp XL, which may well be yours too:
 
-- I play in **Stomp footswitch mode only**, with my **snapshots assigned to footswitches through the Command Center**.
+- I play in **Stomp footswitch mode only**, with my **snapshots assigned to footswitches through the Command Center**,
+  alongside footswitches assigned to individual blocks.
 - I **never use the MODE switch**: I even blocked it, so as not to hit it by accident.
 - I hit **the bottom row** reliably; the top row is easier to miss with my big feet. On the XL, MODE and TAP sit side by
   side at the end of the bottom row: making them **assignable** gives me two more switches, right where my foot lands
   best.
 
-If you play differently, MODE can get its stock function back (see [Settings](#global-settings--extra-features)).
+If you play differently, MODE can get its stock function back (see [Settings](#global-settings--stomp-dxl)).
 
 ## Features
 
 ### Footswitches
 
 - **MODE becomes FS7**: an effect / Command Center switch like FS1–FS6. **Holding** it opens the next footswitch mode,
-  as MODE did. Or, in the settings, MODE keeps its stock function on a press.
+  as MODE did. Or, in the settings, MODE keeps its stock function on a press. Or MODE can be **turned off entirely**: set
+  **FS7 Hold** to FS15, and its hold toggles a virtual footswitch instead of changing the footswitch mode.
 - **TAP becomes FS8 as well as Tap Tempo**: a press toggles FS8's blocks at once; a second press within 1.5 s undoes it
   and the presses tap the tempo; holding opens the tuner, as before. Its LED keeps blinking the tempo, in the colour of
   FS8's blocks. **Ideal for a delay**: put your delay on FS8, and the same switch turns it on and off and taps its
-  tempo (with the delay synced to the tempo, Sync on a note value).
+  tempo (with the delay synced to the tempo, Sync on a note value). The tap and the tuner can be turned off too, each on
+  its own: **TAP in Stomp** Off (no tap in Stomp mode), **FS8 Hold** set to FS16 (its hold toggles a virtual footswitch
+  instead of opening the tuner).
 - **Long press**: holding FS1–FS6 toggles **virtual footswitches FS9–FS14** (MIDI CC 20–25): give a block
   *Bypass Assign > MIDI In* CC 20–25 and it follows that hold. The Bypass Assign menu shows them as FS9–FS14. A switch
   with a looper or momentary blocks keeps its stock behaviour (no hold). *Ported from HXtra's long press* (FS1–FS5 to
-  FS6–FS10 on the HX Stomp), extended to the XL's six switches.
+  FS6–FS10 on the HX Stomp), extended to the XL's six switches. In the settings, FS7 and FS8 can have theirs too,
+  **FS15** and **FS16** (CC 26, 27), in place of their MODE and tuner holds. The hold takes 1 s, as stock, or less
+  with the **Hold Time** setting (0.6 s is a good start). A switch with a long press acts on its **release**, not as
+  soon as you press: it has to tell a press from a hold.
+  **Assigning them**: on the unit, the Bypass Assign and Controller Assign menus list FS9–FS16 by name. HX Edit does
+  not list them, but a block's bypass or a parameter can still be given to one there, less handily: choose **MIDI CC**
+  and type its number (FS9–FS14: CC 20–25; FS15, FS16: CC 26, 27).
+  **Keep each virtual footswitch to one block**: its bypass, or one or more of its parameters. We strongly advise
+  against using a hold like a snapshot, with changes across several blocks: the bar takes the colour of only one of
+  them, so on stage you can no longer tell what is on and what is off. For a whole new sound, use a snapshot.
+  Two settings of one block under one foot, for example an **octaver**: a pitch block with its lower octave only;
+  held, its upper octave comes in too.
 
 ### Home screen (Stomp mode)
+
+See also [Reading the screen](#reading-the-screen): what each mark on the boxes means.
+
 
 - **Eight boxes in two rows of four**: FS1 FS2 FS3 FS7 on top, FS4 FS5 FS6 FS8 below.
 
@@ -79,20 +118,36 @@ If you play differently, MODE can get its stock function back (see [Settings](#g
   the top row. Instead FS1–FS6 keep their row and order, and the two switches Stomp DXL adds, MODE (FS7) and
   TAP (FS8), always make the right-hand column: one place to look for them, every time.
 - **The signal chain** between the preset name and the boxes, in the style of the HX Stomp's Home screen (blocks, input
-  and output, parallel paths).
-- **The current snapshot**: a coloured badge with its number at the top right, and a thin bar in its colour along the
-  top of the screen (give your snapshots a colour in HX Edit to see them).
-- **Tempo** (BPM) at the top left (*HXtra's BPM display*), the preset number, and the preset name (a long name switches to a smaller font rather
-  than losing letters). The *edited* marker sits beside the preset number.
-- **Command Center Snapshot commands on FS7 / FS8** show the snapshot's own name and colour, or *SNAP ▲ / ▼* for
-  Next / Previous.
+  and output, parallel paths): it shows every block's on/off, including blocks on no switch. It is **off by default**
+  (the HX Stomp XL never had it), for taller boxes, and we suggest leaving it off to get the most out of Play View; turn
+  it on in the settings.
+- **Tempo** (BPM) at the top left in every view (*HXtra's BPM display*), the preset number, the preset name (a long name
+  switches to a smaller font rather than losing letters) and Line 6's snapshot icon. The *edited* marker sits beside the
+  preset number.
+- **Play View** (press **VIEW**): the current snapshot's name big on a tile in its colour, with its number in the camera;
+  the preset's number and name stay on the top line. The two views share the work: the normal view gives each block's
+  **full model name** at a glance (*Triangle Fuzz*, *Simple Delay*), to set up; Play View gives **short names**, to play:
+  a block's own label from HX Edit if it has one, else a short code for its model (*FUZZ*, *CH*, *PIT*), else its
+  category (*DLY*, *MOD*, *AMP*). A one-line name of 5 characters at most gets a bigger bold font. Snapshot boxes keep
+  the snapshot's name, which tells a whole sound.
+- **FS7 and FS8 can call snapshots too** (a Command Center Snapshot command): their box then shows that snapshot's
+  name and colour, as FS1–FS6's snapshot boxes do. With a Next / Previous command, it reads *SNAP ▲* / *SNAP ▼*.
+
+**Tip for the stage: Play View, Chain Row Off, short labels.** Play View with the chain row off gives the tallest boxes
+and the biggest names, and shows only what matters while playing (see [Reading the screen](#reading-the-screen)). Play View already shortens every block's name. To pick your own, give the switch a
+custom label in HX Edit: it shows in Play View in place of the code (the normal view keeps the model's name). **For a
+block, 4 characters at most** (*FUZZ*, *OD*, *DLY*, *OCT*): the biggest font, readable from where you stand. Capitals
+match the codes and the bar's labels. For a snapshot, its name can be longer and in lower case (*Clean*, *Lead*,
+*Fuzzy Mod*): it tells a whole sound. Pick names that tell the switches apart at a glance (not *DLY1* and *DLY2*): the
+box's colour already shows the block's family (all delays share one colour), so the name only has to say which one it
+is.
 
 ### Eight snapshots
 
 Built on *HXtra's more snapshots* (a second bank of four snapshots, saved in the preset file). On the XL, the extra
 snapshots are reached through Command Center commands rather than by pressing a lit snapshot switch again.
 
-- Command Center **Snapshot** commands go up to **SNAP 8**. Snapshots 5–8 work like 1–4: names, colours, LEDs, the badge.
+- Command Center **Snapshot** commands go up to **SNAP 8** (set on the unit; HX Edit offers 1–4 only). Snapshots 5–8 work like 1–4: names, colours, LEDs, the badge.
 - **Saved in the preset**: snapshots 5–8 are stored in the preset file, and a preset reopens on the snapshot it was saved
   on, 1–8, at power-on and when you come back to it.
 - In **Snapshot footswitch mode** the arrows step through 1–8; **MIDI CC 69** values 0–7 select snapshots 1–8; the preset
@@ -110,20 +165,160 @@ the XL's own addresses):
   - the **BPM display**;
   - **long press** and its **virtual footswitches through MIDI CC** (above);
   - **more snapshots**: the second bank, saved in the preset, with the snapshot arrows and MIDI CC 69 reaching it (above);
-  - the **Global Settings engine** the Extra Features section is built with (below).
+  - the **Global Settings engine** the Stomp DXL section is built with (below).
 
-As far as I know, the rest was made for this project: MODE and TAP as footswitches, the eight-box Home screen with the
-snapshot badge and bar, snapshots 5–8 through the Command Center, a preset reopening on its snapshot, the Extra Features
-settings. The signal chain on the Home screen follows the look of the stock HX Stomp's own Home screen. If you spot an
+As far as I know, the rest was made for this project: MODE and TAP as footswitches, the eight-box Home screen, Play View,
+the marks for switches cycling snapshots and for long presses (folded corners, cycle dots, the hold's confirmation),
+snapshots 5–8 through the Command Center, a preset reopening on its snapshot, the Stomp DXL settings. The signal chain on the Home screen follows the look of the stock HX Stomp's own Home screen. If you spot an
 idea I have not credited, please tell me and I will fix it.
 
-## Global Settings > Extra Features
+## Reading the screen
+
+**More from eight switches.** The stock firmware already lets **one switch cycle through several snapshots** (a
+Command Center Snapshot command set per snapshot), so a few switches reach them all and the others stay free for
+**stomps**. But it was hard to follow on stage: the snapshot playing showed only as a number in the camera, with no
+colour, and the cycling switch was never lit, since it always showed the next snapshot it would call. Stomp DXL confirms
+the snapshot playing three times over: the cycling switch's **LED** lights up in its colour, its **box** lights up
+too (fig. 4; a **folded corner** marks it as a cycling switch, fig. 6), and above all the **band** in Play View
+(fig. 1) shows the snapshot's name big on its own bright colour, its number in the camera (fig. 2), with a dot for each
+snapshot of the cycle (fig. 3).
+
+<p align="center"><img src="docs/images/screen-v1-1.png" alt="Stomp DXL 1.1: snapshot 3 playing, nothing on the boxes says so" width="320"></p>
+
+*Before, in Stomp DXL 1.1: snapshot 3 is playing, called by FS4 (the Clean box), yet nothing on the boxes says so. FS4's
+box shows the snapshot it will call next, dim; only the number at the top right tells which snapshot is playing.*
+
+**All these visual cues let you rely more on cycling snapshots from one switch**, which leaves more switches free
+for stomps: assign your blocks to them, as usual. **And every switch can do double duty**: its hold toggles a **hidden second function**, a virtual footswitch, which controls another stomp or one or more
+parameters of a block. That goes for FS1–FS6 out of the box, whether they hold a stomp or call snapshots (a press for
+the snapshot, a hold for the virtual footswitch); and for FS7 (MODE) and FS8 (TAP) once their hold is set to FS15 /
+FS16 in [Global Settings > Stomp DXL](#global-settings--stomp-dxl), in place of the next mode and the tuner. Its
+***virtual bar*** shows what each hold controls and where it stands (fig. 7 and 8).
+
+*Fig. n* refers to the numbered marks on the pictures below: 1 to 8 on Play View, 9 and 10 on the normal view.
+The marks show only when you use the matching feature: a preset that does not cycle snapshots on a switch, nor use
+long presses, looks exactly like the stock screen. As stock, an *E* beside the preset number means the preset is
+edited (not saved).
+
+<p align="center"><img src="docs/images/screen-play-view.png" alt="Play View, Chain Row Off, with numbered marks" width="480"></p>
+
+*Play View (Chain Row Off), snapshot 1 playing.*
+
+1. **The band**: the snapshot playing, its name big on a tile in its colour.
+2. Its **number**, in the camera.
+3. **Cycle dots**: the snapshot playing belongs to a switch's cycle. One dot per snapshot of the cycle: the filled
+   white one is playing, the rings show the others in their own colours.
+4. A **snapshot box, lit**: its camera and number in white, this switch's snapshot is the one playing.
+5. A **snapshot box, dim**: its camera and number in grey, as the name of a block that is off; its snapshot is not
+   playing.
+6. A **folded corner**: this switch cycles through several snapshots. The corner takes the colour of the snapshot it
+   will call next (grey if that snapshot has no colour).
+7. A ***virtual bar***, on / off: the hold turns a block on and off, here a distortion (DST), off.
+8. A **gauge**: the hold moves a parameter of a block, here at its Min.
+
+**On stage, I recommend playing in Play View with Chain Row Off**, as above: the tallest boxes and the biggest names, readable from
+where you stand. With the two extra tiles and the virtual footswitches, the screen carries more than the stock one, and
+every added text or line costs readability: Play View keeps only what you need while playing, with the name of the
+snapshot playing big on its band (fig. 1). In [Global Settings > Stomp DXL](#global-settings--stomp-dxl), set **Stomp View** to Play (or keep
+Both and press VIEW) and **Chain Row** to Off. For setting up, use the classic **Stomp Footswitch Mode** screen and the
+**Edit View** (Line 6's official names).
+
+<p align="center"><img src="docs/images/screen-normal.png" alt="Normal view, Chain Row Off, with numbered marks" width="280">
+<img src="docs/images/screen-normal-chain.png" alt="Normal view, with the Chain Row" width="280">
+<img src="docs/images/screen-play-view-chain.png" alt="Play View, with the Chain Row" width="280"></p>
+
+*In this order: the normal view with Chain Row Off (marks 9 and 10), the normal view with the Chain Row, and Play View
+with the Chain Row.*
+
+**9.** Line 6's snapshot icon, with the number of the snapshot playing (stock).<br>
+**10.** A **snapshot box** in the normal view: a small camera with the snapshot's number, its name below. White when
+that snapshot is playing, grey otherwise.
+
+### Snapshots: folded corners and the band
+
+One switch, several snapshots (as stock), and now the screen tells you where you are in the cycle.
+
+| Mark | Where | Meaning |
+|---|---|---|
+| Folded corner, **top right**, in the colour of the **next snapshot** (fig. 6) | a box | This switch **cycles through several snapshots**: its Command Center Snapshot command calls a different snapshot depending on the one playing. Its LED and box **light up** with the snapshot playing when this switch called it; otherwise they show, dim, the one it will call next. The corner always shows the colour of the snapshot that comes after the one the box shows (grey if that snapshot has no colour). (Stock, the switch always showed the next one, dim: it never lit.) |
+| **Camera** with a number (fig. 4, 5, 10) | a snapshot box | The snapshot this switch calls (or is playing): big in Play View, small with the snapshot's name in the normal view. When it is the snapshot playing, it stands out in the ink its box's colour needs: **white** on a dark colour, **near black** on a light one (yellow, for example). **Grey** otherwise. |
+| **The band** (fig. 1) | Play View (press **VIEW**), under the top line | The snapshot playing: its **name** big on a tile in its colour, its **number** in the camera on the right (fig. 2); the preset's number and name move to the top line. (In the normal view, the camera at the top right gives the snapshot's number, fig. 9.) |
+| **Dots** (fig. 3) | the band, between the name and the camera | The snapshot playing belongs to a switch's cycle: one dot per snapshot of the cycle, each outlined in black, the **filled white one is the snapshot playing**, the others rings in their own colours. |
+
+**Setting up a snapshot cycle on one switch.** In HX Edit's Command Center, give the switch a **Snapshot** command,
+then set its value **in each snapshot of the cycle** (the Command Center keeps a value per snapshot): in snapshot 1 the
+switch calls snapshot 2, in snapshot 2 it calls snapshot 3, and so on. **Close the loop**: in the last snapshot of the
+cycle, set it to call the first one again (in snapshot 3, call snapshot 1). If a snapshot of the cycle is left without
+that value, pressing the switch there does nothing more, and the cycle stops at that snapshot.
+**Calls to snapshots 5–8 are set on the unit itself**: HX Edit does not offer them as a value. On the HX Stomp XL,
+open its own Command Center (in the menu), pick the switch, and choose SNAP 5 to SNAP 8 there, in each snapshot
+concerned. **Their names and colours can be edited in HX Edit**: first select one of the snapshots 5–8 on the unit;
+HX Edit's snapshot menu then shows the names of snapshots 5–8, still numbered 1–4 there, and the changes you make apply
+to snapshots 5–8.
+
+<p align="center"><img src="docs/images/screen-cycle.png" alt="One switch cycling through three snapshots: Clean, Clean Mod, Clean M+D" width="840"></p>
+
+*One switch (FS4), three snapshots, press after press: Clean (1) → Clean Mod (2) → Clean M+D (3), then back to Clean.*
+
+1. The switch's box shows the snapshot playing, lit, and its corner announces the next one: turquoise for Clean Mod,
+   green for Clean M+D, pink for Clean.
+2. The dots follow the cycle: the filled white one moves along, the others keep their colours.
+
+### Virtual footswitches: the virtual bar
+
+Every switch can do double duty: a press for what its box shows (a stomp, or a snapshot), a hold for its hidden
+function. FS7 and FS8 too, once their hold is set to FS15 / FS16 in the settings.
+
+**Holding** a switch toggles its virtual twin (FS1 → FS9 … FS6 → FS14; FS7 → FS15, FS8 → FS16 with their Hold set to
+FS15 / FS16; see [Long press](#footswitches)). A ***virtual bar*** at the foot of its box (fig. 7 and 8) shows what the twin controls and where it
+is; the box's name moves up above it. After a hold, the switch's **LED blinks** to confirm: **bright** blinks when the
+effect turned on (or its parameter went to Max), **dim** when it turned off (or to Min).
+
+<p align="center"><img src="docs/images/screen-bars-onoff.png" alt="A virtual footswitch's bar: a distortion off, then on" width="640"></p>
+
+*⑦ Under CH (a chorus), the hold turns a distortion block on and off: off (left: black, DST in the block's colour), then
+on (right: the block's colour, a light band on top).*
+
+<p align="center"><img src="docs/images/screen-bars-gauge.png" alt="A virtual footswitch's gauge: a pitch parameter at Min, then at Max" width="640"></p>
+
+*⑧ Under OCT2, an octaver (a pitch block), the hold moves one of its parameters: at Min (left: only the left quarter
+in colour), the lower octave alone; at Max (right: full), the lower and the upper octaves together.*
+
+The *virtual bar* takes the **colour of the block** its virtual footswitch controls, and tells at a glance what that block is doing:
+
+| The bar | Means |
+|---|---|
+| In the block's colour, with a light band on top, its **type** in letters (DST, DLY…) | the hold turns this block on and off: it is **on** |
+| **Black**, its type in the block's colour (fig. 7) | the block is **off** |
+| A **gauge** in the block's colour, **full** | the hold moves a parameter of this block: it is at **Max** |
+| A **gauge**, only its **left quarter** in colour (fig. 8) | the parameter is at **Min** |
+| The gauge **dimmed** (half the block's colour), no light band | the block whose parameter the hold moves is itself **off** (bypassed): the hold still changes the parameter, but you will not hear it until that block is turned on |
+
+The type reads DST (Distortion), DYN (Dynamics), EQ, MOD (Modulation), DLY (Delay), RVB (Reverb), PIT (Pitch), SYN
+(Synth), FLT (Filter), WAH, VOL (Volume), PAN, AMP, PRE (Preamp), CAB, IR, SND / RTN (Send / Return), LP (FX Loop), LPR
+(Looper). It shows with Chain Row Off, and with Chain Row On under a box whose name fits on one line; under a two-line
+name the bar is thinner and shows the colours and the gauge only (see [Known limitations](#known-limitations)).
+
+## Global Settings > Stomp DXL
 
 A Global Settings section of its own (the star icon), after Displays, built with *HXtra's Global Settings engine*:
+
+<p align="center"><img src="docs/images/screen-menu.png" alt="Global Settings > Stomp DXL, first page" width="400"></p>
+
+*The first page: ① **Stomp View** (Play View, the classic Stomp view, or both), ② **Chain Row** (the signal chain on the Home
+screen). Turn the knobs under each setting to change it.*
 
 | Setting | Values | |
 |---|---|---|
 | MODE Switch | **HOLD** / PRESS | HOLD: MODE is FS7, its hold opens the next footswitch mode. PRESS: MODE as stock (FS7's box stays empty). |
+| Stomp View | **Both** / Play / Classic | Stomp mode's Home screen: Play View only, the classic Stomp view only (VIEW then goes to Edit, as stock), or both, VIEW switching between them. |
+| Chain Row | **Off** / On | The signal chain on the Home screen (Stomp mode). Off: no chain, taller boxes. On: the chain above the boxes, shorter boxes. The virtual footswitches' states show on their bars either way. |
+| TAP in Stomp | **On** / Off | On: in Stomp mode FS8 toggles its blocks and taps the tempo. Off: it only toggles them (no tap, no beat on its LED). In Preset mode, tap tempo stays available, as stock. |
+| FS7 Hold | **Mode** / FS15 | With MODE Switch on HOLD: holding FS7 (the MODE footswitch) opens Preset Footswitch Mode, or toggles **virtual footswitch FS15** (MIDI CC 26). |
+| FS8 Hold | **Tuner** / FS16 | Holding FS8 opens the tuner, or toggles **virtual footswitch FS16** (MIDI CC 27). With FS16, FS8 waits for its release to tell a press from a hold, unlike with Tuner, where it acts as soon as you press: its toggle and its tap come when you lift your foot, so tap the tempo on your releases. |
+| Hold Time | **1.0 s** / 0.8 s / 0.6 s / 0.5 s / 0.4 s | How long FS1–FS8 are held for a hold: the virtual footswitches, and the stock holds too (tuner, looper undo, the next mode). 0.6 s makes the long press quick enough to use live. Touch actions (touching a footswitch cap) and the unit's buttons keep the stock 1 s. |
+| Corners Size | **Large** / Medium / Small | The folded corners: 20, 17 or 14 px. |
+| Cycle Dots | **Large** / Small | Play View's snapshot cycle: the waiting snapshots as rings as big as the current one, or smaller (more room for the name). |
 | DSP Total | **On** / Off | The DSP total at the top right of the Edit view. |
 | DSP Edit Blocks | **On** / Off | Each block's DSP share in the Edit view. |
 | DSP Model Browser | **On** / Off | Each model's DSP cost in the model browser. |
@@ -136,6 +331,8 @@ Settings are kept through power-off, as the stock ones.
 - **No external footswitches**: the EXP/FS jack's two footswitches (FS7, FS8) are the ones MODE and TAP now are. An
   expression pedal works as before.
 - **HX Edit knows four snapshots**: its preset exports and backups keep snapshots 1–4 only. The unit itself keeps 5–8.
+  Command Center commands calling snapshots 5–8 are set on the unit, not in HX Edit. Their names and colours can be
+  edited in HX Edit once one of them is selected on the unit (HX Edit numbers them 1–4, but the changes apply to 5–8).
 - **Presets and the official firmware.** Presets saved with Stomp DXL load and play on the official firmware, which
   knows four snapshots only, so expect differences there:
   - Command Center commands aimed at snapshots 5–8 show empty: assign them again;
@@ -146,15 +343,31 @@ Settings are kept through power-off, as the stock ones.
   Keep your HX Edit backup (taken before installing) if you may go back to the official firmware.
 - **The boxes are narrower** than the stock ones (four columns instead of three): about seven or eight characters per line
   fit; give your snapshots and blocks short names.
+- **One effect per virtual footswitch** is the intended use: with several, the bar and the hold's confirmation take
+  the first one's colour. To switch several effects at once, use snapshots.
+- **A two-line name hides the bar's type.** In the classic Stomp view, when the box's own block has a name on two
+  lines, the bar under it is thinner and does not show the type (DST, DLY…) of the block the virtual footswitch controls.
+  Its colour still tells the block's family, but when both blocks share a family (two distortions, say), a thin bar
+  in that colour can read as a parameter rather than a second effect. Workaround: give the box's block a shorter name
+  in HX Edit, one that fits on one line.
+- **Preset and Snapshot footswitch modes** have not been tested in depth: Stomp DXL is made for Stomp mode, and bugs may
+  remain in the other modes.
 - A footswitch that has a long press acts on its **release** (the hold has to be told from a click).
-- **Known display glitch**, harmless: when a preset with a long name loads, the end of its name can be hidden for a
-  split second before it shows whole.
+- **Known display glitches**, harmless (the sound is not affected):
+  - when a preset with a long name loads, the end of its name can be hidden for a split second before it shows whole;
+  - preset and snapshot changes (now and then a change between snapshots 1–4 and 5–8) can show a very brief flicker
+    of the screen;
+  - now and then (a preset change, a tap tempo), a small black area can show at the left edge of a box in the bottom
+    row (FS4, FS5 or FS6), until the next change on the screen.
+- **White snapshots look dull**: a snapshot coloured white gets a box and a band that are not bright enough (greyish
+  rather than white). To be fixed in a later version.
 - A footswitch with a Command Center **Preset** command shows the preset's number and its name on two lines; a long name
   is cut to fit the narrow box.
 
 Tip: a footswitch that needs two presses to change snapshot usually has **leftover assignments**: a Command Center
 command whose value differs from one snapshot to another, or blocks assigned to the same switch (hidden behind the
-snapshot box). Clear the switch's Command Center commands and assign them again.
+snapshot box). Clear the switch's Command Center commands and assign them again. A **folded corner at the top right**
+that you did not expect points to such a command.
 
 ## Get it
 
@@ -226,7 +439,7 @@ I have no background in programming or in interface design. The code of this pro
 What the firmware is, though, comes from the direction I gave it and from testing it, again and again, on my own
 HX Stomp XL: what each switch should do on stage, what the screen should show and how it should read, which settings
 are worth having, and above all spotting what was wrong, down to a pixel or a split second, until it was right. That
-took nearly a hundred test builds and about twenty hours of my own time.
+took over two hundred test builds and about fifty hours of my own time.
 
 ## Support
 

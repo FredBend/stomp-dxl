@@ -32,6 +32,7 @@
 tc_apply:                           @ end of the footswitch apply routine (r4 obj; its frame: add sp,#0x2c; pop {r4,r5,pc})
     adr.w r3, tc_obj                @ kept for box_grid.s, which reads the mode from it
     str r4, [r3]
+    bl tc_ear_applied               @ (box_ear.s) a preset load's apply: the long-press corners worked out again
     bl snaps_load_move              @ a preset just loaded, saved on 5..8: its snapshot now (snaps.s)
     ldrb.w r3, [r4, #0x4d]          @ footswitch mode, 0 = Stomp
     cbnz r3, 9f
@@ -49,11 +50,13 @@ tc_apply:                           @ end of the footswitch apply routine (r4 ob
     movs r1, #SLOT
     ldr r3, =SETTER
     blx r3
+    bl tc_tap_read                  @ TAP Switch STOMP: FS8 a plain Stomp switch, no beat on its LED
+    cbnz r0, 9f
     mov r0, r4                      @ the beat set going as for a TAP switch
     movs r1, #SLOT
     ldr r3, =BEAT_START
     blx r3
-9:  bl tc_extras                    @ FS7 / FS8 boxes follow every footswitch change (box_extra.s)
+9:  bl tc_extras                   @ FS7 / FS8 boxes follow every footswitch change (box_extra.s)
     add sp, #0x2c
     pop {r4, r5, pc}
 
@@ -78,6 +81,32 @@ tc_mode_stock:                      @ -> r0 1 when the MODE switch is the stock 
 1:  movs r0, #0
     bx lr
 
+.equ TC_SET_TAP, 0xf8               @ Global Settings > Extra Features > TAP in Stomp (menu_xl.py): 0 On, 1 Off
+tc_tap_read:                        @ -> r0 1 when FS8 is a plain Stomp switch (TAP in Stomp Off), kept for tc_tap_stomp;
+    push {lr}                       @ r0-r3 used. Read on the interface's side only (the apply, a press, a label update):
+    sub sp, #12                     @ the beat task reads the kept value (user, 2026-12-03: tap reserved for Preset mode)
+    movs r0, #TC_SET_TAP
+    mov r1, sp
+    ldr r3, =TC_SET_GET
+    blx r3
+    ldr r1, [sp, #4]
+    add sp, #12
+    movs r2, #0
+    cmp r0, #0
+    blt 1f                          @ a build without the menu: COMBO
+    cmp r1, #1                      @ (any other value, COMBO: bits left by an old test 79 setting)
+    it eq
+    moveq r2, #1
+1:  adr.w r0, tc_last
+    strb r2, [r0, #5]
+    mov r0, r2
+    pop {pc}
+
+tc_tap_stomp:                       @ -> r0 the kept TAP Switch (1 STOMP); r1-r3 kept
+    adr.w r0, tc_last
+    ldrb r0, [r0, #5]
+    bx lr
+
 .thumb_func
 .global tc_state
 tc_state:                           @ the beat's "is slot 7 TAP" () -> state: one that says so while slot 7 is the combined switch
@@ -86,6 +115,11 @@ tc_state:                           @ the beat's "is slot 7 TAP" () -> state: on
     blx r3
     ldrb r3, [r0, #SLOT_FN]
     cmp r3, #STOMP
+    bne 1f
+    mov r4, r0
+    bl tc_tap_stomp                 @ (STOMP: the real state, no TAP switch, the beat leaves the LED alone)
+    cmp r0, #0
+    mov r0, r4
     bne 1f
     adr.w r0, tc_fake
 1:  pop {r4, pc}
@@ -161,6 +195,8 @@ tc_press:                           @ the dispatch's Stomp case, tail call (obj,
     ldrb r3, [r0, #SLOT_FN]
     cmp r3, #STOMP
     bne 8f
+    bl tc_tap_read                  @ STOMP: a plain toggle, no tap
+    cbnz r0, 8f
     ldr r3, =CLOCK
     blx r3
     adr.w r2, tc_last
@@ -203,7 +239,10 @@ tc_hold:                            @ the event handler's Stomp hold path (r6 sl
     bne 8f
     adr.w r2, tc_last
     ldrb r3, [r2, #4]
-    movs r1, #0
+    ldrb r1, [r2, #5]               @ STOMP: its press always toggled them
+    cbz r1, 0f
+    movs r3, #0
+0:  movs r1, #0
     str r1, [r2]                    @ the next press starts a new run
     movs r1, #2
     strb r1, [r2, #4]
@@ -239,7 +278,7 @@ tc_fs8_snap:                        @ () -> r0 1 when FS8 (CC slot 13) holds a S
 
 .ltorg
 .balign 4
-tc_last:                            @ the last press (us), then the run's count
+tc_last:                            @ the last press (us), then the run's count, then the TAP Switch kept (tc_tap_read)
     .word 0
     .word 0
 tc_fake:                            @ a footswitch state whose slot 7 reads TAP
@@ -253,3 +292,9 @@ tc_fake:                            @ a footswitch state whose slot 7 reads TAP
 .include "preset_keys.s"
 .include "dsp_meter_xl.s"
 .include "metronome_xl.s"
+.include "snap_cam.s"
+
+.balign 4
+tc_mcodes:                          @ (build_tap.py model_codes: the user's codes, by model ID; box_chain.s tc_model_code)
+.include "model_codes.inc"          @ last, read by a literal: in the middle of the data its 2 KB pushed tc_play_on and
+                                    @ its neighbours past adr.w's 4 KB, which the assembler wraps silently (test 202)

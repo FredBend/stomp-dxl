@@ -59,6 +59,9 @@ def _beat_sites(img):
 
 BOX_W = 78                                  # a box image on the 4-column grid
 BOX_H = 62                                 # and its height: lower, for bigger titles (user, 2026-11-28; stock 70)
+BOX_H_TALL = 76                             # with the chain row off (Extra Features > Chain Row, box_grid.s tc_tall): up to
+#                                             just under the name (80 in test 137: the name ran over the top row), a second
+#                                             set (ID + BOX_UNIQUE)
 TEXT_POS = 0x28e2af00
 LABEL_TAIL = 0x28dcc570                     # the label update's last call: bl 0x28e2adf0
 LABEL_TAIL_STOCK = 0x28e2adf0              # the widget unlock
@@ -73,7 +76,22 @@ SNAP_PAINTER_READS = ((0x28dcba56, 0x28de8dbc, 'tc_pr_colour'), (0x28dcbaba, 0x2
                       (0x28dcbb1a, 0x28de96d0, 'tc_pr_name'), (0x28dcbad6, 0x28de958c, 'tc_pr_current'),
                       (0x28dcbc1e, 0x28de958c, 'tc_pr_current'), (0x28dcbdce, 0x28de958c, 'tc_pr_current'),
                       (0x28dcbdf0, 0x28de958c, 'tc_pr_current'))   # the snapshot box painter's record reads
-SNAP_LABEL_TAIL = 0x28dcc342                # the main view label's b.w to the snapshot box painter (view, k, value - 3)
+EAR_BOX_TABLE = 0x28e411f4                 # the box fill's picture per block category (8 bytes each: on, off)
+EAR_CATS = 24                               # categories 0..23 (box_ear.s EAR_CATS)
+MODEL_CODES_CSV = os.path.join(HERE, '..', 'work', 'model_codes.csv')   # the user's own short codes per model (test 202):
+MODEL_CODES_TXT = os.path.join(HERE, 'model_codes.txt')   # (name hash, code) pairs from it, published (no names)
+MCODES = []                                 # Play View's box names; kept outside the release, (model ID, code) pairs built here
+CAT_RGB = [0xb4b4b4] * EAR_CATS              # their box colours (camera.cat_colours), set by main; flash.s's tile
+LED_TICK = 0x28dbb0a6                       # the LED task's 1 ms sleep after its per-LED loop (bl 0x28e2aee0): flash.s tc_tick
+NODE_NAME_BLK = 0x28dcc682                 # the label update's copy of the node's own name (bl STRCPY): test 206
+MODEL_NAME_BLK = (0x28dcc6b6, '10f013fc')   # its model's name for a block's box with no own label (bl 0x28ddcee0) ->
+                                            # bl tc_model_name: the user's code in Play View (test 202)
+LABEL_BLK = (0x28dcc68e, '13f08bfd')        # the label update's "own label?" for a block's box (bl 0x28de01a8) -> bl
+                                            # tc_label_blk: the model's name in the grid's normal view, the label in Play View (test 200)
+HOLD_CMP = (0x28dbbd8e, '38444045')         # the key task's hold timer (0x28dbbd28): add r0, r7; cmp r0, r8 (r8 0xf423f,
+                                            # 1 s) -> bl lp_hold_cmp: FS1..FS8 at Hold Time (long_press.s; test 177)
+SNAP_PRESS_READS =(0x28dd81c6, 0x28dcc324)  # the Snapshot command's Press reads (cc, slot, 2) of its LED and its box label
+SNAP_LABEL_TAIL = 0x28dcc342               # the main view label's b.w to the snapshot box painter (view, k, value - 3)
 SNAP_ENTRIES = ((0x28dea140, bytes.fromhex('2de9f04f'), 'tc_parse_entry'),     # push.w {r4-r11, lr}
                 (0x28df0904, bytes.fromhex('2de9f041'), 'tc_ser1_entry'),      # push.w {r4-r8, lr}
                 (0x28df0d34, bytes.fromhex('2de9f04f'), 'tc_ser2_entry'),
@@ -119,7 +137,9 @@ LINE1_TEXT_CALLS = (0x28dcbf68, 0x28dcbb8c,    # (2 lines) box fill / snapshot p
                     0x28dcc0e0, 0x28dcbd8c) # (1 line: "Autofilter") the same two's single-line case -> tc_line1_text # box fill / snapshot painter: setText of a box's first line -> tc_line1_text
 EDIT_NAME_FIT = 0x28dc50d6                 # the Edit view's preset name fit (font 3, 250 px less the marker) -> dm_name_fit
 PR_LINE2_FIT = 0x28dcb89c                  # a Preset command box's second name line fit (stock width) -> tc_pr_line2_fit
-CC69_RANGE = 0x28d9e390                     # cmp r1, #3 (values 0..3): -> #7
+VIEW_KEY = 0x28d98ac6                      # the VIEW release's bl 0x28e2ae00, before its view request -> tc_view_key (box_chain.s)
+VIEW_UI = 0x28d97136                       # the UI task's VIEW request, current view read (ldr r3, =0x28128558; ldrb r7, [r3]) -> tc_view_ui
+CC69_RANGE =0x28d9e390                     # cmp r1, #3 (values 0..3): -> #7
 CC69_VALUE = 0x28d9e4e6                     # the value path's bl 0x28d98c34 (the manager)
 CC69_SELECT = 0x28d9e3d0                    # b.w select
 CC69_TEXT = 0x28dd55f4                      # the preset list's CC69:00n set_text
@@ -131,6 +151,14 @@ EVENT_HANDLER_STOCK = bytes.fromhex('2de9f043')
 FS_TEXT_ITOA = (0x28dbe73e, 0x28dbed7a, 0x28d926fc)   # Bypass Assign MIDI In (redraw, refresh), Controller Assign CC#: bl itoa
 FS_TEXT_LABEL = ((0x28dbe74e, 'lp_label_redraw'), (0x28dbed8a, 'lp_label_refresh'))   # MIDI In knob label: bl 0x28dc9510
 MIDI_IN_FIRST = 0x28dbf358                  # Bypass Assign MIDI In, first step up from Off: movs r2, #4
+# Controller Assign, a controller chosen (0x28d92f78): its first CC, 4 for MIDI CC (kind 0xb), as Bypass Assign's: 20
+# (FS9) instead (user, 2026-12-03). The assignment's (lsl.w r2, lr, #2 before bl 0x28de4a2c: a bl to lp_ctrl_first, the
+# kind in r1; lr free, the next bl sets it) and the knob's (+0x44: sub.w r2, r3, #0xb; clz; ...; lsls r2, #2, rewritten)
+CTRL_FIRST_CALL = 0x28d92f88
+CTRL_FIRST_KNOB = 0x28d92f9a
+CTRL_FIRST_KNOB_STOCK = bytes.fromhex('b2fa82f2033e52099200')   # clz r2, r2; subs r6, #3; lsrs r2, #5; lsls r2, #2
+CTRL_FIRST_KNOB_NEW = struct.pack('<5H', 0x3e03, 0x2a00, 0xbf0c, 0x2214, 0x2200)  # subs r6, #3; cmp r2, #0; ite eq;
+                                                                                 # moveq r2, #20; movne r2, #0
 FILL_FS_READS = ((0x28dcbed6, 0x28de0528, 'tc_fs_cmd'), (0x28dcbfea, 0x28de0528, 'tc_fs_cmd'),
                  (0x28dcc08a, 0x28de04e4, 'tc_fs_colour'))    # the box fill's reads of box k's footswitch
 WRAP_FILL = 0x28dcbf1e                      # the box fill's line width choice (12 bytes)
@@ -169,44 +197,166 @@ TEXT_BOXES = (b'Play_SnapshotUp', b'Play_SnapshotDown', b'Play_PresetUp', b'Play
               b'Play_BankDown')               # (the looper's short pictures are cut-off parts: those stay narrowed)
 
 
+def grow(pixels, w, h, nh, edge=10):
+    """A box picture made taller: a row near its foot and one near its top (straight, past the rounded corners and
+    clear of the content) repeated."""
+    extra = nh - h
+    lo, hi = (extra + 1) // 2, extra // 2
+    out = bytearray()
+    for x in range(w):
+        col = pixels[x * 2 * h:(x + 1) * 2 * h]
+        rows = [col[2 * r:2 * r + 2] for r in range(h)]          # bottom-up
+        out += b''.join(rows[:edge] + [rows[edge]] * lo + rows[edge:h - edge] + [rows[h - edge - 1]] * hi +
+                        rows[h - edge:])
+    return bytes(out)
+
+
+E8_LIMIT = 0x800000 - 0x40000              # Entry 8 must stay under 8 MiB (test 136); menu_xl.py appends its icons after
+BOX_UNIQUE = [0]                           # the narrow copies made (set by box_images): a copy's tall one is its ID + this
+
+
+MC_CATS = {'Distortion': 2, 'Dynamics': 3, 'EQ': 4, 'Modulation': 5, 'Delay': 6, 'Reverb': 7, 'Pitch / Synth': 8,
+           'Filter': 9, 'Wah': 10, 'Amp': 11, 'Preamp': 13, 'Volume / Pan': 16, 'Send / Return': 17, 'Looper': 18}
+MC_BLIST_PTR, MC_BLIST_CNT = 0x28e44774, 0x28e448a4    # the model browser's 19 x 4 lists of 48-byte items (patch_amp.py)
+
+
+def name_hash(name):
+    """FNV-1a 32 of a model's name as the label update writes it (MODEL_NAME, 16-byte buffer: 15 characters at most);
+    box_chain.s tc_model_code computes the same on the device."""
+    h = 0x811c9dc5
+    for b in name.encode('latin1')[:15]:
+        h = ((h ^ b) * 0x01000193) & 0xffffffff
+    return h
+
+
+def model_codes(img):
+    """(hash of the model's name, code) for each model the user gave a code in MODEL_CODES_CSV (category, folders,
+    model, current code, new code): only numbers and the user's codes reach the firmware. Test 204: the block's
+    [node + 0xc] is not the browser's preset_id (no code shown), so the name the box gets is matched, by its hash. A
+    name twice with two codes: the first kept, said. No CSV (the release): MODEL_CODES_TXT, the pairs it gave, as
+    numbers and codes only (written here from the CSV, published with the sources)."""
+    import csv
+    if not os.path.exists(MODEL_CODES_CSV):
+        if not os.path.exists(MODEL_CODES_TXT):
+            return []
+        return [(int(h, 16), c) for h, c in (l.split(' ', 1) for l in open(MODEL_CODES_TXT).read().splitlines() if l)]
+    out = model_codes_csv()
+    with open(MODEL_CODES_TXT, 'w', newline='\n') as f:
+        f.write(''.join(f'{h:08x} {c}\n' for h, c in out))
+    return out
+
+
+def model_codes_csv():
+    import csv
+    raw = open(MODEL_CODES_CSV, 'rb').read().decode('utf-8-sig')
+    rows = list(csv.reader(raw.splitlines(), delimiter=';' if raw.count(';') > raw.count(',') else ','))
+    out = {}
+    for r in rows[1:]:
+        if len(r) > 4 and r[0] in MC_CATS:
+            code = r[4].strip() or r[3].split('/')[0].strip()   # an empty new code: the current one (the user, test 205:
+            if not code:                                        # "vide = garder"; Play View always a short name)
+                continue
+            if len(code) > 7 or not code.isascii() or '"' in code:
+                raise SystemExit(f'model_codes: {r[2]!r}: code {code!r} (7 ASCII characters at most)')
+            h = name_hash(r[2])
+            if h in out:                    # (an amp's name again in Preamp: its AMP kept, said only for a user's code)
+                if out[h] != code and r[4].strip():
+                    print(f'model codes: {r[2]!r} twice, {out[h]!r} kept ({code!r} dropped)')
+                continue
+            out[h] = code
+    return sorted(out.items())
+
+
+def model_codes_by_id(img):
+    """(test 202, not used: the IDs did not match on the device) by the browser's preset_id."""
+    import csv
+    if not os.path.exists(MODEL_CODES_CSV):
+        return []
+    raw = open(MODEL_CODES_CSV, 'rb').read().decode('utf-8-sig')
+    rows = list(csv.reader(raw.splitlines(), delimiter=';' if raw.count(';') > raw.count(',') else ','))
+    want = {}
+    for r in rows[1:]:
+        if len(r) > 4 and r[4].strip() and r[0] in MC_CATS:
+            code = r[4].strip()
+            if len(code) > 7 or not code.isascii() or '"' in code:
+                raise SystemExit(f'model_codes: {r[2]!r}: code {code!r} (7 ASCII characters at most)')
+            want[(MC_CATS[r[0]], r[2])] = code
+    out, found = [], set()
+    for (cat, name), code in want.items():
+        for sub in range(4):
+            idx = 4 * cat + sub
+            lp, lc = (struct.unpack('<I', img.read(a + 4 * idx, 4))[0] for a in (MC_BLIST_PTR, MC_BLIST_CNT))
+            if not lp or not lc:
+                continue
+            raw = img.read(lp, 48 * lc)
+            for k in range(lc):
+                item = raw[48 * k: 48 * (k + 1)]
+                _, _, c_idx, pid = struct.unpack_from('<IIiH', item, 0)
+                if c_idx == -1 and item[14:40].split(b'\0')[0].decode('latin1') == name and pid not in found:
+                    found.add(pid)
+                    out.append((pid, code))
+    return sorted(out)
+
+
 def box_images(img):
-    """Entries 7 and 8 with a narrow copy of every wide box image, and the (stock ID, copy ID) pairs."""
+    """Entries 7 and 8 with a narrow copy of the wide box images, and the (stock ID, copy ID) pairs; then the same
+    copies at BOX_H_TALL, in the same order (a copy's tall one: its ID + BOX_UNIQUE). A Long (121 px) picture and its
+    Medium / plain (102 px) form narrow to the same 78 px box: one copy for both, from the narrower (test 136: two full
+    sets took Entry 8 past 8 MiB, the pictures past it showed noise and the menus lagged)."""
     import image_store as ist
     e7, e8 = kp.get_entry_swapped(img.l6ia, 7), kp.get_entry_swapped(img.l6ia, 8)
     count = struct.unpack_from('<I', e7, 0x18)[0]
     n8 = struct.unpack_from('<I', e8, 8)[0]
-    items, recs, pairs = [], [], []
     names = ist.names(e7)
     index = {n: i for i, n in enumerate(names)}
+    wide = []
     for idx in range(min(count, len(names))):    # every Play_ box picture: the box code picks among them
         if not names[idx].startswith(b'Play_'):
             continue
         im = ist.image_at(e7, e8, idx)
         if im.height != 70 or im.width <= BOX_W or im.bpp != 16:
             continue
-        short = None
+        wide.append(idx)
+    key = lambda i: names[i].replace(b'Long', b'').replace(b'Medium', b'')
+    rep = {}
+    for idx in wide:                            # each group's narrowest picture
+        k = key(idx)
+        if k not in rep or ist.image_at(e7, e8, idx).width < ist.image_at(e7, e8, rep[k]).width:
+            rep[k] = idx
+
+    def source(idx):                            # (pixels, w, h) to narrow: a labelled box's short form widened
+        im = ist.image_at(e7, e8, idx)
         if names[idx].startswith(TEXT_BOXES):
             for suffix in (b'Medium', b'Long'):
                 if names[idx].endswith(suffix) and names[idx][:-len(suffix)] in index:
                     s = ist.image_at(e7, e8, index[names[idx][:-len(suffix)]])
                     if s.height == 70 and s.width <= BOX_W and s.bpp == 16:
-                        short = s
-        if short:
-            items.append(narrow(widen(bytes(e8[short.offset:short.offset + short.length]), short.width, short.height),
-                                BOX_W, short.height))          # (only rows cut: already BOX_W wide)
-        else:
-            items.append(narrow(bytes(e8[im.offset:im.offset + im.length]), im.width, im.height))
-        rec = bytearray(e7[ist.record_at(e7, idx):ist.record_at(e7, idx) + ist.RECORD])
-        item = n8 + len(items) - 1
-        for word, value in ((2, item), (3, item), (5, BOX_H), (6, BOX_W), (9, item)):
-            struct.pack_into('<I', rec, 4 * word, value)
-        recs.append(bytes(rec))
-        pairs.append((idx, count + len(recs) - 1))
-    return ist.append_records(e7, recs), ist.append_items(e8, items), pairs
+                        return widen(bytes(e8[s.offset:s.offset + s.length]), s.width, s.height), BOX_W, s.height
+        return bytes(e8[im.offset:im.offset + im.length]), im.width, im.height
 
+    reps = sorted(set(rep.values()))
+    copy = {r: count + n for n, r in enumerate(reps)}
+    items, tall, recs, tall_recs = [], [], [], []
+    for n, r in enumerate(reps):
+        px, w, h = source(r)
+        items.append(narrow(px, w, h))
+        tall.append(grow(narrow(px, w, h, nh=h), BOX_W, h, BOX_H_TALL))
+        rec = bytes(e7[ist.record_at(e7, r):ist.record_at(e7, r) + ist.RECORD])
+        for out, item, hh in ((recs, n8 + n, BOX_H), (tall_recs, n8 + len(reps) + n, BOX_H_TALL)):
+            b = bytearray(rec)
+            for word, value in ((2, item), (3, item), (5, hh), (6, BOX_W), (9, item)):
+                struct.pack_into('<I', b, 4 * word, value)
+            out.append(bytes(b))
+    BOX_UNIQUE[0] = len(reps)
+    pairs = [(idx, copy[rep[key(idx)]]) for idx in wide]
+    return ist.append_records(e7, recs + tall_recs), ist.append_items(e8, items + tall), pairs
 
 PROBE = '--probe' in sys.argv              # the long-press diagnostic in the preset name's place
-KEY_PROBE = '--keyprobe' in sys.argv       # every preset save writes a tiny key 0x64 only (the file's tolerance)
+TIME_PROBE = '--timeprobe' in sys.argv      # timings in the preset name's place (probe.s, test 145)
+LENS_FILL = '--lensfill' in sys.argv        # the snapshot cameras' lens a disc, the digit cut out in the fill (test 213)
+LBL_PROBE = '--lblprobe' in sys.argv        # the Play View label diagnostic in the preset name's place (test 201)
+CC_PROBE = '--ccprobe' in sys.argv          # the Command Center commands in the preset name's place (test 127)
+KEY_PROBE = '--keyprobe' in sys.argv      # every preset save writes a tiny key 0x64 only (the file's tolerance)
 
 
 def sel_pairs(e7):
@@ -227,7 +377,9 @@ SEL_PAIRS = []                              # set by main from the stock Entry 7
 CAM_BASE = [0]                              # the first camera picture's ID (camera.py), set by main
 SNAP58 = []                                 # (stock Play_Snapshot1..4 ID, its 5..8 copy ID), set by main
 SNAP58F = []                                # the same, full-size copies for the other footswitch modes
+SNAP58T = []                                # the same, narrow at the full height (the grid with the chain row off)
 ICON58 = []                                 # (stock Icon_Snapshot1..4 ID, its 5..8 copy ID), set by main
+SCAM = [[], [], 0, []]                      # the snapshot cameras (snap_cam.s): (box picture, camera) pairs, inks, first ID, digits
 SETIMG_VENEER_LIT = 0x28e2ade4              # setImage's veneer (ldr.w pc, [pc]): its ROM target literal
 SETIMG_ROM = [0x10000001]                   # that target, read by main
 BLOCK_NONE = [103]                          # the Block_None picture's ID, read by main
@@ -344,21 +496,40 @@ def assemble(pairs):
     th = THUMBS[0] or [(0xffff, 0xffff)]
     s58 = SNAP58 or [(0xffff, 0xffff)]
     s58f = SNAP58F or [(0xffff, 0xffff)]
+    s58t = SNAP58T or [(0xffff, 0xffff)]
     i58 = ICON58 or [(0xffff, 0xffff)]
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, 'sel_map.inc'), 'w') as f:
             f.write(''.join(f'    .hword {a:#x}, {b:#x}\n' for a, b in sel))
         with open(os.path.join(d, 'box_map_n.inc'), 'w') as f:
-            f.write(f'.equ BOX_MAP_N, {len(pairs)}\n.equ SEL_MAP_N, {len(sel)}\n.equ CAM_BASE, {CAM_BASE[0]}\n.equ SNAP58_N, {len(s58)}\n.equ SNAP58F_N, {len(s58f)}\n.equ ICON58_N, {len(i58)}\n.equ BLOCK_NONE, {BLOCK_NONE[0]:#x}\n.equ THUMB_MAP_N, {len(th)}\n' + ''.join(f'.equ {k}, {v:#x}\n' for k, v in THUMBS[1].items()) + f'.equ SET_IMAGE_ROM, {SETIMG_ROM[0]:#x}\n' + ('.equ LP_PROBE, 1\n' if PROBE else '') + ('.equ KEY_PROBE, 1\n' if KEY_PROBE else ''))
+            f.write(f'.equ BOX_MAP_N, {len(pairs)}\n.equ SEL_MAP_N, {len(sel)}\n.equ CAM_BASE, {CAM_BASE[0]}\n.equ SNAP58_N, {len(s58)}\n.equ BOX_TALL_OFF, {BOX_UNIQUE[0] or len(set(b for _, b in pairs))}\n.equ SNAP58F_N, {len(s58f)}\n.equ SNAP58T_N, {len(s58t)}\n.equ ICON58_N, {len(i58)}\n.equ BLOCK_NONE, {BLOCK_NONE[0]:#x}\n.equ THUMB_MAP_N, {len(th)}\n' + ''.join(f'.equ {k}, {v:#x}\n' for k, v in THUMBS[1].items()) + f'.equ SET_IMAGE_ROM, {SETIMG_ROM[0]:#x}\n' + ('.equ LP_PROBE, 1\n' if PROBE else '') + ('.equ CC_PROBE, 1\n' if CC_PROBE else '') + ('.equ LBL_PROBE, 1\n' if LBL_PROBE else '') + ('.equ LENS_FILL, 1\n' if LENS_FILL else '') + ('.equ TIME_PROBE, 1\n' if TIME_PROBE else '') +('.equ KEY_PROBE, 1\n' if KEY_PROBE else ''))
         with open(os.path.join(d, 'bar_rgb.inc'), 'w') as f:
             from camera import bar_colours
             f.write(''.join(f'    .word {c:#08x}\n' for c in bar_colours()))
+        with open(os.path.join(d, 'tile_ink.inc'), 'w') as f:
+            from camera import tile_inks
+            f.write(''.join(f'    .word {c:#08x}\n' for c in tile_inks()))
+        with open(os.path.join(d, 'model_codes.inc'), 'w') as f:
+            f.write(f'.equ MCODES_N, {len(MCODES)}\n' + ''.join(
+                f'    .word {i:#x}\n    .ascii "{c}"\n    .space {8 - len(c)}\n' for i, c in MCODES))
+        with open(os.path.join(d, 'cat_rgb.inc'), 'w') as f:
+            f.write(''.join(f'    .word {c:#08x}\n' for c in CAT_RGB))
         with open(os.path.join(d, 'thumb_map.inc'), 'w') as f:
             f.write(''.join(f'    .hword {a:#x}, {b:#x}\n' for a, b in th))
         with open(os.path.join(d, 'icon58_map.inc'), 'w') as f:
             f.write(''.join(f'    .hword {a:#x}, {b:#x}\n' for a, b in i58))
+        sc = SCAM[0] or [(0xffff, 0xffff)]
+        with open(os.path.join(d, 'scam_map.inc'), 'w') as f:
+            f.write(f'.equ SCAM_MAP_N, {len(sc)}\n.equ SCAM_BASE, {SCAM[2]}\n.equ SCAM_NCAM, {len(SCAM[1]) or 1}\n'
+                    + ''.join(f'    .hword {a:#x}, {b:#x}\n' for a, b in sc))
+        with open(os.path.join(d, 'scam_ink.inc'), 'w') as f:
+            f.write(''.join(f'    .word {c:#08x}\n' for c in SCAM[1] or [0xffffff]))
+        with open(os.path.join(d, 'scam_dig.inc'), 'w') as f:
+            f.write(''.join(f'    .word {c:#08x}\n' for c in SCAM[3] or [0x1ffffff]))
         with open(os.path.join(d, 'snap58f_map.inc'), 'w') as f:
             f.write(''.join(f'    .hword {a:#x}, {b:#x}\n' for a, b in s58f))
+        with open(os.path.join(d, 'snap58t_map.inc'), 'w') as f:
+            f.write(''.join(f'    .hword {a:#x}, {b:#x}\n' for a, b in s58t))
         with open(os.path.join(d, 'snap58_map.inc'), 'w') as f:
             f.write(''.join(f'    .hword {a:#x}, {b:#x}\n' for a, b in s58))
         with open(os.path.join(d, 'box_map.inc'), 'w') as f:
@@ -379,12 +550,19 @@ def main(stock, out):
     THUMBS[:] = [th_pairs, dict(th_consts, **{k: names.index(n) for k, n in ARROWS})]
     print(f'chain row: {len(THUMBS[0])} block pictures to 17 px thumbs, line {THUMBS[1]["CH_LINE_RGB"]:#08x}')
     from camera import camera_images, COLOURS
-    e7, e8, CAM_BASE[0] = camera_images(e7, e8)
+    ear_ids = [struct.unpack('<I', img.read(EAR_BOX_TABLE + 8 * c, 4))[0] for c in range(EAR_CATS)]
+    e7, e8, CAM_BASE[0] = camera_images(e7, e8, ear_ids, lens_fill=LENS_FILL)
+    from camera import cat_colours
+    CAT_RGB[:] = cat_colours(e7, e8, ear_ids)
+    print('category colours (luma):', ' '.join(f'{i}:{c:06x}({(77 * (c >> 16) + 150 * (c >> 8 & 255) + 29 * (c & 255)) >> 8})' for i, c in enumerate(CAT_RGB)))
     print(f'snapshot badge: {len(COLOURS)} colours x 8 digits, tag pictures from ID {CAM_BASE[0]}')
+    MCODES[:] = model_codes(img)
+    print(f'model codes: {len(MCODES)} model IDs with a code ({(MODEL_CODES_CSV if os.path.exists(MODEL_CODES_CSV) else MODEL_CODES_TXT) if MCODES else "no table"})')
     from camera import snap58_images
     e7, e8, s58 = snap58_images(e7, e8, narrow)
     SNAP58[:] = s58
     e7, e8, SNAP58F[:] = snap58_images(e7, e8, None)
+    e7, e8, SNAP58T[:] = snap58_images(e7, e8, lambda p, w, h: grow(narrow(p, w, h, nh=h), BOX_W, h, BOX_H_TALL), BOX_H_TALL)
     import image_store as ist
     BLOCK_NONE[0] = [n.decode() for n in ist.names(e7)].index('Block_None')
     MT_ON[0] = b'HD2_ClickMetronomeMono' in kp.get_entry_swapped(img.l6ia, 3)
@@ -402,6 +580,11 @@ def main(stock, out):
         MT_ICONS[:] = [it, cnt]
     from camera import icon58_images
     e7, e8, ICON58[:] = icon58_images(e7, e8)
+    from camera import box_cameras            # after every box picture is made (the 5..8 copies too)
+    e7, e8, SCAM[2], SCAM[0], SCAM[1], SCAM[3] = box_cameras(e7, e8, lens_fill=LENS_FILL)
+    if SCAM[0] and max(max(p) for p in SCAM[0]) > 0xffff:
+        raise SystemExit('snapshot cameras: a picture ID past a halfword')
+    print(f'snapshot cameras: {len(SCAM[1])} pictures for {len(SCAM[0])} box pictures, from ID {SCAM[2]}')
     SETIMG_ROM[0] = struct.unpack('<I', img.read(SETIMG_VENEER_LIT, 4))[0]
     if img.read(SETIMG_VENEER_LIT - 4, 4) != bytes.fromhex('5ff800f0'):
         raise SystemExit('setImage veneer: not ldr.w pc, [pc]')
@@ -454,6 +637,16 @@ def main(stock, out):
     put(SNAP_LED_CUR, branch(SNAP_LED_CUR, addr['tc_cur_abs'], True), branch(SNAP_LED_CUR, 0x28de958c, True))
     for a in SNAP_LED_COLOUR:
         put(a, branch(a, addr['tc_colour_abs'], True), branch(a, 0x28de8dbc, True))
+    # a Snapshot command calling two snapshots (Press and Release): its LED and box show the current one when it is the
+    # Release one (box_ear.s tc_snap_press, user 2026-12-02)
+    put(LED_TICK, branch(LED_TICK, addr['tc_tick'], True), branch(LED_TICK, 0x28e2aee0, True))   # flash.s
+    put(HOLD_CMP[0], branch(HOLD_CMP[0], addr['lp_hold_cmp'], True), bytes.fromhex(HOLD_CMP[1]))
+    put(LABEL_BLK[0], branch(LABEL_BLK[0], addr['tc_label_blk'], True), bytes.fromhex(LABEL_BLK[1]))
+    if '--no-mname' not in sys.argv:        # (diagnostic, test 203: without the Play View model-name patch)
+        put(MODEL_NAME_BLK[0], branch(MODEL_NAME_BLK[0], addr['tc_model_name'], True), bytes.fromhex(MODEL_NAME_BLK[1]))
+    put(NODE_NAME_BLK, branch(NODE_NAME_BLK, addr['tc_node_name'], True), branch(NODE_NAME_BLK, 0x28dadcec, True))
+    for a in SNAP_PRESS_READS:
+        put(a, branch(a, addr['tc_snap_press'], True), branch(a, 0x28dec71c, True))
     for a in BPM_STORE_CALLS:               # BPM display: a tempo setting written -> a repaint
         put(a, branch(a, addr['tc_bpm_written'], True), branch(a, 0x28e25504, True))
     put(STEP_NEXT_CUR, branch(STEP_NEXT_CUR, addr['tc_step_next_cur'], True), branch(STEP_NEXT_CUR, 0x28de958c, True))
@@ -494,6 +687,8 @@ def main(stock, out):
         put(a, branch(a, addr['tc_keep_text_pos'], True), branch(a, TEXT_POS, True))
     put(EDIT_NAME_FIT, branch(EDIT_NAME_FIT, addr['dm_name_fit'], True), branch(EDIT_NAME_FIT, 0x28d99534, True))
     put(PR_LINE2_FIT, branch(PR_LINE2_FIT, addr['tc_pr_line2_fit'], True), branch(PR_LINE2_FIT, 0x28d99534, True))
+    put(VIEW_KEY, branch(VIEW_KEY, addr['tc_view_key'], True), branch(VIEW_KEY, 0x28e2ae00, True))
+    put(VIEW_UI, branch(VIEW_UI, addr['tc_view_ui'], True), bytes.fromhex('114b1f78'))
     for a in LINE1_TEXT_CALLS:              # a word cut in a box's first line ends with a dot (grid mode)
         put(a, branch(a, addr['tc_line1_text'], True), branch(a, 0x28e2adc8, True))
     for a in NAME_FIT_CALLS:                # the name fitted in its smaller font (grid mode)
@@ -514,6 +709,8 @@ def main(stock, out):
     # long press: the footswitch event handler's entry, and Bypass Assign's MIDI In first step CC 20 (FS9)
     put(EVENT_HANDLER, branch(EVENT_HANDLER, addr['lp_entry'], False), EVENT_HANDLER_STOCK)
     put(MIDI_IN_FIRST, struct.pack('<H', 0x2200 | 20), struct.pack('<H', 0x2204))
+    put(CTRL_FIRST_CALL, branch(CTRL_FIRST_CALL, addr['lp_ctrl_first'], True), bytes.fromhex('4fea8e02'))
+    put(CTRL_FIRST_KNOB, CTRL_FIRST_KNOB_NEW, CTRL_FIRST_KNOB_STOCK)
     for a in FS_TEXT_ITOA:                  # CC 20..26 shown as FS9..FS15
         put(a, branch(a, addr['lp_itoa_fs'], True), branch(a, 0x28dadf08, True))
     for a, handler in FS_TEXT_LABEL:
@@ -549,6 +746,9 @@ def main(stock, out):
     print(f'module {len(code)} bytes at {at:#x}: ' + ', '.join(f'{k} {v:#x}' for k, v in sorted(addr.items(), key=lambda kv: kv[1])))
     print(f'hooks: apply exit, press, hold, tempo walk, {len(state)} beat state reads, {len(colour)} beat colour calls')
 
+    if len(e8) > E8_LIMIT:                  # test 136: past 8 MiB, the pictures there showed noise and the menus lagged
+        raise SystemExit(f'Entry 8 is {len(e8):#x} bytes: over {E8_LIMIT:#x} (8 MiB less the menu\'s room)')
+    print(f'Entry 8: {len(e8):#x} bytes ({(0x800000 - len(e8)) // 1024} KiB under 8 MiB)')
     data, _, _ = l6ia.rebuild_archive(img.l6ia, {0: new, 7: e7, 8: e8})
     tmp = out + '.l6ia.tmp'
     open(tmp, 'wb').write(data)

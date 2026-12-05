@@ -366,12 +366,12 @@ dm_name_fit:                           @ in place of that bl: its width less dm_
 
 dm_setting_get:                        @ r0 ID, r1 max, r2 default -> r0 the value, the default when unset or above max
     push {r1, r2, r4, lr}           @ (HXtra's hxtra_setting_get)
-    sub sp, #8
+    sub sp, #16                     @ (GET_VALUE's out: 12 bytes, the stock's; 8 kept max: audit 2026-12-05)
     mov r1, sp
     ldr r3, =dm_SET_GET
     blx r3
     ldr r1, [sp, #4]
-    add sp, #8
+    add sp, #16
     pop {r2, r3}                    @ max, default
     cmp r0, #0
     blt 1f

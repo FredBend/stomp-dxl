@@ -64,14 +64,14 @@ installed firmware back. (Preset saves made while running from RAM do not surviv
 firmware in RAM.)
 
 ```sh
-python src/make_ramrun_page.py build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v1.1.hxf path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf build/ramrun
+python src/make_ramrun_page.py build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v2.0.hxf path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf build/ramrun
 python -m http.server 8000 --directory build/ramrun
 ```
 
 Open http://localhost:8000 in Chrome or Edge (WebUSB) and follow the page; it uses HXtra's `web/ramrun.js`. On Windows
 the RAM loader's USB device (1209:0001) needs the WinUSB driver (Device Manager, or Zadig).
 
-## A setting in Extra Features
+## A setting in Stomp DXL
 
 `src/menu_xl.py` lists the section's settings (`SETTINGS`, `IDS`, `PACKING`): each is a virtual setting ID of HXtra's
 engine (0xcc..0xf9) stored in bits of a spare float record (105..116), saved with the stock settings. M4 code reads one
@@ -82,7 +82,7 @@ shown on top. IDs and bits never move once a release used them (a unit keeps the
 ## Notes on the XL firmware
 
 - Entry 0's code segment is at 0x28d92230; the module goes after the NAM build's code (0x28e5cc8c in the current build).
-- Snapshots 5â€“8 are a second bank of four records swapped in and out of the stock snapshot manager (HXtra's
+- Snapshots 5Ã¢â‚¬â€œ8 are a second bank of four records swapped in and out of the stock snapshot manager (HXtra's
   `more_snapshots`); the preset file keeps the bank not playing under key 0x64 after the stock map, which the stock
   firmware skips.
 - The maps in `research/` give, for each Stomp address HXtra uses, the XL's, with the evidence; `research/tools/xlmap.py`

@@ -16,7 +16,7 @@ STUBS = {0x28d98c0c: 'GETTER', 0x28d98c14: 'ASSIGN', 0x28de05ac: 'MOMENTARY', 0x
          0x28ded7d0: 'IS_SHUF', 0x28d98c1c: 'CONTROLLERS', 0x28e2ae80: 'CTRL_LOCK', 0x28e2aef8: 'CTRL_UNLOCK',
          0x28e0a824: 'BYPASS_OF', 0x28de40d0: 'CC_SET', STOCK: 'STOCK',
          0x28dadcec: 'STRCPY', 0x28e2b040: 'TEXT_BUF', 0x28dbb630: 'REDRAW',
-         0x28dddb6c: 'SETTER', 0x28dd9504: 'DISPATCH', 0x28e25c70: 'GET_VALUE'}
+         0x28dddb6c: 'SETTER', 0x28dd9504: 'DISPATCH', 0x28e25c70: 'GET_VALUE', 0x28e0aa8c: 'PARAM_GET'}
 SETTINGS = {}                               # the menu's virtual settings (menu_xl.py): 0xf9 the MODE footswitch
 
 u = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
@@ -27,7 +27,7 @@ u.mem_map(0x28100000, 0x100000)
 u.mem_write(AT, code)
 for a in STUBS:
     u.mem_write(a, b'\x70\x47')
-calls, st = [], {'momentary': 0, 'bypassed': 1, 'looper': 0}
+calls, st = [], {'momentary': 0, 'bypassed': 1, 'looper': 0, 'param': None}   # param: (type, value bytes) or None: fails
 
 
 def hook(uc, addr, size, _):
@@ -44,6 +44,12 @@ def hook(uc, addr, size, _):
            'BLOCK_INFO': 0xffffffff, 'IS_LOOPER': st['looper'], 'IS_SHUF': 0}.get(name)
     if name == 'BYPASS_OF':
         uc.mem_write(r[2], bytes([st['bypassed']]))
+    if name == 'PARAM_GET':
+        if st['param'] is None:
+            ret = 0xffffffff
+        else:
+            uc.mem_write(r[3], bytes([st['param'][0]]) + st['param'][1])
+            ret = 0
     if name == 'GET_VALUE':
         if r[0] in SETTINGS:
             uc.mem_write(r[1] + 4, struct.pack('<I', SETTINGS[r[0]]))
@@ -117,6 +123,71 @@ got = event(FS1, 5)
 check('FS1 hold, no block on CC 20 -> flips the last value sent (on)', [(c[3], hex(c[4])) for c in got], [(20, '0x3f800000')])
 event(FS1, 1)
 check('  and again (off)', [(c[3], c[4]) for c in event(FS1, 5)], [(20, 0)])
+flashes = []                                # tc_flash_start's arguments (slot, on, block, 1: parameters only)
+u.hook_add(UC_HOOK_CODE, lambda uc, a, s, _: flashes.append(tuple(uc.reg_read(x) for x in (UC_ARM_REG_R0, UC_ARM_REG_R1,
+           UC_ARM_REG_R2, UC_ARM_REG_R3))), begin=AT + sym['tc_flash_start'], end=AT + sym['tc_flash_start'])
+pnode = CTRL + 0xdc + 0x48 * 7              # a block's parameter (kind 0) on MIDI CC 20 (FS9), block 7
+u.mem_write(pnode + 0x44, b'\x01')
+u.mem_write(pnode + 0x28, b'\x00')
+u.mem_write(pnode + 0x10, b'\x0b')
+u.mem_write(pnode + 0x14, struct.pack('<I', 20))
+u.mem_write(pnode + 0x2c, struct.pack('<I', 7))
+event(FS1, 1)
+got = event(FS1, 5)
+check('FS1 hold, only a parameter on CC 20: the last value flipped (max), flash MAX in block 7\'s colour',
+      ([(c[3], hex(c[4])) for c in got], flashes[-1:], [c for c in calls if c[0] == 'BYPASS_OF']),
+      ([(20, '0x3f800000')], [(0, 1, 7, 1)], []))
+event(FS1, 1)
+event(FS1, 5)
+check('  and again: MIN', flashes[-1:], [(0, 0, 7, 1)])
+# the parameter's live value read (user, 2026-12-03): the long press goes the other way from where it is
+def param_hold(vtype, lo, hi, value):
+    u.mem_write(pnode + 0x18, bytes([vtype]))
+    u.mem_write(pnode + 0x1c, lo)
+    u.mem_write(pnode + 0x24, hi)
+    st['param'] = (vtype, value)
+    event(FS1, 1)
+    got = event(FS1, 5)
+    return [(c[3], hex(c[4])) for c in got], flashes[-1][1]
+I = lambda v: struct.pack('<i', v)
+F = lambda v: struct.pack('<f', v)
+for last in (0, 1):                         # whatever was sent last
+    u.mem_write(AT + sym['lp_latched'], bytes([last]))
+    check(f'integer 0..100 at 100 (last sent {last}): MIN', param_hold(2, I(0), I(100), I(100)), ([(20, '0x0')], 0))
+check('  at 0: MAX', param_hold(2, I(0), I(100), I(0)), ([(20, '0x3f800000')], 1))
+check('  at 30: nearer Min, MAX', param_hold(2, I(0), I(100), I(30)), ([(20, '0x3f800000')], 1))
+check('  at 70: nearer Max, MIN', param_hold(2, I(0), I(100), I(70)), ([(20, '0x0')], 0))
+check('  Min above Max (100..0), at 100: at its Min, MAX', param_hold(2, I(100), I(0), I(100)), ([(20, '0x3f800000')], 1))
+check('  negative, -12..-3 at -3: MIN', param_hold(8, I(-12), I(-3), I(-3)), ([(20, '0x0')], 0))
+check('float 0.0..1.0 at 1.0: MIN', param_hold(3, F(0.0), F(1.0), F(1.0)), ([(20, '0x0')], 0))
+check('  at 0.25: MAX', param_hold(3, F(0.0), F(1.0), F(0.25)), ([(20, '0x3f800000')], 1))
+check('  -60.0..0.0 dB at -6.0: MIN', param_hold(3, F(-60.0), F(0.0), F(-6.0)), ([(20, '0x0')], 0))
+check('switch 0..1 at 1: MIN', param_hold(1, b'\0\0\0\0', b'\x01\0\0\0', b'\x01\0\0\0'), ([(20, '0x0')], 0))
+check('  at 0: MAX', param_hold(1, b'\0\0\0\0', b'\x01\0\0\0', b'\0\0\0\0'), ([(20, '0x3f800000')], 1))
+u.mem_write(AT + sym['lp_latched'], b'\0')
+st['param'] = None
+event(FS1, 1)
+check('read failed: the last value sent, flipped (MAX)', [(c[3], hex(c[4])) for c in event(FS1, 5)], [(20, '0x3f800000')])
+u.mem_write(pnode + 0x18, bytes([5]))
+st['param'] = (5, I(0))
+event(FS1, 1)
+check('  a value type the CC apply does not take (5): the same (MIN)', [(c[3], hex(c[4])) for c in event(FS1, 5)], [(20, '0x0')])
+st['param'] = None
+u.mem_write(pnode + 0x44, b'\x40')          # (the node freed)
+st['bypassed'] = 1
+event(FS3, 1)
+event(FS3, 5)
+check('FS3 hold, a bypass on CC 22: flash ON/OFF (not parameters), its block', flashes[-1:], [(2, 1, 5, 0)])
+u.mem_write(node + 0x28, b'\x00')           # a parameter AND a bypass on the same CC: the bypass wins
+u.mem_write(pnode + 0x44, b'\x01')
+u.mem_write(pnode + 0x14, struct.pack('<I', 22))
+u.mem_write(pnode + 0x28, b'\x02')
+u.mem_write(pnode + 0x2c, struct.pack('<I', 9))
+event(FS3, 1)
+event(FS3, 5)
+check('  a parameter and a bypass on one CC: ON/OFF, the bypassed block', flashes[-1:], [(2, 1, 9, 0)])
+u.mem_write(node + 0x28, b'\x02')           # (back as before)
+u.mem_write(pnode + 0x44, b'\x40')
 MODE = 0x17
 event(MODE, 1)
 event(MODE, 1)
@@ -141,6 +212,26 @@ u.mem_write(STATE + 4 + 2 * 6, b'\x02')
 TAP = 0x18
 check('TAP press passes (combined switch)', event(TAP, 1), [('STOCK', TAP, 1)])
 check('TAP hold passes (tuner)', event(TAP, 5), [('STOCK', TAP, 5)])
+# FS7 / FS8 Hold set to FS15 / FS16 (user, 2026-12-03, test 176): their holds toggle CC 26 / 27
+u.mem_write(AT + sym['lp_vfs'], b'\x03')
+event(MODE, 1)
+got = event(MODE, 5)
+check('FS7 Hold FS15: FS7 hold -> CC 26, not MODE; its flash on slot 6',
+      ([c[3] for c in got], [c[0] for c in calls if c[0] in ('SETTER', 'DISPATCH')], flashes[-1][0]), ([26], [], 6))
+event(MODE, 1)
+check('  FS7 click replays press + release', event(MODE, 3), [('STOCK', MODE, 1), ('STOCK', MODE, 2)])
+check('FS8 Hold FS16: TAP press held back', event(TAP, 1), [])
+check('  TAP hold -> CC 27, no tuner (stock hold not reached); its flash on slot 7',
+      ([c for c in event(TAP, 5)], flashes[-1][0]), ([('CC_SET', CTRL, 0xb, 27, 0x3f800000)], 7))
+event(TAP, 1)
+check('  TAP click replays press + release (tap and toggle there)', event(TAP, 3), [('STOCK', TAP, 1), ('STOCK', TAP, 2)])
+event(TAP, 1)
+check('  a touch hold of TAP held back: dropped', event(9 + 7, 5), [])
+event(TAP, 3)
+u.mem_write(AT + sym['lp_vfs'], b'\x01')
+check('FS7 only: TAP press passes again', event(TAP, 1), [('STOCK', TAP, 1)])
+event(TAP, 2)
+u.mem_write(AT + sym['lp_vfs'], b'\x00')
 check('press in Snapshot mode passes', event(FS3, 1, mode=2), [('STOCK', FS3, 1)])
 event(FS3, 2)
 event(FS3, 3)
@@ -199,5 +290,46 @@ def shown(cc):
     U.emu_start((AT + sym['lp_itoa_fs']) | 1, 0x30000000, count=10000)
     return bytes(U.mem_read(BUFT, 8)).split(b'\0')[0].decode()
 check('CC text', [shown(c) for c in (1, 19, 20, 21, 27, 28, 26, 64)] + [shown(25)], ['CC1', 'CC19', 'FS9', 'FS10', 'CC27', 'CC28', 'CC26', 'CC64', 'FS14'])
+VFS = AT + sym['lp_vfs']
+U.mem_write(VFS, b'\x01')
+check('  FS7 Hold FS15: CC 26 reads FS15, CC 27 still CC27', [shown(c) for c in (26, 27, 28)], ['FS15', 'CC27', 'CC28'])
+U.mem_write(VFS, b'\x03')
+check('  both: FS15, FS16', [shown(c) for c in (25, 26, 27, 28)], ['FS14', 'FS15', 'FS16', 'CC28'])
+U.mem_write(VFS, b'\x00')
+LBL = 0x2000f100                            # Bypass Assign's MIDI In knob: "FootswIn" for a virtual footswitch's CC
+def label(cc):
+    U.mem_write(LBL + 0x14, struct.pack('<I', cc))
+    U.reg_write(UC_ARM_REG_R0, 0x1234); U.reg_write(UC_ARM_REG_R1, 0x5678); U.reg_write(UC_ARM_REG_R2, LBL)
+    U.reg_write(UC_ARM_REG_SP, 0x2000e000); U.reg_write(UC_ARM_REG_LR, 0x30000001)
+    U.emu_start((AT + sym['lp_label']) | 1, 0x30000000, count=10000)
+    r1 = U.reg_read(UC_ARM_REG_R1)
+    return 'FootswIn' if r1 == AT + sym['lp_footsw_in'] else hex(r1)
+check('MIDI In label: CC 22 FootswIn, CC 26 "MIDI In" (0x5678) while FS7 Hold is Mode', [label(22), label(26)],
+      ['FootswIn', '0x5678'])
+U.mem_write(VFS, b'\x01')
+check('  FS15: CC 26 FootswIn', label(26), 'FootswIn')
+U.mem_write(VFS, b'\x00')
+# Hold Time (test 177): the key task's hold compare, FS1..FS8 at the setting, other keys at the stock 1 s
+def past(key, counter, delta=1000):         # -> (hold due: the stock bls not taken, the counter, r1, r12 kept)
+    U.reg_write(UC_ARM_REG_R0, counter); U.reg_write(UC_ARM_REG_R7, delta); U.reg_write(UC_ARM_REG_R4, key)
+    U.reg_write(UC_ARM_REG_R8, 0xf423f); U.reg_write(UC_ARM_REG_R1, 0x1111); U.reg_write(UC_ARM_REG_R12, 0)
+    U.reg_write(UC_ARM_REG_SP, 0x2000e000); U.reg_write(UC_ARM_REG_LR, 0x30000001)
+    U.emu_start((AT + sym['lp_hold_cmp']) | 1, 0x30000000, count=100)
+    psr = U.reg_read(UC_ARM_REG_CPSR)
+    c, z = psr >> 29 & 1, psr >> 30 & 1
+    return (bool(c and not z), U.reg_read(UC_ARM_REG_R0), U.reg_read(UC_ARM_REG_R1), U.reg_read(UC_ARM_REG_R12))
+HOLD_US = AT + sym['lp_hold_us']
+check('Hold Time: stock 1 s before any read: FS3 at 0.999 s no, 1.000 s yes', (past(0x13, 998000)[0], past(0x13, 999000)),
+      (False, (True, 1000000, 0x1111, 0)))
+SETTINGS[0xf0] = 3
+U.reg_write(UC_ARM_REG_SP, 0x2000e000); U.reg_write(UC_ARM_REG_LR, 0x30000001)
+U.emu_start((AT + sym['lp_hold_read']) | 1, 0x30000000, count=1000)
+check('  0.5 s set: FS1 and FS8 at 0.5 s, a touch (9) and a button (0x1a) still at 1 s',
+      [past(k, 499000)[0] for k in (0x11, 0x18, 9, 0x1a)] + [past(k, 498000)[0] for k in (0x11,)] +
+      [past(k, 999000)[0] for k in (9, 0x1a)], [True, True, False, False, False, True, True])
+SETTINGS[0xf0] = 9
+U.emu_start((AT + sym['lp_hold_read']) | 1, 0x30000000, count=1000)
+check('  out of range: 1 s', struct.unpack('<I', U.mem_read(HOLD_US, 4))[0], 999999)
+SETTINGS.pop(0xf0)
 sys.exit(1 if fails else 0)
 

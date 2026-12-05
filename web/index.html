@@ -149,7 +149,10 @@
         <p><strong>Before you start</strong></p>
         <ul>
           <li>Your HX Stomp XL has <strong>Line 6's official firmware 3.80.0</strong> installed (or this same Stomp DXL
-            version), not another custom firmware: the run relies on it, and the page cannot check it on the XL.</li>
+            version): <strong>not another version, and not another modified firmware</strong> (HXtra, HXtraXL…). The run
+            only sends what Stomp DXL changes and reads the rest from what is installed, and the page cannot check it on
+            the XL. With anything else installed, presets show empty during the run (nothing is changed on the unit: turn
+            it off and on).</li>
           <li>Use <strong>Chrome or Edge</strong> on a computer (WebUSB). Quit <strong>HX Edit</strong> and
             <strong>Line 6 Updater</strong>: they hold the USB connection.</li>
           <li>What you change during the run (presets, settings, imported IRs) is <strong>gone</strong> when you turn the
@@ -210,7 +213,7 @@
         <li>Let it finish: do not unplug or switch off the unit during the update. It restarts on its own.</li>
       </ol>
       <p><strong>Check it worked:</strong> in Stomp mode, the Home screen shows eight boxes in two rows of four, and Global
-        Settings has a new <strong>Extra Features</strong> section (the star icon).</p>
+        Settings has a new <strong>Stomp DXL</strong> section (the star icon).</p>
       <p class="note">To go back to the official firmware, install the official file the same way. Stuck at the splash
         screen? See <a href="#recovery">Recovery</a>.</p>
     </div></div>
@@ -327,6 +330,11 @@
       <details><summary>Can I try it without installing it?</summary>
         <p>Yes, from its RAM, for one session: see <a href="#ramrun" onclick="document.getElementById('ramrun').open = true">Optional: try it first from RAM</a> in step 3 (Chrome or
           Edge, and on Windows a driver to install once). Nothing is written to the unit.</p></details>
+      <details><summary>During the RAM run my presets look empty. Did I lose them?</summary>
+        <p>No: a RAM run writes nothing to the unit. Presets that show only their names mean the unit does not have
+          Line 6's official 3.80.0 installed (another version, or another modified firmware such as HXtra or HXtraXL).
+          Turn the unit off and on: everything is back as it was. To try Stomp DXL from RAM, install the official 3.80.0
+          first (back up with HX Edit before), or install Stomp DXL directly.</p></details>
       <details><summary>I found a bug. Where do I report it?</summary>
         <p>In the repository's <a href="https://github.com/FredBend/stomp-dxl/issues">Issues</a>: say what you did, what
           you expected and what happened, ideally with a photo of the screen. My time is limited, but I read everything.</p></details>
