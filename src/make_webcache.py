@@ -104,6 +104,9 @@ def main():
         for d, _, names in os.walk(webcache.M4):        # the whole of src/m4: webcache checks it (m4_digest)
             ours.update(os.path.relpath(os.path.join(d, n), ROOT).replace(os.sep, '/') for n in names
                         if n.endswith(('.s', '.inc')))
+        # the step scripts the page runs: always listed, even if edited just before this run (mtime filter above)
+        ours.update(f'src/{n}' for n in ('build_tap.py', 'menu_xl.py', 'model_codes.txt')
+                    if os.path.isfile(os.path.join(ROOT, 'src', n)))
         theirs.update(WORKER_EXTRA)
         for name in set(deps.values()):
             for lic in ('LICENSE', 'LICENSE.md', 'COPYING'):
