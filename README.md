@@ -341,6 +341,8 @@ Settings are kept through power-off, as the stock ones.
   - snapshots of the other bank are not shown, and are lost if the preset is saved there.
 
   Keep your HX Edit backup (taken before installing) if you may go back to the official firmware.
+- **Presets made on the official firmware** with several snapshots assigned to one footswitch can show inconsistent
+  assignments or display once Stomp DXL is installed. Set those footswitches up again.
 - **The boxes are narrower** than the stock ones (four columns instead of three): about seven or eight characters per line
   fit; give your snapshots and blocks short names.
 - **One effect per virtual footswitch** is the intended use: with several, the bar and the hold's confirmation take
@@ -353,6 +355,9 @@ Settings are kept through power-off, as the stock ones.
 - **Preset and Snapshot footswitch modes** have not been tested in depth: Stomp DXL is made for Stomp mode, and bugs may
   remain in the other modes.
 - A footswitch that has a long press acts on its **release** (the hold has to be told from a click).
+- **Rare freeze: long press + preset change.** Changing preset while a footswitch is held down (long press under way)
+  can, now and then, freeze the unit; switch it off and on again. Not a playing situation, but avoid it, live
+  especially. To be fixed in a later version.
 - **Known display glitches**, harmless (the sound is not affected):
   - when a preset with a long name loads, the end of its name can be hidden for a split second before it shows whole;
   - preset and snapshot changes (now and then a change between snapshots 1–4 and 5–8) can show a very brief flicker
