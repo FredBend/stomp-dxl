@@ -60,27 +60,31 @@ TITLE = 'Stomp DXL'             # (user, 2026-11-29: not "HXtra XL", the user is
 # (a label's last line shows on top: b'Hold\nMode FS' reads "Mode FS" over "Hold"). Chain On/Off (0xf7, bits 8..9) was tried
 # in test 77 and dropped (user, 2026-11-29: it only left a black line); back in v1.2 (test 136) with taller boxes.
 SETTINGS = (
-    features.Setting('mode_switch', b'Switch\nMODE', (b'HOLD', b'PRESS')),  # tap_combo.s tc_mode_stock: the MODE switch
-    # gives MODE on its hold (a stomp, FS7, on its press) or on its press as stock (user's wording, 2026-11-29: HOLD /
-    # PRESS; "FS7" in the label was unclear, the switch is printed MODE); the slot shows about 7 characters
-    # (test 78 offered FS1..FS7 for the MODE hold; user, 2026-11-29: others would rather give MODE back its own press)
+    # (order: user, test 315, the most used first)
     features.Setting('stomp_view', b'View\nStomp', (b'Both', b'Play', b'Classic')),   # box_chain.s tc_play: Stomp
     # mode's view: Play View always, the classic view always (VIEW then to Edit, as stock), or Both, VIEW turning Play
     # View on and off from Home (user, 2026-12-03: "Classic" over "OG Stomp", Both the default: no surprise at an update;
     # second in the section, on its first page: user, 2026-12-04, test 222)
+    features.Setting('fs7_hold', b'Hold\nFS7', (b'Mode', b'FS15')),   # long_press.s lp_vfs_read: FS7's hold opens the
+    # next footswitch mode (MODE Switch HOLD) or toggles virtual footswitch FS15, MIDI CC 26 (user, 2026-12-03, test 176)
+    features.Setting('fs8_hold', b'Hold\nFS8', (b'Tuner', b'FS16')),  # FS8's hold opens the tuner or toggles FS16, CC 27
+    features.Setting('hold_time', b'Time\nHold', (b'0.4 s', b'0.5 s', b'0.6 s', b'0.8 s', b'1.0 s'), default=4),   # long_press.s
+    # lp_hold_read: how long FS1..FS8 are held for a hold (every hold of theirs, stock ones too: tuner, looper undo);
+    # 1.0 s, the stock time, the default (user, 2026-12-03, test 177); lowest left, highest right (user, test 316)
+    features.Setting('cancel_time', b'Time\nCancel', tuple(f'{t / 2:.1f} s'.encode() for t in range(2, 11)), default=3),
+    # long_press.s lp_hold_read: a hold's cancel zone, its action on the release within this time past the hold time,
+    # nothing after (user, test 315: 1 to 5 s by 0.5 s; tests 311..314 2.5 s, a reset's default)
     features.Setting('chain_row', b'Row\nChain', (b'Off', b'On')),   # box_grid.s tc_chain_on: Stomp mode's chain row; Off:
     # no chain, taller boxes (user, 2026-12-03, v1.2; second in the section, test 140). Off first, the default (0) since
     # RC8 (user, 2026-12-03: the chain matters mostly to those who use the virtual footswitches)
+    features.Setting('mode_switch', b'Switch\nMODE', (b'HOLD', b'PRESS')),  # tap_combo.s tc_mode_stock: the MODE switch
+    # gives MODE on its hold (a stomp, FS7, on its press) or on its press as stock (user's wording, 2026-11-29: HOLD /
+    # PRESS; "FS7" in the label was unclear, the switch is printed MODE); the slot shows about 7 characters
+    # (test 78 offered FS1..FS7 for the MODE hold; user, 2026-11-29: others would rather give MODE back its own press)
     features.Setting('tap_switch', b'Stomp\nTAP in', (b'On', b'Off')),  # tap_combo.s tc_tap_read: in Stomp mode (Play
     # View too), FS8 toggles its blocks and taps the tempo (On) or only toggles them (Off: no tap, no beat on its LED;
     # the tempo in Preset mode, by FS7's hold; user, 2026-12-03, a request: quick presses on an effect taken for taps;
     # the user's wording, "TAP disable in Stomp / Play View", after COMBO / STOMP read as misleading; lines 8 at most)
-    features.Setting('fs7_hold', b'Hold\nFS7', (b'Mode', b'FS15')),   # long_press.s lp_vfs_read: FS7's hold opens the
-    # next footswitch mode (MODE Switch HOLD) or toggles virtual footswitch FS15, MIDI CC 26 (user, 2026-12-03, test 176)
-    features.Setting('fs8_hold', b'Hold\nFS8', (b'Tuner', b'FS16')),  # FS8's hold opens the tuner or toggles FS16, CC 27
-    features.Setting('hold_time', b'Time\nHold', (b'1.0 s', b'0.8 s', b'0.6 s', b'0.5 s', b'0.4 s')),   # long_press.s
-    # lp_hold_read: how long FS1..FS8 are held for a hold (every hold of theirs, stock ones too: tuner, looper undo);
-    # 1.0 s, the stock time, first (user, 2026-12-03, test 177)
     features.Setting('ear_size', b'Size\nCorners', (b'Large', b'Medium', b'Small')),   # box_ear.s tc_ear_size_read:
     # the folded corners (two snapshots on a switch; a hold toggling its virtual twin), 20 / 17 / 14 px (user, 2026-12-03:
     # seen from afar, then a choice; Large first, the default)
@@ -98,10 +102,11 @@ IDS = {f'{FEATURE}.mode_switch': 0xf9, f'{FEATURE}.dsp_blocks': 0xe3, f'{FEATURE
        f'{FEATURE}.dsp_browser': 0xe5, f'{FEATURE}.chain_row': 0xf7, f'{FEATURE}.tap_switch': 0xf8,
        f'{FEATURE}.ear_size': 0xf5, f'{FEATURE}.stomp_view': 0xf4,
        f'{FEATURE}.cycle_dots': 0xf3, f'{FEATURE}.fs7_hold': 0xf2, f'{FEATURE}.fs8_hold': 0xf1,
-       f'{FEATURE}.hold_time': 0xf0}
+       f'{FEATURE}.hold_time': 0xf0, f'{FEATURE}.cancel_time': 0xef}
 PACKING = {0xf9: (116, 0, 4), 0xf7: (116, 8, 4), 0xf8: (116, 4, 4), 0xf5: (116, 16, 4), 0xf4: (116, 20, 4),
            0xf3: (115, 0, 4),        # (116 bits 16..23 and container 115 never used before)
-           0xf2: (115, 4, 4), 0xf1: (115, 8, 4), 0xf0: (115, 12, 4),
+           0xf2: (115, 4, 4), 0xf1: (115, 8, 4), 0xf0: (114, 0, 4), 0xef: (114, 4, 4),   # (test 316: container 114, never written before:
+           # unset, it reads every field's default, 1.0 s and 2.5 s; 115 bits 12..19 left unused)
            0xe3: (107, 4, 4), 0xe4: (107, 8, 4), 0xe5: (107, 12, 4)}   # setting_ids.VIRTUAL's DSP fields
 
 

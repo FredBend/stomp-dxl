@@ -754,7 +754,11 @@ tc_badge_paint:                     @ (ctx r0, erase 1 / draw 0 in r1)
     bl bdg_mark
     ldr r0, [r5, #B_DSH + 0x2c]
     bl bdg_mark
-    ldrb r1, [r5, #B_TILE + 0x15]   @ (a rect: +0x15 visible, its node at +0x18)
+    ldrb r1, [r5, #B_CORNER + 0x15] @ (test 305: the hold's fill over the tile, cy_band, drawn with it)
+    cbz r1, 7f
+    ldr r0, [r5, #B_CORNER + 0x18]
+    bl bdg_mark
+7:  ldrb r1, [r5, #B_TILE + 0x15]   @ (a rect: +0x15 visible, its node at +0x18)
     cbz r1, 8f
     ldr r0, [r5, #B_TILE + 0x18]
     bl bdg_mark
@@ -887,11 +891,115 @@ bdg_rect_vis:                       @ (rect widget, visible): the same
     ldr r3, =CH_RECT_VIS
     bx r3
 
+tc_bar_rgb_of:                      @ r0 colour index 0..9 -> r0 tc_bar_rgb's (flash.s tc_cat_colour); r1 used
+    adr.w r1, tc_bar_rgb
+    ldr.w r0, [r1, r0, lsl #2]
+    bx lr
+
 bdg_mark:                          @ (a widget's node or 0): marked to be erased and drawn
     cbz r0, 1f
     movs r1, #1
     strb r1, [r0, #0x24]
 1:  bx lr
+
+@ Hold = previous snapshot (test 305, user 2026-12-10): while FS1..FS6 that cycle is held, Play View's band fills from
+@ its left in the colour of the snapshot the hold will call (long_press.s cy_tgt), at the pace of the hold time; the
+@ name and the camera stay over it (the snapshot played). The rect: the L's upright (B_CORNER), unused since
+@ 2026-12-02, drawn after the tile. hb_pre, under the widget lock.
+.equ CY_SHOW_US, 120000             @ as box_ear.s HB_SHOW_US: a tap shows nothing
+.equ HOLD_CANCEL_US, 2500000        @ (test 311, user: "au moins 2 s") a hold's action on its release, this long after
+.equ HOLD_GREY, 0xa0a0a0            @ (test 314, user: 313's 0x606060 hard to see on black)
+                                    @ the hold time at most; the fill (bar, band) grey, emptying meanwhile
+.equ CY_NONE_RGB, 0x505050          @ a snapshot with no colour: grey
+cy_band:
+    push {r4, r5, r6, r7, r8, lr}
+    adr.w r4, tc_badge
+    add.w r4, r4, #B_CORNER
+    movs r5, #0
+1:  mov r0, r5
+    bl hb_live
+    ldr r1, =CY_SHOW_US
+    cmp r0, r1
+    blo 2f
+    mov r6, r0
+    mov r0, r5
+    bl cy_tgt_of
+    mov r2, r0
+    mov r0, r6
+    cbnz r2, 3f
+2:  adds r5, #1
+    cmp r5, #6
+    blo 1b
+    b 8f
+3:  mov r6, r0                      @ r6 the time held, r7 the snapshot + 1
+    mov r7, r2
+    bl tc_play
+    cmp r0, #0
+    beq 8f
+    bl lp_hold_get                  @ its width: TILE_W * (held - shown) / (hold - shown)
+    cmp r6, r0                      @ (test 311) past the hold time: emptying over HOLD_CANCEL_US; test 312 (user: 311's
+    blo 41f                         @ grey disturbing): in the snapshot's colour still, eaten from the left by the tile
+    bl lp_cancel_r1                 @ (the snapshot played)
+    add r2, r0, r1
+    subs r0, r2, r6
+    movw r2, #TILE_W
+    mul r0, r0, r2
+    udiv r5, r0, r1
+    cmp r5, r2
+    it hi
+    movhi r5, r2
+    cmp r5, #1
+    it lo
+    movlo r5, #1
+    mov.w r8, #TILE_X               @ r8 its left (test 313, user: back to the left the way it came, in its colour;
+                                    @ 312 ate it from the left)
+    b 42f
+41: mov.w r8, #TILE_X
+    ldr r2, =CY_SHOW_US
+    subs r1, r0, r2
+    it ls
+    movls r1, #1
+    subs r0, r6, r2
+    movw r2, #TILE_W
+    mul r0, r0, r2
+    udiv r5, r0, r1
+    cmp r5, r2
+    it hi
+    movhi r5, r2
+    cmp r5, #1
+    it lo
+    movlo r5, #1
+42: ldr r3, =SNAP_MANAGER
+    blx r3
+    subs r1, r7, #1
+    bl snaps_colour_abs
+    subs r0, #1
+    ldr r1, =CY_NONE_RGB
+    cmp r0, #CAM_COLOURS
+    bhs 4f
+    adr.w r1, tc_bar_rgb
+    ldr.w r1, [r1, r0, lsl #2]
+4:  mov r0, r4
+    ldr r3, =CH_RECT_COLOUR
+    blx r3
+    mov r0, r4
+    mov r1, r8
+    movs r2, #TILE_TOP
+    ldr r3, =CH_RECT_POS
+    blx r3
+    mov r0, r4
+    mov r1, r5
+    movs r2, #TILE_H
+    ldr r3, =CH_RECT_SIZE
+    blx r3
+    mov r0, r4
+    movs r1, #1
+    bl bdg_rect_vis
+    pop {r4, r5, r6, r7, r8, pc}
+8:  mov r0, r4                      @ none held: hidden (its erase blacks it, the tile drawn again over: tc_badge_paint)
+    movs r1, #0
+    bl bdg_rect_vis
+    pop {r4, r5, r6, r7, r8, pc}
 
 .ltorg
 .balign 4

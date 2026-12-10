@@ -16,7 +16,8 @@ STUBS = {0x28d98c0c: 'GETTER', 0x28d98c14: 'ASSIGN', 0x28de05ac: 'MOMENTARY', 0x
          0x28ded7d0: 'IS_SHUF', 0x28d98c1c: 'CONTROLLERS', 0x28e2ae80: 'CTRL_LOCK', 0x28e2aef8: 'CTRL_UNLOCK',
          0x28e0a824: 'BYPASS_OF', 0x28de40d0: 'CC_SET', STOCK: 'STOCK',
          0x28dadcec: 'STRCPY', 0x28e2b040: 'TEXT_BUF', 0x28dbb630: 'REDRAW',
-         0x28dddb6c: 'SETTER', 0x28dd9504: 'DISPATCH', 0x28e25c70: 'GET_VALUE', 0x28e0aa8c: 'PARAM_GET'}
+         0x28dddb6c: 'SETTER', 0x28dd9504: 'DISPATCH', 0x28e25c70: 'GET_VALUE', 0x28e0aa8c: 'PARAM_GET',
+         0x28d98c24: 'CC_GET', 0x28da93ac: 'CLOCK'}                # (test 305 cy_hold: no Command Center, no cycle)
 SETTINGS = {}                               # the menu's virtual settings (menu_xl.py): 0xf9 the MODE footswitch
 
 u = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
@@ -27,7 +28,7 @@ u.mem_map(0x28100000, 0x100000)
 u.mem_write(AT, code)
 for a in STUBS:
     u.mem_write(a, b'\x70\x47')
-calls, st = [], {'momentary': 0, 'bypassed': 1, 'looper': 0, 'param': None}   # param: (type, value bytes) or None: fails
+calls, st = [], {'momentary': 0, 'bypassed': 1, 'looper': 0, 'param': None, 'now': 1000000, 'gap': 300000}   # param: (type, value bytes) or None: fails
 
 
 def hook(uc, addr, size, _):
@@ -41,7 +42,7 @@ def hook(uc, addr, size, _):
     else:
         calls.append((name, *r))
     ret = {'GETTER': STATE, 'ASSIGN': ASSIGNS, 'MOMENTARY': st['momentary'], 'CONTROLLERS': CTRL,
-           'BLOCK_INFO': 0xffffffff, 'IS_LOOPER': st['looper'], 'IS_SHUF': 0}.get(name)
+           'BLOCK_INFO': 0xffffffff, 'IS_LOOPER': st['looper'], 'IS_SHUF': 0, 'CC_GET': 0, 'CLOCK': st['now']}.get(name)
     if name == 'BYPASS_OF':
         uc.mem_write(r[2], bytes([st['bypassed']]))
     if name == 'PARAM_GET':
@@ -89,6 +90,18 @@ def event(code_, typ, mode=0):
     u.reg_write(UC_ARM_REG_LR, RET | 1)
     calls.clear()
     u.emu_start((AT + sym['lp_event']) | 1, RET, count=100000)
+    if typ != 5:
+        return [c for c in calls if c[0] in ('STOCK', 'CC_SET')]
+    n = len(calls)                          # (test 311: a hold's action on its release, within HOLD_CANCEL_US)
+    st['now'] += st['gap']
+    u.mem_write(EV, bytes([1, code_, 0, 0]) + struct.pack('<I', 2))
+    u.reg_write(UC_ARM_REG_R0, EV)
+    u.reg_write(UC_ARM_REG_R1, OBJ)
+    u.reg_write(UC_ARM_REG_R2, STOCK | 1)
+    u.reg_write(UC_ARM_REG_SP, STACK)
+    u.reg_write(UC_ARM_REG_LR, RET | 1)
+    u.emu_start((AT + sym['lp_event']) | 1, RET, count=100000)
+    calls[n:] = [c for c in calls[n:] if c[:3] != ('STOCK', code_, 2)]
     return [c for c in calls if c[0] in ('STOCK', 'CC_SET')]
 
 
@@ -321,7 +334,7 @@ def past(key, counter, delta=1000):         # -> (hold due: the stock bls not ta
 HOLD_US = AT + sym['lp_hold_us']
 check('Hold Time: stock 1 s before any read: FS3 at 0.999 s no, 1.000 s yes', (past(0x13, 998000)[0], past(0x13, 999000)),
       (False, (True, 1000000, 0x1111, 0)))
-SETTINGS[0xf0] = 3
+SETTINGS[0xf0] = 1                                  # (0.5 s: index 1 since test 316, lowest first)
 U.reg_write(UC_ARM_REG_SP, 0x2000e000); U.reg_write(UC_ARM_REG_LR, 0x30000001)
 U.emu_start((AT + sym['lp_hold_read']) | 1, 0x30000000, count=1000)
 check('  0.5 s set: FS1 and FS8 at 0.5 s, a touch (9) and a button (0x1a) still at 1 s',
@@ -331,5 +344,36 @@ SETTINGS[0xf0] = 9
 U.emu_start((AT + sym['lp_hold_read']) | 1, 0x30000000, count=1000)
 check('  out of range: 1 s', struct.unpack('<I', U.mem_read(HOLD_US, 4))[0], 999999)
 SETTINGS.pop(0xf0)
+def cancel_us(v):                               # test 315 (user): Cancel Time 1.0 .. 5.0 s by 0.5 s
+    if v is None:
+        SETTINGS.pop(0xef, None)
+    else:
+        SETTINGS[0xef] = v
+    U.reg_write(UC_ARM_REG_SP, 0x2000e000); U.reg_write(UC_ARM_REG_LR, 0x30000001)
+    U.emu_start((AT + sym['lp_hold_read']) | 1, 0x30000000, count=1000)
+    return struct.unpack('<I', U.mem_read(AT + sym['lp_cancel_us'], 4))[0]
+check('test 315: Cancel Time 0 1.0 s, 3 2.5 s, 8 5.0 s, 9 (out of range) and none 2.5 s',
+      [cancel_us(v) for v in (0, 3, 8, 9, None)], [1000000, 2500000, 5000000, 2500000, 2500000])
+# test 311 (user): a cancel zone for every hold: its action on the release, nothing once HOLD_CANCEL_US (2.5 s) past
+st['bypassed'] = 1
+event(FS3, 1)
+st['gap'] = 0
+got_hold = [c for c in calls if c[0] == 'CC_SET']    # (the hold alone: gap 0, but the release run too; see below)
+def hold_release(gap):
+    event(FS3, 1)
+    calls.clear()
+    u.mem_write(EV, bytes([1, FS3, 0, 0]) + struct.pack('<I', 5))
+    for reg, v in ((UC_ARM_REG_R0, EV), (UC_ARM_REG_R1, OBJ), (UC_ARM_REG_R2, STOCK | 1), (UC_ARM_REG_SP, STACK),
+                   (UC_ARM_REG_LR, RET | 1)):
+        u.reg_write(reg, v)
+    u.emu_start((AT + sym['lp_event']) | 1, RET, count=100000)
+    at_hold = [c[0] for c in calls if c[0] in ('STOCK', 'CC_SET')]
+    st['now'] += gap
+    rel = event(FS3, 2)
+    return at_hold, [c[0] for c in rel]
+check('test 311: FS3 hold: nothing at the hold; released 2.4 s after: its toggle, the release on; 2.6 s: nothing, '
+      'the release on', [hold_release(2400000), hold_release(2600000)],
+      [([], ['CC_SET', 'STOCK']), ([], ['STOCK'])])
+st['gap'] = 300000
 sys.exit(1 if fails else 0)
 

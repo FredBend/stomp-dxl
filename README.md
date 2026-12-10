@@ -478,8 +478,8 @@ Then:
 python build.py path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf
 ```
 
-The firmware is written to `build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v1.1.hxf` (`-o` to choose another name). The build is
-reproducible: the same inputs give the same file, byte for byte (MD5 `9294c07b56179ad26797fbb006e65a2f` for v1.1),
+The firmware is written to `build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v2.1.hxf` (`-o` to choose another name). The build is
+reproducible: the same inputs give the same file, byte for byte (MD5 `9758ee559fe89403c37c9343a1ddf36f` for v2.1),
 from the build page as from `build.py`, which the page itself runs in the browser.
 
 </details>

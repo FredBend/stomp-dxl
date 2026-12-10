@@ -126,7 +126,20 @@ tc_bpm_pre:                         @ (ctx): the text set and shown, then erased
     movne r2, #NOTE_TOP             @ (by the 21 Regular digits in Play View)
     ldr r3, =IMG_POS
     blx r3
-1:  adr.w r0, bpm_note              @ the note: shown before the tempo, erased with it
+1:  movs r0, #0                     @ (test 290: never; user: the tempo late to update, frozen up to 2.3 s after a hold or a
+                                    @ firm tap; the whole screen is painted again meanwhile since test 282, so its erase
+                                    @ is covered) (test 269) a hold under way (box_ear.s): the tempo left as it is, neither erased nor
+    adr.w r1, bpm_skip              @ drawn (tc_bpm_post): its erase at each of the hold's repaints, clipped to the
+    strb r0, [r1]                   @ repainted area, left FS4's notch at the held bar's height (tests 265..268)
+    cbz r0, 4f
+    adr.w r0, bpm_widget            @ (its marks dropped, as the stock unmark)
+    ldr r3, [r0, #0x2c]
+    bl tc_gunmark
+    adr.w r0, bpm_note
+    ldr r3, [r0, #0x20]
+    bl tc_gunmark
+    b 3f
+4:  adr.w r0, bpm_note              @ the note: shown before the tempo, erased with it
     movs r1, #1
     ldr r3, =IMG_VIS
     blx r3
@@ -185,6 +198,9 @@ tc_bpm_pre:                         @ (ctx): the text set and shown, then erased
 tc_bpm_post:                        @ (ctx): drawn, and Play View's note
     push {r4, lr}
     mov r4, r0
+    adr.w r2, bpm_skip              @ (test 269) not during a hold
+    ldrb r2, [r2]
+    cbnz r2, 9f
     adr.w r2, bpm_widget
     mov r1, r0
     ldr r3, =BPM_DRAW
@@ -194,7 +210,7 @@ tc_bpm_post:                        @ (ctx): drawn, and Play View's note
     adr.w r2, bpm_note
     ldr r3, =IMG_DRAW
     blx r3
-    pop {r4, pc}
+9:  pop {r4, pc}
 
 .thumb_func
 .global tc_bpm_written
@@ -317,4 +333,6 @@ bpm_widget:                         @ text widget 0x30, then its node 0x28
 bpm_note:                           @ Play View's quarter note: image widget 0x24, then its node 0x28
     .space 0x24 + 0x28
 bpm_play:                           @ the tempo's place as last set: 0 the top left, 1 Play View's
+    .byte 0, 0, 0, 0
+bpm_skip:                           @ (test 269) 1: this paint, a hold under way, the tempo left alone
     .byte 0, 0, 0, 0

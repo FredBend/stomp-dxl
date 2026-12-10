@@ -18,7 +18,8 @@ STATE, FAKE_OBJ, ASSIGN, NODE7, STACK, RET = 0x20000000, 0x20001000, 0x20002000,
 STUBS = {0x28d98c0c: 'GETTER', 0x28dddb6c: 'SETTER', 0x28d98c14: 'ASSIGN', 0x28ddfb70: 'NODE', 0x28dbb308: 'LED_COLOUR',
          0x28dd8ee0: 'TOGGLE', 0x28d9eed4: 'TAP_CORE', 0x28da93ac: 'CLOCK', 0x28d9919c: 'TUNER', 0x28d98ce4: 'VIEW_IS',
          0x28dd7cac: 'BEAT_START', 0x28d98c24: 'HOLD_ASSIGN', 0x28dda2ce: 'HOLD_BACK', 0x28dd9d18: 'HOLD_DONE',
-         0x28e25c70: 'GET_VALUE', 0x28e0a824: 'BYPASS_OF'}   # (stubbed from the start: unicorn keeps code it already ran, a later write is not seen)
+         0x28e25c70: 'GET_VALUE', 0x28e0a824: 'BYPASS_OF',
+         0x28e2ae80: 'MLOCK', 0x28e2aef8: 'MUNLOCK', 0x28df00dc: 'USB_GLOBALS', 0x28e26754: 'RESET_ALL'}   # (stubbed from the start: unicorn keeps code it already ran, a later write is not seen)
 
 
 class Run:
@@ -27,6 +28,7 @@ class Run:
         u.mem_map(0x28d00000, 0x200000)
         u.mem_map(0x20000000, 0x20000)
         u.mem_map(RET, 0x1000)
+        u.mem_map(0x28460000, 0x4000)           # the settings store (vs_guard.s)
         u.mem_write(AT, code)
         for a in STUBS:
             u.mem_write(a, b'\x70\x47')          # bx lr
@@ -751,6 +753,48 @@ check('  FS8 (extra box, its LED colour): snapshot 3 while current', r.call('tc_
 current(0)
 check('  FS8: snapshot 1, not called: the next, 4', r.call('tc_snap_cmd_idx', regs={UC_ARM_REG_R5: 1}), 3)
 fs_snaps(13, [0, 0, 0, 0])
+# test 305 (long_press.s cy_target): the hold of a switch that cycles calls the previous snapshot of its cycle; from one
+# out of it, the one before T (the click's target); no cycle: none (-1)
+def prev_of(values, cur):
+    fs_snaps(7, values)
+    current(cur)
+    return r.call('cy_target', 1) - (1 << 32 if r.call('cy_target', 1) >= 1 << 31 else 0)
+check('test 305: hold = previous: 1-2-3 from 2 -> 1, from 1 -> 3; from 4 (out, T 3) -> 2; cycle 1-2 from 1 -> 2; '
+      'one snapshot only: none (test 309: cycle 1-2 from 1, the same as the click: none, the twin\'s hold)',
+      [prev_of([4, 5, 3, 0], 1), prev_of([4, 5, 3, 0], 0), prev_of([4, 5, 3, 5], 3),
+       prev_of([4, 3, 0, 0], 0), prev_of([4, 0, 0, 0], 0)], [0, 2, 1, -1, -1])
+fs_snaps(7, [0, 0, 0, 0])
+fs_snaps(7, [0, 0, 0, 0])
+# test 308 (user): a cycle's hold on the virtual bar: "category" 32 + snapshot -> its number, its colour (the tile's),
+# grey none; its kind (3) dimmed
+u.mem_write(MGR + 0xc + 0x278 * 2 + 0x26c, bytes([4]))
+rgb3 = struct.unpack('<I', u.mem_read(AT + sym['tc_bar_rgb'] + 4 * 3, 4))[0]
+num = r.call('bar_abbr', 32 + 2)
+KB = AT + sym['tc_hold_kb']
+kb_was = bytes(u.mem_read(KB, 2))
+u.mem_write(KB, b'\x03\x00')
+check('test 308: snapshot 3\'s bar: "3", its colour (4: tc_bar_rgb[3]), snapshot 2 (none): grey; kind 3 dimmed',
+      (cstr(num), r.call('tc_cat_colour', 32 + 2) == rgb3, hex(r.call('tc_cat_colour', 32 + 1)), r.call('tc_ear_state', 0)),
+      (b'3', True, '0xb4b4b4', 2))
+u.mem_write(KB, kb_was)
+u.mem_write(MGR + 0xc + 0x278 * 2 + 0x26c, bytes([0]))
+# test 309 (user): FS2's kept answer EAR_SNAP_ANY: live, the snapshot its hold calls (kind 3); a cycle of two from
+# inside it: its twin's bar (picture, kind and block) back
+HOK, TWIN = AT + sym['tc_hold_ok'], AT + sym['tc_hold_twin']
+hok_was, kb1_was = bytes(u.mem_read(HOK, 28)), bytes(u.mem_read(KB + 2, 2))
+EAR_SNAP = 100 + 2 + 32                     # (EAR_ID 100 here: CAM_BASE 0 in the tests)
+u.mem_write(TWIN + 4, struct.pack('<HH', 0x0501, 1234))
+def hold_c(values, cur):
+    fs_snaps(7, values)
+    current(cur)
+    u.mem_write(HOK + 8 + 2, struct.pack('<H', EAR_SNAP + 8))
+    u.mem_write(HOK + 24, struct.pack('<I', r.call('lp_cc_sign')))
+    u.mem_write(HOK, b'\x01')
+    return r.call('tc_ear_hold_c', 1), bytes(u.mem_read(KB + 2, 2)).hex()
+check('test 309: FS2 cycling 1-2-3 from 2: snapshot 1\'s bar (kind 3); cycle 1-2 from 1: its twin\'s (picture, kind, block)',
+      [hold_c([4, 5, 3, 0], 1), hold_c([4, 3, 0, 0], 0)], [(EAR_SNAP + 0, '0300'), (1234, '0105')])
+u.mem_write(HOK, hok_was)
+u.mem_write(KB + 2, kb1_was)
 fs_snaps(7, [0, 0, 0, 0])
 for k in (0, 3, 4, 5):                      # (every box gets marked when a corner or a flash's tile goes: no node left over from above)
     u.mem_write(VIEW + 0x60 + 0x24 * k + 0x20, b'\0' * 4)
@@ -782,10 +826,11 @@ for i in range(4):
     u.mem_write(BOXN + 0x40 * i + 0x24, b'\0')
 fs_snaps(7, [4, 5, 3, 0])                   # FS2 = box 1
 check('corner: FS2 with two snapshots, grid: at its box\'s top right, shown', ear_calls(1),
-      [('IMG_POS', 1, 139, 127), ('IMG_VIS', 1, 1)])   # (20 px corners: test 161)
+      [('IMG_POS', 1, 139, 127), ('IMG_VIS', 1, 1), ('IMG_POS', 9, 81, 127), ('IMG_VIS', 9, 1)])   # (20 px corners: test 161;
+      # tests 306, 310: ear 9, its top LEFT corner, the hold's previous snapshot)
 check('  again: nothing set (no repaint)', ear_calls(1), [])
 u.mem_write(VIEW + 0x60 + 0x24 + 0x10, struct.pack('<I', 120))
-check('  its box moved: moved with it', ear_calls(1), [('IMG_POS', 1, 139, 120)])
+check('  its box moved: moved with it', ear_calls(1), [('IMG_POS', 1, 139, 120), ('IMG_POS', 9, 81, 120)])
 check('  its box not marked', box_marks(), [0, 0, 0, 0])
 def ear_size(v):                            # Extra Features > Corners Size (box_ear.s, user 2026-12-03): None no menu value
     if v is None:
@@ -817,16 +862,29 @@ u.mem_write(MGR + 0xc + 0x278 * 1 + 0x26c, bytes([0]))
 grey = ear_size(None)[1]
 u.mem_write(CC + 0x84 + 7 * 7 + 2, bytes([0, 0]))
 check('  the fold in the colour of the snapshot the next press calls (colour 6: picture 5 of its size), grey (10) for '
-      'none (test 219)', (coloured[0] - large[1][0], grey), (-5, large[1]))
+      'none (test 219)', (coloured[0] - large[1][0], grey), (-5, large[1][:1]))
 fs_snaps(7, [4, 4, 4, 4])
-check('  one snapshot now: hidden', ear_calls(1), [('IMG_VIS', 1, 0)])
+fs_snaps(7, [4, 3, 4, 0])                   # (test 307, user) a cycle of two, the current one (1) in it: the right corner
+cur1 = bytes(u.mem_read(MGR + 0xa03, 1))     # hidden, the left one kept; from snapshot 3, out of it: both
+current(0)
+two_in = ear_calls(1)
+current(2)
+two_out = ear_calls(1)
+u.mem_write(MGR + 0xa03, cur1)
+fs_snaps(7, [4, 5, 3, 0])
+ear_calls(1)
+check('test 310: cycle of two, from inside it: the right corner alone (no hold); from out of it: the left alone',
+      ([c for c in two_in if c[0] == 'IMG_VIS'], [c for c in two_out if c[0] == 'IMG_VIS']),
+      ([('IMG_VIS', 9, 0)], [('IMG_VIS', 1, 0), ('IMG_VIS', 9, 1)]))
+fs_snaps(7, [4, 4, 4, 4])
+check('  one snapshot now: hidden', ear_calls(1), [('IMG_VIS', 1, 0), ('IMG_VIS', 9, 0)])
 check('  its box painted again (picture, texts)', box_marks(), [1, 1, 1, 1])
 fs_snaps(7, [4, 5, 3, 0])
 ear_calls(1)
-check('  outside the grid: hidden', ear_calls(0), [('IMG_VIS', 1, 0)])
+check('  outside the grid: hidden', ear_calls(0), [('IMG_VIS', 1, 0), ('IMG_VIS', 9, 0)])
 fs_snaps(13, [4, 5, 0, 0])
 u.mem_write(AT + sym['tc_override'] + 1, b'\0\0')
-check('  grid again: FS2\'s shown (same place), FS8 not showing its snapshot box: none', ear_calls(1), [('IMG_VIS', 1, 1)])
+check('  grid again: FS2\'s shown (same place), FS8 not showing its snapshot box: none', ear_calls(1), [('IMG_VIS', 1, 1), ('IMG_VIS', 9, 1)])
 # the paint: an ear over a box being painted is marked too
 EAR1 = EARS + 0x4c
 u.mem_write(EAR1 + 0x1d, b'\x01')
@@ -870,7 +928,8 @@ current(1)
 check('dots, Play View, snapshot 2 in FS2\'s cycle 1-2-3: three round dots by the camera, each outlined in black (test 129: a light blue dot on a green tile; no strip since test 156), 2 big and white, 1 grey (none), 3 '
       'in its colour; the name\'s room 64 px less', dots(),
       ({**dot(0, 204, 18, 0), **dot(1, 224, 18, 0), **dot(2, 244, 18, 0),          # (test 164: all 16, 20 apart)           # their black outlines (no strip: test 156)
-        **dot(24, 204, 16, 0x808080), **dot(25, 224, 16, 0xffffff), **dot(26, 244, 16, 0x123456),
+        **dot(24, 204, 16, 0x808080), **dot(25, 224, 16, 0xffffff), **dot(26, 244, 16, 0x123456),   # (the current
+                                    # one white, whatever its tile: test 302's tile ink dropped, user, test 304)
         **dot(48, 204, 12, 0), **dot(50, 244, 12, 0)}, 64))   # (rings: black inside, 2 px less all round; the current one filled)
 check('  palette asked for snapshot 3\'s colour, lit', pal, [(5, 1)])
 for j in (48, 56, 64):                      # (dot 0's black inside shown)
@@ -1044,9 +1103,11 @@ bypassed[0] = 0
 check('  ear_blk_off: FS3 a parameter only, its block bypassed 1, on 0; FS2 (none) 0 (test 184)', blk, [1, 0, 0])
 pic = r.call('tc_ear_hold_c', 2)
 r.call('tc_bar_set', 2, pic, 2)
-check('  dimmed (its parameter at Max, its block bypassed): its colour ring, half of it inside, no gloss; in the '
-      'thin bar at Max its inside whole, no sign (test 188: a gauge there)',
-      bar_calls(), {**bar(2, 165, 78, cat_rgb(4), False), 16: [('RECT_SIZE', 58, 6), ('RECT_POS', 171, 76),
+c58 = (cat_rgb(4) >> 1 & 0x7f7f7f) + (cat_rgb(4) >> 3 & 0x1f1f1f)
+check('  dimmed (its parameter at Max, its block bypassed): its colour ring at 5/8 as at Min (test 276), half of it '
+      'inside, no gloss; in the thin bar at Max its inside whole, no sign (test 188: a gauge there)',
+      bar_calls(), {**bar(2, 165, 78, cat_rgb(4), False),
+                    15: [('RECT_SIZE', 62, 10), ('RECT_POS', 169, 78), ('RECT_COLOUR', c58), ('RECT_VIS', 1)], 16: [('RECT_SIZE', 58, 6), ('RECT_POS', 171, 76),
                                                           ('RECT_COLOUR', cat_rgb(4) >> 1 & 0x7f7f7f), ('RECT_VIS', 1)]})
 mins = []
 for st in (1 | 4, 2 | 4):
@@ -1054,10 +1115,10 @@ for st in (1 | 4, 2 | 4):
     got = bar_calls()
     mins.append({j: got.get(j)[-1:] if j in (17, 18) else got.get(j) for j in (16, 17, 18, 19)})   # (17, 18: as left)
 col = cat_rgb(4)
-check('  thin bar, at Min: the inside black, its left quarter (14 px) in its colour (half dimmed), no gloss (test 188)',
+check('  thin bar, at Min: the inside black, empty (no quarter since test 299, user), no gloss (test 188)',
       mins, [{16: [('RECT_SIZE', 58, 6), ('RECT_POS', 171, 76), ('RECT_COLOUR', c1), ('RECT_VIS', 1), ('RECT_COLOUR', 0)],
               17: [('RECT_VIS', 0)], 18: [('RECT_VIS', 0)],
-              19: [('RECT_SIZE', 14, 6), ('RECT_POS', 171, 76), ('RECT_COLOUR', c1), ('RECT_VIS', 1)]}
+              19: [('RECT_VIS', 0)]}
              for c1 in (col, col >> 1 & 0x7f7f7f)])
 r.call('tc_bar_set', 2, pic, 1)
 virtual(22)
@@ -1294,7 +1355,7 @@ for st in (1 | 4, 1, 2 | 4, 2):            # (ear_look: 1 its block on, 2 bypass
     inside = [('RECT_SIZE', 58, 22), ('RECT_POS', left + 2, top - 2), ('RECT_COLOUR', c), ('RECT_VIS', 1)]
     if st & 4:
         want.append(({16: inside + [('RECT_COLOUR', 0)], 17: [('RECT_VIS', 0)], 18: [('RECT_VIS', 0)],
-                      19: [('RECT_SIZE', 14, 22), ('RECT_POS', left + 2, top - 2), ('RECT_COLOUR', c), ('RECT_VIS', 1)]},
+                      19: [('RECT_VIS', 0)]},                 # (no quarter at Min since test 299)
                      [('TEXT_VIS', 0)]))
     else:
         b2 = bar(2, left - 4, top, cat_rgb(4), True, 26)
@@ -1302,8 +1363,8 @@ for st in (1 | 4, 1, 2 | 4, 2):            # (ear_look: 1 its block on, 2 bypass
                       18: b2[18][-1:] if st & 3 == 1 else [('RECT_VIS', 0)], 19: [('RECT_VIS', 0)]}, [('TEXT_VIS', 0)]))
 u.mem_write(KB2, bytes(kb))
 r.call('tc_bar_set', 2, pic, 1)
-check('  a parameter only, the taller bar: a gauge too, its inside whole at Max, at Min black with its left quarter '
-      '(14 x 18) in its colour (half dimmed); no label (test 190)', mm, want)
+check('  a parameter only, the taller bar: its inside whole at Max, at Min black and empty (test 299); no label '
+      '(test 190)', mm, want)
 blk = []
 for b in (0, 1):
     bypassed[0] = b
@@ -1687,4 +1748,100 @@ def p231(marked):
     return u.mem_read(PIC3 + 0x24, 1)[0], u.mem_read(PIC4 + 0x24, 1)[0]
 check('test 231: the tempo marked: FS4 and FS5\'s boxes marked', p231(1), (1, 1))
 u.mem_write(BPM_W + 0x2c, bpm_node_was)
+# test 300 (vs_guard.s): the Stomp DXL settings (records 107, 115, 116) kept when the stock code overwrites them
+REC, DIRTY = 0x28461654, 0x2846164d
+def rec(i, typ=None, val=None):
+    a = REC + i * 40
+    if typ is not None:
+        u.mem_write(a + 8, bytes([typ])); u.mem_write(a + 12, struct.pack('<I', val))
+    return u.mem_read(a + 8, 1)[0], struct.unpack('<I', u.mem_read(a + 12, 4))[0]
+def ours():
+    return [rec(i) for i in (107, 115, 116)]
+def dirty(v=None):
+    if v is not None:
+        u.mem_write(DIRTY, bytes([v]))
+    return u.mem_read(DIRTY, 1)[0]
+for i in (107, 115, 116):
+    rec(i, 1, 0)
+r.call('vg_tick')
+check('test 300: never set (floats): nothing noted, nothing set', (ours(), dirty(), [c[0] for c in r.calls]),
+      ([(1, 0)] * 3, 0, []))
+rec(107, 2, 0x10); rec(115, 2, 0x1234); rec(116, 2, 0x50102)
+r.call('vg_tick')
+check('  set (ints): noted, nothing written', (dirty(), [c[0] for c in r.calls]), (0, []))
+for i in (107, 115, 116):
+    rec(i, 1, 0)                            # the reset to defaults (0x28e26754: floats)
+r.call('vg_tick')
+check('  all reset to floats: each set back, the store unsaved', (ours(), dirty()),
+      ([(2, 0x10), (2, 0x1234), (2, 0x50102)], 1))
+dirty(0)
+rec(115, 2, 0x2234)                         # a change of the user's (an int)
+r.call('vg_tick'); rec(115, 1, 0); r.call('vg_tick')
+check('  a change noted: the newer value set back', rec(115), (2, 0x2234))
+dirty(0)
+def usb_writes(uc, addr, size, _):          # the Global Settings received: ours overwritten by ints 0 and a float
+    rec(107, 2, 0); rec(115, 2, 0); rec(116, 1, 0)
+hk = u.hook_add(UC_HOOK_CODE, usb_writes, begin=0x28df00dc, end=0x28df00dc)
+r.extra = {'USB_GLOBALS': 7}
+got = r.call('vg_usb', 0x1111, 0x22, 5)
+r.extra = {}
+u.hook_del(hk)
+check('  received from the computer (ints too): set back, its result and arguments passed on, the store unsaved',
+      (ours(), got, [c[:4] for c in r.calls if c[0] == 'USB_GLOBALS'], dirty()),
+      ([(2, 0x10), (2, 0x2234), (2, 0x50102)], 7, [('USB_GLOBALS', 0x1111, 0x22, 5)], 1))
+dirty(0)
+def reset_writes(uc, addr, size, _):
+    for i in (107, 115, 116):
+        rec(i, 1, 0)
+hk = u.hook_add(UC_HOOK_CODE, reset_writes, begin=0x28e26754, end=0x28e26754)
+r.call('vg_menu_reset')
+u.hook_del(hk)
+r.call('vg_tick')
+check('  the menu\'s reset: left reset (floats), nothing set back', (ours(), dirty()), ([(1, 0)] * 3, 0))
+# test 301 (snaps.s tc_cc69_out): MIDI out's CC 69 value, + 4 in bank B
+EV, CH = 0x20019000, 0x20019010
+SD = AT + sym['snaps_data']
+bank_was = bytes(u.mem_read(SD, 1))
+def cc69_out(bank, idx):
+    u.mem_write(SD, bytes([bank])); u.mem_write(EV + 4, bytes([idx])); u.mem_write(CH, bytes([5]))
+    r.call('tc_cc69_out', regs={UC_ARM_REG_R5: EV, UC_ARM_REG_R3: CH})
+    return u.reg_read(UC_ARM_REG_R2), u.reg_read(UC_ARM_REG_R3)
+check('test 301: CC 69 out: bank A 0..3 as they are, bank B 4..7, the channel read as stock; above 3 left alone',
+      [cc69_out(b, i) for b, i in ((0, 0), (0, 3), (1, 0), (1, 3), (1, 9))], [(0, 5), (3, 5), (4, 5), (7, 5), (9, 5)])
+u.mem_write(SD, bank_was)
+# test 303 (box_ear.s hb_word_cancel): a hold's word ended by its switch pressed again, or by a preset change (any)
+HBD = AT + sym['hb_data']
+def word_cancel(start, k, slot):
+    u.mem_write(HBD + 52, struct.pack('<I', start)); u.mem_write(HBD + 56, bytes([k]))
+    r.call('hb_word_cancel', slot & 0xffffffff)
+    return struct.unpack('<I', u.mem_read(HBD + 52, 4))[0]
+check('test 303: the word: its switch pressed -> ended (start 1); another switch: left; any (-1): ended; none: none',
+      [word_cancel(5001, 3, 3), word_cancel(5001, 3, 2), word_cancel(5001, 3, -1), word_cancel(0, 3, -1)],
+      [1, 5001, 1, 0])
+u.mem_write(HBD + 52, bytes(4))
+# test 305 (box_badge.s cy_band): FS2 that cycles held in Play View: the band's fill (the L's rect) from the tile's left,
+# its width at the hold's pace, in the colour of the snapshot it will call; none held: hidden
+def band(held, tgt, play=1):
+    u.mem_write(AT + sym['lp_pending'] + 1, b'\x01')
+    u.mem_write(AT + sym['cy_tgt'] + 1, bytes([tgt]))
+    u.mem_write(HBD + 4, struct.pack('<I', held))
+    u.mem_write(AT + sym['tc_play_on'], bytes([play]))
+    r.extra = dict(r.extra or {}, SNAP_MANAGER=0x2812d46c)
+    r.call('cy_band')
+    return [c[0:1] + tuple(c[2:4]) for c in r.calls if c[0] in ('RECT_SIZE', 'RECT_POS', 'RECT_VIS')
+            and c[1] == AT + sym['tc_badge'] + 0xa8 + 0x1c + 0x28 + 0x30 + 0x28 + 24 + 0x1c + 0x28]
+hold_us = r.call('lp_hold_get')
+half = band(120000 + (hold_us - 120000) // 2, 2)
+full = band(hold_us + 5, 2)
+u.mem_write(AT + sym['tc_badge'] + 0xa8 + 0x1c + 0x28 + 0x30 + 0x28 + 24 + 0x1c + 0x28 + 0x15, b'\x01')  # (shown: the stub keeps no state)
+check('test 305: the band at half the hold: 156 of 312 from x 4, shown; past it: 312; none held: hidden',
+      (half[:2], full[1], [c[:2] for c in band(0, 2)]), ([('RECT_POS', 4, 215), ('RECT_SIZE', 156, 46)],
+                                                         ('RECT_SIZE', 311, 46), [('RECT_VIS', 0)]))   # (311: test 311's zone begun)
+gz = band(hold_us + 1250000, 2)
+check('test 312: past the hold time, half the cancel zone gone: 156 wide, eaten from the left (x 160), in the '
+      'snapshot\'s colour still (not 311\'s grey)',
+      ([c[:3] for c in gz if c[0] in ('RECT_SIZE', 'RECT_POS')], [c[2] != 0x606060 for c in r.calls if c[0] == 'RECT_COLOUR']),
+      ([('RECT_POS', 4, 215), ('RECT_SIZE', 156, 46)], [True]))   # (test 313: back to the left)
+band(0, 0, 0)
+u.mem_write(AT + sym['lp_pending'] + 1, b'\x00')
 sys.exit(1 if fails else 0)

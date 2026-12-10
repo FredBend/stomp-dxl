@@ -64,7 +64,7 @@ installed firmware back. (Preset saves made while running from RAM do not surviv
 firmware in RAM.)
 
 ```sh
-python src/make_ramrun_page.py build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v2.0.hxf path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf build/ramrun
+python src/make_ramrun_page.py build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v2.1.hxf path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf build/ramrun
 python -m http.server 8000 --directory build/ramrun
 ```
 

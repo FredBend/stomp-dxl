@@ -768,6 +768,25 @@ tc_cc69_text:                       @ (widget, "CC69:00n", 8): in bank B, n + 4
     mov r1, r3
 9:  ldr r3, =SN_SET_TEXT
     bx r3
+
+snaps_bank:                         @ () -> r0 the live bank (0: 1..4, 1: 5..8): box_extra.s pl_window
+    adr.w r0, snaps_data
+    ldrb r0, [r0]
+    bx lr
+
+.thumb_func
+.global tc_cc69_out
+tc_cc69_out:                        @ MIDI out (0x28d98470, the snapshot change's CC 69, user's GitHub issue; test 301):
+    ldrb r2, [r5, #4]               @ in place of `ldrb r2, [r5, #4]; ldrb r3, [r3]`: its value, the snapshot's index
+    cmp r2, #3                      @ in the live bank (0..3), + 4 in bank B (snapshots 5..8 send 4..7, as CC 69 in takes)
+    bhi 1f
+    adr.w r12, snaps_data
+    ldrb.w r12, [r12]
+    cmp.w r12, #0
+    it ne
+    addne r2, #4
+1:  ldrb r3, [r3]
+    bx lr
 .ltorg
 .balign 4
 snaps_cc69_text:

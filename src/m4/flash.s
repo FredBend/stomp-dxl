@@ -28,6 +28,8 @@
 .global tc_tick
 tc_tick:                            @ the LED task's sleep (r0 1000 µs): first the blink's clock
     push {r0, r4, r5, lr}
+    bl hb_tick                      @ the hold's indicator: a repaint now and then while a hold is under way (box_ear.s)
+    bl vg_tick                      @ the Stomp DXL settings kept (vs_guard.s, test 300)
     adr.w r4, fl_data
     ldrb r0, [r4]
     cbz r0, 9f
@@ -147,6 +149,9 @@ tc_flash_start:                     @ (slot 0..6, on, block or -1, 1: parameters
     mov r0, r5                      @ its bar to the new state at once (box_ear.s, test 167)
     mov r1, r6
     bl tc_ear_set_state
+    mov r0, r5                      @ and its word, ON / OFF or MAX / MIN (box_ear.s, build D, test 298)
+    mov r1, r6
+    bl hb_word_set
     mov r0, r5                      @ its category: the bar's (its picture EAR_ID + 2 + category; grey, none: out of range).
     bl tc_ear_hold_c                @ (test 174, user: a Pitch's bar violet, its blinks blue: the block lp_toggle_cc passed
     movw r1, #EAR_ID + 2            @ was another of the twin's, a Modulation's LED colour)
@@ -226,7 +231,21 @@ fl_mark_all:                        @ (): every box marked to be painted (the 6 
     pop {r4, pc}
 
 tc_cat_colour:                      @ r0 block category -> r0 its box colour, grey (FL_NONE_RGB) out of the table; r1 used
-    cmp r0, #EAR_CATS               @ (box_ear.s's bars: tc_cat_rgb is out of an adr.w's reach from there)
+    sub.w r1, r0, #EAR_SNAP_CAT     @ (test 308) a cycle's bar, 32 + a snapshot: its colour (the tile's, box_badge.s
+    cmp r1, #8                      @ tc_bar_rgb), grey for none; r0-r3, r12 used then
+    bhs 2f
+    push {r4, lr}
+    mov r4, r1
+    ldr r3, =SNAP_MANAGER
+    blx r3
+    mov r1, r4
+    bl snaps_colour_abs
+    pop {r4, lr}
+    subs r0, #1
+    cmp r0, #CAM_COLOURS
+    bhs 1f
+    b tc_bar_rgb_of
+2:  cmp r0, #EAR_CATS               @ (box_ear.s's bars: tc_cat_rgb is out of an adr.w's reach from there)
     bhs 1f
     adr.w r1, tc_cat_rgb
     ldr.w r0, [r1, r0, lsl #2]

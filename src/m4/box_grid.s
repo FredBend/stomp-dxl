@@ -461,3 +461,5 @@ tc_box_map:
 .include "snap_dots.s"
 .include "flash.s"
 .include "probe.s"
+.include "hb_diag.s"
+.include "vs_guard.s"

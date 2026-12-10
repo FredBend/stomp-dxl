@@ -175,7 +175,7 @@ tc_dots_update:                     @ (grid): the dots set, shown or hidden (und
     tst r0, #1
     beq 6f
     mvn r1, #0xff000000             @ this snapshot's dot: the current one white; the others in their colours
-    cmp r5, r8
+    cmp r5, r8                      @ (test 302 drew it in the tile's ink; user, test 304: always white, as before)
     beq 5f
     mov r0, r9
     mov r1, r5

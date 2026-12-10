@@ -34,6 +34,8 @@
 .equ BYPASS_OF, 0x28e0a825          @ (tone, block, &bypassed): 0xff left for no block
 .equ MOMENTARY, 0x28de05ad          @ (assignments, footswitch) -> 1 when its blocks are momentary
 .equ WLOCK, 0x28e2ad41              @ the widget lock, as the stock press walks a footswitch's list under it
+.equ LP_WUNLOCK, 0x28e2adf1
+.equ LP_CLOCK, 0x28da93ad           @ () -> µs (box_ear.s HB_CLOCK)
 .equ MEMSET, 0x28e2afb9
 .equ BLOCK_INFO, 0x28e162bd         @ (tone, block, info) -> < 0 when none; the preset model ID at info + 1
 .equ IS_LOOPER, 0x28ded7c1
@@ -74,6 +76,8 @@ lp_event:                           @ r0 event {1, code, -, -, type}, r1 the han
     beq lp_press
     cmp r0, #LP_CLICK
     beq lp_click
+    cmp r0, #LP_RELEASE
+    beq lp_release
     cmp r0, #LP_HOLD
     bne lp_pass
     ldrb.w r0, [r8, r7]
@@ -83,6 +87,35 @@ lp_event:                           @ r0 event {1, code, -, -, type}, r1 the han
     strb.w r0, [r8, r7]
     add.w r1, r5, r7                @ its touch hold, after this one, would ask "Assign block to FS?" in the Edit view
     strb.w r0, [r1, #LP_TOUCHED]
+    ldr r3, =LP_CLOCK               @ (test 311, user: a cancel zone, every hold) its action waits for the release: armed
+    blx r3                          @ now; its indicator (box_ear.s hb_live) goes on, emptying in grey
+    orr r0, r0, #1
+    adr.w r1, lp_armed
+    str.w r0, [r1, r7, lsl #2]
+    b lp_out
+lp_release:                         @ (test 311) a release: a hold armed on it, its action now, unless HOLD_CANCEL_US have
+    adr.w r1, lp_armed              @ gone since (the cancel zone: nothing); the release passes on, as after a hold before
+    ldr.w r0, [r1, r7, lsl #2]
+    cmp r0, #0
+    beq lp_pass
+    push {r0, r1}
+    ldr r3, =LP_CLOCK
+    blx r3
+    pop {r1, r2}
+    subs r0, r0, r1                 @ r0 its age
+    movs r1, #0
+    str.w r1, [r2, r7, lsl #2]
+    push {r0, r1}
+    mov r0, r7                      @ the hold's indicator ends (box_ear.s hb_*)
+    bl hb_clear
+    pop {r0, r1}
+    bl lp_cancel_r1
+    cmp r0, r1
+    bhs lp_pass
+    mov r0, r7                      @ (test 305) a switch that cycles: the previous snapshot
+    bl cy_hold
+    cmp r0, #0
+    bne lp_pass
     cmp r7, #LP_MODE_SLOT
     bne 1f
     adr.w r0, lp_vfs                @ FS7 Hold Mode: the MODE switch; FS15: its virtual footswitch, as FS1..FS6's
@@ -91,7 +124,7 @@ lp_event:                           @ r0 event {1, code, -, -, type}, r1 the han
     beq lp_mode
 1:  mov r0, r7
     bl lp_toggle_cc
-    b lp_out
+    b lp_pass
 lp_mode:                            @ the MODE footswitch held (r7): the stock MODE switch's function, as its release would
     ldr r3, =GETTER                 @ run it, then its own function again if the mode did not change
     blx r3
@@ -109,15 +142,27 @@ lp_mode:                            @ the MODE footswitch held (r7): the stock M
     blx r3
     ldrb.w r0, [r5, #0x4d]
     cmp r0, #0
-    bne lp_out                      @ another mode: its apply set the switches
+    bne lp_pass                     @ another mode: its apply set the switches (test 311: on the release, which passes on)
     ldr r3, =GETTER
     blx r3
     mov r1, r7
     mov r2, r8
     ldr r3, =LP_SETTER
     blx r3
-    b lp_out
+    b lp_pass
 lp_press:
+    adr.w r0, lp_armed              @ (test 311) a hold left armed (a release missed): dropped
+    movs r1, #0
+    str.w r1, [r0, r7, lsl #2]
+    mov r0, r7                      @ its hold's word (ON / OFF, MAX / MIN) ended (test 303, user)
+    bl hb_word_cancel
+    mov r0, r7                      @ (test 305) a switch that cycles: the snapshot its hold would call, + 1 (0 none), for
+    bl cy_target                    @ Play View's band (box_badge.s cy_band) and box_ear.s hb_note
+    adds r0, #1
+    adr.w r1, cy_tgt
+    strb r0, [r1, r7]
+    mov r0, r7                      @ (a time left by a race with the key task cleared)
+    bl hb_clear
     mov r0, r7
     bl lp_eligible
     strb.w r0, [r8, r7]
@@ -130,6 +175,8 @@ lp_click:
     beq lp_pass
     movs r0, #0
     strb.w r0, [r8, r7]
+    mov r0, r7                      @ released before the hold: its indicator ends
+    bl hb_clear
     add.w r0, r7, #LP_FS1_CODE
     bl lp_replay
     b lp_out
@@ -172,6 +219,82 @@ lp_replay:                          @ r0 a key code: its press, then its release
     blx r6
     add sp, #8
     pop {r4, pc}
+
+@ Hold = previous snapshot (test 305; user's design 2026-12-07, choices 2026-12-10): on FS1..FS6 whose Snapshot command
+@ cycles (box_ear.s tc_ear_multi: two snapshots or more over the preset's snapshots), a click calls the next one as
+@ stock (the right corner), a hold the previous one: in the cycle, the snapshot whose entry calls the current one;
+@ from a snapshot out of the cycle, the one whose entry calls T, the click's target (the left corner). The virtual
+@ twin is ignored there (no bar: tc_ear_hold). Several: the lowest number.
+cy_target:                          @ (k 0..5) -> r0 the hold's snapshot 0..7, or -1
+    push {r4, r5, r6, r7, r8, lr}
+    mov r4, r0
+    cmp r4, #LP_VIRTUAL
+    bhs 8f
+    bl tc_ear_multi
+    cbz r0, 8f
+    mov r0, r4                      @ (test 309, user) a cycle of two, the current one in it: the hold would call what the
+    bl ear_two_in                   @ click does; none, the hold its twin's again (box_ear.s)
+    cbnz r0, 8f
+    ldr r3, =SNAP_MANAGER
+    blx r3
+    mov r5, r0                      @ r5 the manager
+    adds r1, r4, #6
+    bl snaps_fs_set
+    mov r6, r0                      @ r6 the cycle
+    mov r0, r5
+    bl snaps_cur_abs
+    mov r7, r0                      @ r7 the base: the current one, in the cycle
+    lsr.w r0, r6, r7
+    tst r0, #1
+    bne 1f
+    mov r0, r5                      @ out of it: T, the click's target
+    adds r1, r4, #6
+    mov r2, r7
+    bl snaps_fs_val
+    subs r7, r0, #3
+    cmp r7, #8
+    bhs 8f
+1:  mov.w r8, #0
+2:  lsr.w r0, r6, r8
+    tst r0, #1
+    beq 3f
+    cmp r8, r7
+    beq 3f
+    mov r0, r5
+    adds r1, r4, #6
+    mov r2, r8
+    bl snaps_fs_val
+    subs r0, #3
+    cmp r0, r7
+    beq 4f
+3:  add.w r8, r8, #1
+    cmp.w r8, #8
+    blo 2b
+8:  mov.w r0, #-1
+    pop {r4, r5, r6, r7, r8, pc}
+4:  mov r0, r8
+    pop {r4, r5, r6, r7, r8, pc}
+
+cy_hold:                            @ (slot) -> r0 1 when the hold called a snapshot (a switch that cycles), else 0
+    push {r4, r5, r6, lr}           @ (test 310, user: every hold of a switch that cycles is its: a cycle of two from inside
+    mov r5, r0                      @ it, nothing; the twin never)
+    cmp r5, #LP_VIRTUAL
+    bhs 8f
+    bl tc_ear_multi
+    cbz r0, 8f
+    mov r0, r5
+    bl cy_target
+    adds r1, r0, #1
+    beq 7f
+    mov r4, r0
+    ldr r3, =SNAP_MANAGER
+    blx r3
+    mov r1, r4
+    bl snaps_goto                   @ (snaps.s) across the banks
+7:  movs r0, #1
+    pop {r4, r5, r6, pc}
+8:  movs r0, #0
+    pop {r4, r5, r6, pc}
 
 lp_eligible:                        @ r0 slot (r5 the handler's object) -> r0 1 when its press is held back for a hold
     push {r4, lr}
@@ -701,11 +824,22 @@ lp_nslots:                          @ () -> r0 the slots with a long press: FS1.
 @ counter and posts the hold (type 5) past 0xf423f µs (1 s), for every key. Its add + cmp (build_tap.py HOLD_CMP) call
 @ lp_hold_cmp: the footswitches FS1..FS8 (keys 0x11..0x18) against the Hold Time setting, the other keys (touches,
 @ buttons) at 1 s still. In the key task: no lock, only a word read.
-.equ LP_SET_HOLD, 0xf0              @ Stomp DXL > Hold Time (menu_xl.py): 0 1.0 s, 1 0.8 s, 2 0.6 s, 3 0.5 s, 4 0.4 s
+.equ LP_SET_CANCEL, 0xef           @ Stomp DXL > Cancel Time (menu_xl.py, test 315): 0 1.0 s .. 8 5.0 s
+.equ LP_CANCEL_DEF, 3               @ (no menu: 2.5 s, tests 311..314)
+.equ LP_SET_HOLD, 0xf0              @ Stomp DXL > Hold Time (menu_xl.py): 0 0.4 s, 1 0.5 s, 2 0.6 s, 3 0.8 s, 4 1.0 s (test 316)
 .thumb_func
 lp_hold_cmp:                        @ (r0 key k's counter, r7 the time since the last pass, r4 k, r8 the stock 1 s):
     add r0, r7                      @ r0 + r7, compared (cmp) with k's hold time; flags out, r1-r3 and r12 kept (the
-    push {r1}                       @ task stores ip, 0 here, in the hold event after)
+    push {r0, r1, r2, r3, r12, lr}  @ task stores ip, 0 here, in the hold event after). First, a footswitch whose press
+    sub.w r1, r4, #LP_FS1_CODE      @ is held back for a hold: its time so far noted (box_ear.s hb_note)
+    cmp r1, #8
+    bhs 3f
+    adr.w r2, lp_pending
+    ldrb r2, [r2, r1]
+    cbz r2, 3f
+    bl hb_note
+3:  pop {r0, r1, r2, r3, r12, lr}
+    push {r1}
     sub.w r1, r4, #LP_FS1_CODE
     cmp r1, #8
     bhs 1f
@@ -715,6 +849,43 @@ lp_hold_cmp:                        @ (r0 key k's counter, r7 the time since the
 1:  mov r1, r8
 2:  cmp r0, r1
     pop {r1}
+    bx lr
+
+lp_arm_age:                         @ (slot) -> r0 µs since its hold was armed (at least 1), 0 none (box_ear.s hb_live,
+    cmp r0, #8                      @ hb_any); r1-r3 used
+    bhs 8f
+    adr.w r1, lp_armed
+    ldr.w r2, [r1, r0, lsl #2]
+    cbz r2, 8f
+    push {r2, lr}
+    ldr r3, =LP_CLOCK
+    blx r3
+    pop {r2, lr}
+    subs r0, r0, r2
+    it eq
+    moveq r0, #1
+    bx lr
+8:  movs r0, #0
+    bx lr
+
+cy_tgt_of:                          @ (slot 0..7) -> r0 cy_tgt[slot] (box_ear.s hb_note, box_badge.s cy_band); r1 used
+    adr.w r1, cy_tgt
+    ldrb r0, [r1, r0]
+    bx lr
+
+lp_hold_get:                        @ () -> r0 the footswitches' hold time (µs, box_ear.s hb_fill); r1 used
+    adr.w r1, lp_hold_us
+    ldr r0, [r1]
+    adds r0, #1
+    bx lr
+
+lp_pend:                            @ (slot) -> r0 1 while its press is held back for a hold (box_ear.s hb_*); r1 used
+    cmp r0, #8
+    bhs 1f
+    adr.w r1, lp_pending
+    ldrb r0, [r1, r0]
+    bx lr
+1:  movs r0, #0
     bx lr
 
 lp_hold_read:                       @ (): Hold Time kept in lp_hold_us (tc_extras, before the widget lock); r0-r3 used
@@ -728,15 +899,38 @@ lp_hold_read:                       @ (): Hold Time kept in lp_hold_us (tc_extra
     add sp, #12
     cmp r0, #0
     it lt
-    movlt r1, #0
+    movlt r1, #4
     cmp r1, #5
     it hs
-    movhs r1, #0
+    movhs r1, #4
     adr.w r0, lp_hold_times
     ldr.w r1, [r0, r1, lsl #2]
     adr.w r0, lp_hold_us
     str r1, [r0]
+    movs r0, #LP_SET_CANCEL         @ (test 315, user) Cancel Time 0..8: 1.0 .. 5.0 s by 0.5 s
+    sub sp, #12
+    mov r1, sp
+    ldr r3, =TC_SET_GET
+    blx r3
+    ldr r1, [sp, #4]
+    add sp, #12
+    cmp r0, #0
+    it lt
+    movlt r1, #LP_CANCEL_DEF
+    cmp r1, #9
+    it hs
+    movhs r1, #LP_CANCEL_DEF
+    ldr r0, =500000
+    adds r1, #2
+    muls r1, r0, r1
+    adr.w r0, lp_cancel_us
+    str r1, [r0]
     pop {pc}
+
+lp_cancel_r1:                       @ () -> r1 the cancel zone (µs, box_ear.s / box_badge.s HOLD_CANCEL_US once); only r1
+    adr.w r1, lp_cancel_us
+    ldr r1, [r1]
+    bx lr
 
 .equ LP_SET_FS7, 0xf2               @ Stomp DXL > FS7 Hold (menu_xl.py): 0 Mode, 1 FS15
 .equ LP_SET_FS8, 0xf1               @ FS8 Hold: 0 Tuner, 1 FS16
@@ -780,11 +974,17 @@ lp_probe_text:
 .endif
 lp_pending:                         @ per slot 0..6: its press was held back
     .space 8
+cy_tgt:                             @ per slot 0..7, at its press: the snapshot its hold calls + 1, 0 none (cy_target)
+    .space 8
+lp_armed:                           @ per slot 0..7 (test 311): its hold reached, its action waiting for the release: the
+    .space 32                       @ time (µs | 1), 0 none
 lp_latched:                         @ per virtual footswitch: 1 when the last value sent turned its blocks on
     .space 8
 lp_vfs:                             @ lp_vfs_read: bit 0 FS7's hold is FS15, bit 1 FS8's is FS16
     .space 4
 lp_hold_us:                         @ lp_hold_read: the footswitches' hold time (µs - 1), stock 1 s until the first read
     .word 999999
-lp_hold_times:                      @ Hold Time 0..4: 1.0, 0.8, 0.6, 0.5, 0.4 s (the stock compare: counter > this)
-    .word 999999, 799999, 599999, 499999, 399999
+lp_cancel_us:                       @ lp_hold_read: the cancel zone (µs), 2.5 s until the first read
+    .word 2500000
+lp_hold_times:                      @ Hold Time 0..4: 0.4, 0.5, 0.6, 0.8, 1.0 s (the stock compare: counter > this; test 316)
+    .word 399999, 499999, 599999, 799999, 999999

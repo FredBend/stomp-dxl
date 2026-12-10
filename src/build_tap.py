@@ -183,6 +183,18 @@ def narrow(pixels, w, h, nw=BOX_W, nh=BOX_H, margin=10, vmargin=6):
     return bytes(out)
 
 
+WHITE_BOX = b'Play_Gray'                   # the white snapshot's box (stock fill 0xb4b6b4, grey: user 2026-12-05, test 301)
+WHITE_FROM = 0xb4                          # its fill's level, made 0xff: every pixel scaled (its edges' blend kept)
+
+
+def whiten(pixels):
+    """RGB565 (blue high) pixels scaled so the grey fill comes out white."""
+    import camera
+    v = struct.unpack(f'<{len(pixels) // 2}H', pixels)
+    out = [camera.pack(*(min(255, c * 255 // WHITE_FROM) for c in camera.unpack(p))) for p in v]
+    return struct.pack(f'<{len(out)}H', *out)
+
+
 def widen(pixels, w, h, nw=BOX_W, edge=4):
     """A box picture made wider: its column `edge` (straight, past the rounded corner) repeated on both sides."""
     left, right = (nw - w) // 2, nw - w - (nw - w) // 2
@@ -339,6 +351,8 @@ def box_images(img):
     items, tall, recs, tall_recs = [], [], [], []
     for n, r in enumerate(reps):
         px, w, h = source(r)
+        if names[r].startswith(WHITE_BOX):
+            px = whiten(px)
         items.append(narrow(px, w, h))
         tall.append(grow(narrow(px, w, h, nh=h), BOX_W, h, BOX_H_TALL))
         rec = bytes(e7[ist.record_at(e7, r):ist.record_at(e7, r) + ist.RECORD])
@@ -356,6 +370,8 @@ TIME_PROBE = '--timeprobe' in sys.argv      # timings in the preset name's place
 LENS_FILL = '--lensfill' in sys.argv        # the snapshot cameras' lens a disc, the digit cut out in the fill (test 213)
 LBL_PROBE = '--lblprobe' in sys.argv        # the Play View label diagnostic in the preset name's place (test 201)
 CC_PROBE = '--ccprobe' in sys.argv          # the Command Center commands in the preset name's place (test 127)
+HB_MEAS = '--hb-meas' in sys.argv           # (measure, test 294: frame period and paint time in a hold, in the name)
+HB_DIAG = '--hb-diag' in sys.argv          # (diagnostic, test 267: the marked widgets at FS4's left edge, as the tempo)
 KEY_PROBE = '--keyprobe' in sys.argv      # every preset save writes a tiny key 0x64 only (the file's tolerance)
 
 
@@ -502,7 +518,7 @@ def assemble(pairs):
         with open(os.path.join(d, 'sel_map.inc'), 'w') as f:
             f.write(''.join(f'    .hword {a:#x}, {b:#x}\n' for a, b in sel))
         with open(os.path.join(d, 'box_map_n.inc'), 'w') as f:
-            f.write(f'.equ BOX_MAP_N, {len(pairs)}\n.equ SEL_MAP_N, {len(sel)}\n.equ CAM_BASE, {CAM_BASE[0]}\n.equ SNAP58_N, {len(s58)}\n.equ BOX_TALL_OFF, {BOX_UNIQUE[0] or len(set(b for _, b in pairs))}\n.equ SNAP58F_N, {len(s58f)}\n.equ SNAP58T_N, {len(s58t)}\n.equ ICON58_N, {len(i58)}\n.equ BLOCK_NONE, {BLOCK_NONE[0]:#x}\n.equ THUMB_MAP_N, {len(th)}\n' + ''.join(f'.equ {k}, {v:#x}\n' for k, v in THUMBS[1].items()) + f'.equ SET_IMAGE_ROM, {SETIMG_ROM[0]:#x}\n' + ('.equ LP_PROBE, 1\n' if PROBE else '') + ('.equ CC_PROBE, 1\n' if CC_PROBE else '') + ('.equ LBL_PROBE, 1\n' if LBL_PROBE else '') + ('.equ LENS_FILL, 1\n' if LENS_FILL else '') + ('.equ TIME_PROBE, 1\n' if TIME_PROBE else '') +('.equ KEY_PROBE, 1\n' if KEY_PROBE else ''))
+            f.write(f'.equ BOX_MAP_N, {len(pairs)}\n.equ SEL_MAP_N, {len(sel)}\n.equ CAM_BASE, {CAM_BASE[0]}\n.equ SNAP58_N, {len(s58)}\n.equ BOX_TALL_OFF, {BOX_UNIQUE[0] or len(set(b for _, b in pairs))}\n.equ SNAP58F_N, {len(s58f)}\n.equ SNAP58T_N, {len(s58t)}\n.equ ICON58_N, {len(i58)}\n.equ BLOCK_NONE, {BLOCK_NONE[0]:#x}\n.equ THUMB_MAP_N, {len(th)}\n' + ''.join(f'.equ {k}, {v:#x}\n' for k, v in THUMBS[1].items()) + f'.equ SET_IMAGE_ROM, {SETIMG_ROM[0]:#x}\n' + ('.equ LP_PROBE, 1\n' if PROBE else '') + ('.equ CC_PROBE, 1\n' if CC_PROBE else '') + ('.equ LBL_PROBE, 1\n' if LBL_PROBE else '') + ('.equ LENS_FILL, 1\n' if LENS_FILL else '') + ('.equ TIME_PROBE, 1\n' if TIME_PROBE else '') +('.equ KEY_PROBE, 1\n' if KEY_PROBE else '') + ('.equ HB_DIAG, 1\n' if HB_DIAG else '') + ('.equ HB_MEAS, 1\n' if HB_MEAS else ''))
         with open(os.path.join(d, 'bar_rgb.inc'), 'w') as f:
             from camera import bar_colours
             f.write(''.join(f'    .word {c:#08x}\n' for c in bar_colours()))
@@ -640,6 +656,13 @@ def main(stock, out):
     # a Snapshot command calling two snapshots (Press and Release): its LED and box show the current one when it is the
     # Release one (box_ear.s tc_snap_press, user 2026-12-02)
     put(LED_TICK, branch(LED_TICK, addr['tc_tick'], True), branch(LED_TICK, 0x28e2aee0, True))   # flash.s
+    # the Stomp DXL settings kept (m4/vs_guard.s, test 300): the Global Settings received from the computer (an HX Edit
+    # preset import reset them all), and the menu's reset of the Global Settings left to reset them
+    # MIDI out, the snapshot change's CC 69 (0x28d982f0's case, value from [r5,#4]): snapshots 5..8 send 4..7 (snaps.s
+    # tc_cc69_out, test 301): `ldrb r2,[r5,#4]; ldrb r3,[r3]` -> bl
+    put(0x28d98470, branch(0x28d98470, addr['tc_cc69_out'], True), bytes.fromhex('2a791b78'))
+    for site, stock_fn, handler in ((0x28e2238a, 0x28df00dc, 'vg_usb'), (0x28dd4db6, 0x28e26754, 'vg_menu_reset')):
+        put(site, branch(site, addr[handler], True), branch(site, stock_fn, True))   # (not `stock`: main's base file)
     put(HOLD_CMP[0], branch(HOLD_CMP[0], addr['lp_hold_cmp'], True), bytes.fromhex(HOLD_CMP[1]))
     put(LABEL_BLK[0], branch(LABEL_BLK[0], addr['tc_label_blk'], True), bytes.fromhex(LABEL_BLK[1]))
     if '--no-mname' not in sys.argv:        # (diagnostic, test 203: without the Play View model-name patch)

@@ -629,6 +629,47 @@ tc_fill_extra:                      @ (j): extra box j filled from footswitch 6 
     blx r3
 9:  pop {r4, r5, r6, r7, r8, pc}
 
+@ Test 301 (V2.0 bugs, user 2026-12-06: a preset change left FS6's box half black, its bar's frame cut, and a flicker;
+@ a change of snapshot bank 1-4 <-> 5-8 small refresh faults): from a preset change (its number marked) or a bank
+@ change, every box and the top line painted again, PL_US long, as after a hold (test 289's remedy).
+.equ PL_US, 600000
+pl_window:                          @ () -> r0 non-zero while the window runs; r1-r3 used
+    push {r4, lr}
+    adr.w r4, pl_data
+    ldr r0, =PNUM
+    ldr r0, [r0, #0x2c]
+    bl tc_node_dirty
+    cbnz r0, 5f
+    bl snaps_bank                   @ (snaps.s)
+    ldrb r1, [r4, #4]
+    strb r0, [r4, #4]
+    cmp r0, r1
+    bne 5f
+    ldr r0, [r4]
+    cbz r0, 9f
+    ldr r3, =HB_CLOCK
+    blx r3
+    ldr r1, [r4]
+    subs r0, r0, r1
+    ldr r1, =PL_US
+    cmp r0, r1
+    blo 8f
+    movs r0, #0
+    str r0, [r4]
+    b 9f
+5:  mov.w r0, #-1                   @ a change: a hold's word ended (test 303, user), and the window from now
+    bl hb_word_cancel
+    ldr r3, =HB_CLOCK
+    blx r3
+    orr r0, r0, #1
+    str r0, [r4]
+8:  movs r0, #1
+9:  pop {r4, pc}
+.ltorg
+.balign 4
+pl_data:                            @ +0 the window's start (µs | 1; 0 none), +4 the bank seen last
+    .space 8
+
 .thumb_func
 .global tc_paint_pre
 tc_paint_pre:                       @ the main view's paint, its first call (the widget lock; r4 the paint context): the lock,
@@ -646,6 +687,9 @@ tc_paint_pre:                       @ the main view's paint, its first call (the
 .if TIME_PROBE
     bl pr_pre_start                 @ (probe.s)
 .endif
+.ifdef HB_MEAS
+    bl hm_start                     @ (measure, test 294: hb_diag.s)
+.endif
     bl tc_name_twice                @ (box_chain.s) a new preset name drawn twice: before the chain's erase pass, which reads
     mov r8, r4                      @ the name's dirty mark
     movs r5, #0                     @ (test 227, video 2026-12-04) a box's small text (a Preset box's number) marked: the
@@ -661,7 +705,13 @@ tc_paint_pre:                       @ the main view's paint, its first call (the
 11: adds r5, #1
     cmp r5, #6
     blo 10b
-    ldr r0, =PNUM                   @ (test 229, video 2026-12-04: tests 227, 228 failed) a preset change's first paint
+    bl hb_edge                      @ (test 268) a hold under way: not the rule below. tc_bpm_pre sets the tempo at each
+    cbnz r0, 12f                    @ paint, so its mark marked FS4 / FS5 at each of the hold's repaints: test 267's
+    cbnz r1, 17f                    @ (test 288: the first paint after a hold, the tempo back: the rule's marks forced;
+    bl pl_window                    @ (test 301) a preset or snapshot bank change: every box, PL_US long
+    cbnz r0, 17f
+                                    @ test 289, user: 288's black area moved to FS6's left edge: every box, as the hold's)
+    ldr r0, =PNUM                   @ diagnostic, FS4's camera and bar label redrawn, the notch. (test 229, video 2026-12-04: tests 227, 228 failed) a preset change's first paint
     ldr r0, [r0, #0x2c]             @ (the number and name new, the boxes not yet) left black at FS4's left edge (box 3,
     bl tc_node_dirty                @ the bottom left) until the next: box 3 painted again with the number, over it.
     cbnz r0, 13f                    @ (test 231, user 2026-12-05: a tap tempo left it too, until another switch, reaching
@@ -671,7 +721,27 @@ tc_paint_pre:                       @ the main view's paint, its first call (the
     bl fl_mark_box
     movs r0, #4
     bl fl_mark_box
-12: movs r5, #0
+    bl hb_top                       @ (test 288) and the top line
+    b 12f
+17: bl fl_mark_all                  @ (test 289) the first paint after a hold: every box and the top line
+    bl hb_top
+12: movs r5, #0                     @ (test 285; test 284's diagnostic, user: "E00v" marked 1-2 s after any footswitch
+14: mov r0, r5                      @ action, a piece of the preset number gone then) an extra box's picture marked: its
+    bl tc_ebase                     @ repaint reaches the top line, painted again with it (hb_top)
+    mov r6, r0
+    ldr r0, [r6, #E_IMG + 0x20]
+    bl tc_node_dirty
+    cbnz r0, 15f
+    ldr r0, [r6, #E_NIMG + 0x20]
+    bl tc_node_dirty
+    cbnz r0, 15f
+    adds r5, #1
+    cmp r5, #2
+    blo 14b
+    b 16f
+15: bl hb_top
+16: bl hb_pre                       @ a held slot's bar painted again (box_ear.s, the hold's indicator)
+    movs r5, #0
 1:  mov r0, r5
     bl tc_ebase
     mov r6, r0
@@ -707,6 +777,9 @@ tc_paint_pre:                       @ the main view's paint, its first call (the
     mov r0, r8                      @ and Play View's cycle dots (snap_dots.s)
     movs r1, #1
     bl tc_dots_paint
+.ifdef HB_DIAG
+    bl dg_all                       @ (diagnostic, test 267: box_ear.s)
+.endif
 .if TIME_PROBE
     bl pr_pre_end
 .endif
@@ -766,6 +839,9 @@ tc_paint:                           @ the main view's paint, before its last pop
     bl tc_dots_paint
 .if TIME_PROBE
     bl pr_post_end
+.endif
+.ifdef HB_MEAS
+    bl hm_end
 .endif
 9:  pop {r4, r5, r6, r7, r8, pc}
 

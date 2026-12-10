@@ -75,6 +75,62 @@ tc_ear_multi:                       @ (k 0..7) -> r0 1 when footswitch k + 1 (CC
 8:  movs r0, #0
     pop {r4, pc}
 
+.equ EAR_L_ID, EAR_ID + 3 * EAR_SET_N   @ camera.py camera_images: the top left corners, per size, per colour then grey
+ear_left_pic:                       @ (k 0..7) -> r0 its top left corner's picture (Large; tc_ear_update adds the size's
+    push {r4, lr}                   @ offset), 0 none: FS k + 1 cycles, its hold calling a snapshot (test 306; back in
+    cmp r0, #6                      @ test 310, user: corners, the virtual bar too much on the screen)
+    bhs 8f
+    bl cy_target                    @ (long_press.s)
+    adds r1, r0, #1
+    beq 8f
+    mov r4, r0
+    ldr r3, =SNAP_MANAGER
+    blx r3
+    mov r1, r4
+    bl snaps_colour_abs
+    subs r0, #1
+    cmp r0, #CAM_COLOURS
+    it hs
+    movhs r0, #CAM_COLOURS
+    movw r1, #EAR_L_ID
+    add r0, r1
+    pop {r4, pc}
+8:  movs r0, #0
+    pop {r4, pc}
+
+ear_two_out:                        @ (k 0..5) -> r0 1 when FS k + 1's cycle has two snapshots, the current one not one of
+    push {lr}                       @ them (test 310)
+    movs r1, #0
+    bl ear_two
+    pop {pc}
+
+ear_two_in:                         @ (k 0..5) -> r0 1 when FS k + 1's cycle has two snapshots and the current one is one
+    movs r1, #1                     @ of them (test 307)
+ear_two:                            @ (k, 1 in / 0 out)
+    push {r4, r5, r6, lr}
+    mov r6, r1
+    mov r4, r0
+    ldr r3, =SNAP_MANAGER
+    blx r3
+    mov r5, r0
+    adds r1, r4, #6
+    bl snaps_fs_set
+    mov r4, r0
+    subs r1, r0, #1                 @ x & (x - 1): one bit left
+    ands r1, r0
+    subs r2, r1, #1
+    ands r1, r2
+    cbnz r1, 8f
+    mov r0, r5
+    bl snaps_cur_abs
+    lsr.w r0, r4, r0
+    and r0, r0, #1
+    eors r0, r6                     @ (in: 1 when in it; out: 1 when not)
+    eor r0, r0, #1
+    pop {r4, r5, r6, pc}
+8:  movs r0, #0
+    pop {r4, r5, r6, pc}
+
 ear_next_col:                       @ (k 0..7) -> r0 the colour 0..9 (the screen palette, tc_snap_cam's) of the snapshot
     push {r4, r5, lr}               @ that follows, in footswitch k + 1's cycle, the one its box shows: the current one
     adds r4, r0, #6                 @ (lit), else the one its next press calls (dim); that snapshot's own entry tells
@@ -115,12 +171,33 @@ ear_next_col:                       @ (k 0..7) -> r0 the colour 0..9 (the screen
 .equ EAR_CATS,  24                  @ categories with a box colour (camera.py ear_bottoms(), from table 0x28e411f4)
 .equ EAR_UNKNOWN, 0x19              @ the Metronome's category: Volume's (0x0e) colour, as metronome_xl.s does
 .equ EAR_VOLUME, 0x0e
+.equ EAR_SNAP_CAT, 32               @ (test 308) a cycle's bar: "category" 32 + the snapshot its hold calls (0..7):
+.equ EAR_SNAP, EAR_ID + 2 + EAR_SNAP_CAT    @ flash.s tc_cat_colour gives its colour, bar_abbr its number
+.equ EAR_SNAP_ANY, EAR_SNAP + 8     @ tc_ear_hold's kept answer: worked out live (the snapshot changes)
 
-tc_ear_hold:                        @ (k 0..5) -> r0 its bottom corner's picture, 0 for none: FS k + 1's hold toggles
+tc_ear_hold:                        @ (k 0..7) -> r0 its bar's picture (below), or for FS1..FS6 that cycle (test 305, user
+    push {r4, r5, r6, lr}           @ 2026-12-07 / 12-10: their hold calls the previous snapshot, long_press.s cy_hold; test
+    mov r4, r0                      @ 308: on the virtual bar, kind 3) EAR_SNAP_ANY: tc_ear_hold_c then gives the live
+    bl ear_hold_twin                @ snapshot (EAR_SNAP + it), or (test 309, user: a cycle of two, the current one in it,
+    mov r6, r0                      @ the hold the same as the click) the twin's bar, kept here (tc_hold_twin)
+    cmp r4, #LP_VIRTUAL
+    bhs 7f
+    mov r0, r4
+    bl tc_ear_multi
+    cbz r0, 7f
+    adr.w r1, tc_hold_kb            @ (test 310, user: the virtual bar too much on the screen, back to the corners: no bar
+    movs r0, #0                     @ for a switch that cycles, its twin ignored; the kind 3 bar, tc_hold_twin and
+    strh.w r0, [r1, r4, lsl #1]     @ EAR_SNAP_ANY left unused)
+    movs r6, #0
+7:  mov r0, r6
+    pop {r4, r5, r6, pc}
+
+ear_hold_twin:                      @ (k 0..7) -> r0 its bottom corner's picture, 0 for none: FS k + 1's hold toggles
     push {r4, r5, r6, lr}           @ blocks (its virtual twin FS k + 9, MIDI CC 20 + k, has one, and its press is held back
     sub sp, #8                      @ for a hold, long_press.s); the fold in the first block's box colour (user, test 131)
     mov r4, r0
-    bl lp_named                     @ (long_press.s) FS7 / FS8: only with their Hold set to FS15 / FS16 (test 176)
+6:  mov r0, r4
+    bl lp_named                    @ (long_press.s) FS7 / FS8: only with their Hold set to FS15 / FS16 (test 176)
     cmp r0, #0
     beq 8f
     mov r0, r4
@@ -203,7 +280,25 @@ tc_ear_hold_c:                      @ (k 0..5) -> tc_ear_hold's answer, worked o
     strb r0, [r5]
 3:  add.w r1, r5, #8
     ldrh.w r0, [r1, r4, lsl #1]
+    movw r1, #EAR_SNAP_ANY          @ (test 308) a cycle: the snapshot its hold calls now, its bar kind 3
+    cmp r0, r1
+    bne 9f
+    mov r0, r4
+    bl cy_target
+    adr.w r1, tc_hold_kb
+    adds r2, r0, #1
+    beq 8f
+    movs r2, #3
+    strh.w r2, [r1, r4, lsl #1]
+    movw r1, #EAR_SNAP
+    add r0, r1
     pop {r4, r5, pc}
+8:  adr.w r2, tc_hold_twin          @ (test 309) none (a cycle of two, in it): the twin's bar, its kind and block back
+    add.w r2, r2, r4, lsl #2
+    ldrh r0, [r2]
+    strh.w r0, [r1, r4, lsl #1]
+    ldrh r0, [r2, #2]
+9:  pop {r4, r5, pc}
 
 tc_ear_stale:                       @ (): a preset loading (snaps.s tc_parse_entry): the holds to work out anew, and again at
     push {r4, lr}                   @ every footswitch apply for HOLD_LOAD_US (tc_ear_applied): the load's parse comes before
@@ -266,7 +361,12 @@ tc_ear_state:                       @ (k 0..5) -> r0 its virtual footswitch's st
     ldrb r0, [r1]
     cmp r0, #1
     beq 1f
-    cmp r0, #2
+    cmp r0, #3                      @ (test 308) a cycle's bar: dimmed (its colour at half, the number in it)
+    bne 0f
+    movs r0, #2
+    add sp, #8
+    pop {r4, pc}
+0:  cmp r0, #2
     bne 8f
     adds r0, r4, #20                @ only a parameter: where it is (one pass under the controllers' lock)
     bl lp_param_at_max
@@ -487,8 +587,24 @@ bar_half:                           @ r0 0xRRGGBB -> r0 each channel halved; r1 
     ands r0, r1
     bx lr
 
+bar_58:                             @ r0 0xRRGGBB -> r0 each channel at 5/8 (a half + an eighth); r1, r2 used
+    lsrs r1, r0, #1
+    ldr r2, =0x7f7f7f
+    ands r1, r2
+    lsrs r0, r0, #3
+    ldr r2, =0x1f1f1f
+    ands r0, r2
+    add r0, r1
+    bx lr
+
 bar_abbr:                           @ r0 block category -> r0 its 2-3 letters (bar_abbrs; "FX" out of the table); r1 used
-    cmp r0, #EAR_CATS
+    sub.w r1, r0, #EAR_SNAP_CAT     @ (test 308: a cycle's bar, the snapshot's number)
+    cmp r1, #8
+    bhs 2f
+    adr.w r0, bar_snap_nums
+    add.w r0, r0, r1, lsl #2
+    bx lr
+2:  cmp r0, #EAR_CATS
     bhs 1f
     adr.w r1, bar_abbrs
     add.w r0, r1, r0, lsl #2
@@ -503,6 +619,8 @@ bar_abbrs:                          @ per block category 0..23 (records 0x28e2e5
     .ascii "AMP\0", "PRE\0", "CAB\0", "IR\0\0", "SND\0", "RTN\0", "LP\0\0", "LPR\0"
 bar_abbr_fx:
     .ascii "FX\0\0"
+bar_snap_nums:                      @ (test 308) a cycle's bar: the snapshot its hold calls
+    .ascii "1\0\0\0", "2\0\0\0", "3\0\0\0", "4\0\0\0", "5\0\0\0", "6\0\0\0", "7\0\0\0", "8\0\0\0"
 bar_rect:                           @ (k, layer 0..6) -> r0 its rect widget; r1, r2 used
     rsb r0, r0, r0, lsl #3          @ (k * BAR_RECTS, 7)
     add r0, r1
@@ -640,8 +758,15 @@ tc_bar_set:                         @ (k 0..7, picture (tc_ear_hold's) or 0, on)
     str r0, [sp]
     mov r9, r0                      @ the ring: its colour when off (or dimmed); when on white, black on a light colour
     cmp r6, #1                      @ (test 180, back in 183: user 2026-12-04, test 181's white inside left aside)
-    bne 3f
+    bne 30f
     bl bar_ring_on
+    mov r9, r0
+30: adr.w r0, tc_hold_kb            @ a parameter: its ring at 5/8, at Min and at Max alike (user 2026-12-10: builds A / A2
+    ldrb r0, [r0, r4, lsl #1]       @ dimmed it at Min only; test 275's photos, user: the same ring both ways, the Min one;
+    cmp r0, #2                      @ its block on, the ring is the On one, white: grey then)
+    bne 3f
+    mov r0, r9
+    bl bar_58
     mov r9, r0
 3:  mov r0, r4
     movs r1, #1
@@ -728,22 +853,9 @@ tc_bar_set:                         @ (k 0..7, picture (tc_ear_hold's) or 0, on)
     movs r1, #5
     bl bar_hide
     b 18f
-20: ldr r9, [sp]
-    cmp r6, #2
-    bne 21f
-    mov r0, r9
-    bl bar_half
-    mov r9, r0
-21: mov r0, r4
-    movs r1, #5
-    bl bar_rect
-    add.w r1, r7, #BAR_EDGE
-    sub.w r2, r8, #BAR_EDGE
-    ldr r3, [sp, #4]
-    subs r3, #2 * BAR_EDGE
-    lsls r3, r3, #16
-    orr r3, r3, #(BAR_W - 2 * BAR_EDGE) / 4
-    bl bar_put
+20: mov r0, r4                      @ at Min: empty, no quarter any more (test 299, user: Min always seen empty, not a
+    movs r1, #5                     @ little filled)
+    bl bar_hide
     mov r0, r4
     movs r1, #2
     bl bar_rect
@@ -775,9 +887,12 @@ tc_bar_set:                         @ (k 0..7, picture (tc_ear_hold's) or 0, on)
     bl bar_label_vis
     b 9f
 4:  ldr r0, [sp]
-    cmp r6, #1
-    bne 7f
-    bl bar_ring_on
+    cmp r6, #0                      @ (on, or dimmed: test 308's cycle bar, its number on its colour at half)
+    beq 7f
+    cmp r6, #2
+    bne 15f
+    bl bar_half
+15: bl bar_ring_on
 7:  str r0, [sp]                    @ [sp] the label's colour from here
     mov r5, r4                      @ r5 its label k, then its shadow k + 8 one px right
 13: mov r0, r5
@@ -788,6 +903,9 @@ tc_bar_set:                         @ (k 0..7, picture (tc_ear_hold's) or 0, on)
     blx r3
     mov r0, r6
     mov r1, r9
+    movs r2, #1                     @ (test 308: a snapshot's number, one character)
+    ldrb r3, [r9, #1]
+    cbz r3, 14f
     movs r2, #2
     ldrb r3, [r9, #2]
     cbz r3, 14f
@@ -1197,6 +1315,17 @@ tc_bar_draw:                        @ (paint context), after the boxes: the bars
 5:  cmp r7, #8
     add.w r7, r7, #8
     blo 4b
+    mov r0, r4                      @ a hold's fill: its rect over the label too, which it covers as it goes (test 299,
+    bl hb_filled                    @ user: the fill wiping the label out)
+    cbz r0, 3f
+    mov r0, r4
+    movs r1, #5
+    bl bar_rect
+    mov r2, r0
+    mov r0, r6
+    mov r1, r6
+    ldr r3, =CH_RECT_DRAW
+    blx r3
 3:  adds r4, #1
     cmp r4, #8
     blo 1b
@@ -1295,7 +1424,15 @@ tc_ear_update:                      @ (grid): each ear shown or hidden, under th
     bl tc_ear_multi
     mov r5, r0
     cmp r4, #6
-    blo 2f
+    bhs 11f                         @ (test 310, user) a cycle of two from a snapshot out of it: the box shows the click's
+    cbz r5, 2f                      @ snapshot, the left corner the hold's, the other one; no right corner (it would say
+    mov r0, r4                      @ that other one too). From inside it: the right one alone (cy_target: no hold)
+    bl ear_two_out
+    cmp r0, #0
+    it ne
+    movne r5, #0
+    b 2f
+11:
     subs r0, r4, #6                 @ an extra box: only while it shows the snapshot box (not the stock MODE's empty one)
     bl tc_esnap                     @ (box_extra.s)
     and r5, r5, r0
@@ -1327,7 +1464,11 @@ tc_ear_update:                      @ (grid): each ear shown or hidden, under th
     mov r1, r5
     mov r2, r6
     bl tc_bar_lift_set
-    movs r5, #0
+    movs r5, #0                     @ (test 306, user) ears 8..13, unused since the bars: the top LEFT corner of FS1..FS6
+    cbz r6, 8f                      @ that cycle, in the colour of the snapshot their hold calls (long_press.s cy_target);
+    subs r0, r4, #8                 @ test 308's bar gave way to it again in test 310 (user)
+    bl ear_left_pic
+    mov r5, r0
 8:  mov r8, r5                      @ r8 a bottom one's picture
     cmp r5, #0
     it ne
@@ -1345,15 +1486,10 @@ tc_ear_update:                      @ (grid): each ear shown or hidden, under th
     push {r1, r2}
     bl tc_ear_dim                   @ r0 its width (Corners Size)
     pop {r1, r2}
+    cmp r4, #8                      @ (8..13: the top left one, test 306: at the box's own top left)
+    bhs 0f
     adds r1, #BOX_W
     subs r1, r1, r0
-    cmp r4, #8                      @ (a bottom one: at the box's foot; the box 76 px with the chain row Off)
-    blo 0f
-    push {r0}
-    bl tc_box_h                     @ (keeps r1-r3)
-    subs r2, r2, r0
-    pop {r0}
-    adds r2, r2, r0
 0:
     push {r1, r2}
     mov r0, r4
@@ -1487,6 +1623,8 @@ tc_ear_on:                          @ per ear: shown
     .space 16
 tc_hold_kb:                         @ per slot 0..7 (tc_ear_hold): its kind (1 a bypass, 2 only a parameter), its block
     .space 16
+tc_hold_twin:                       @ per slot 0..5 that cycles (test 309): its twin's kind and block, its picture
+    .space 24
 tc_bar_key:                         @ per bar 0..7: its picture | on << 16 set (0: hidden)
     .space 32
 tc_bar_xy:                          @ per bar: its left | top << 16 set
@@ -1518,3 +1656,682 @@ tc_bars:                            @ (after the small tables above: they stay i
     .space BARS_N * BAR_SZ
 tc_bar_lbls:                        @ the bars' labels (bar_label; last: the tables above stay in adr.w's reach)
     .space LBL_N * LBL_SZ
+
+@ The hold's indicator, rewritten from V2.0 one step at a time (user 2026-12-10). Build A: no new widget, nothing new
+@ shown; while FS1..FS6 is held down for a hold (its press held back, its bar shown), the LED task's tick asks a repaint
+@ every HB_PERIOD_US (hb_tick; REDRAW takes only its own mutex), and the main view's paint marks that bar's outline
+@ (hb_pre), so that tc_bar_pre / tc_bar_draw paint the bar again, as an animation would. Tells whether those repaints
+@ alone bring FS4's black notch back. The key task notes the time held (long_press.s lp_hold_cmp -> hb_note), a
+@ release or the hold clears it (hb_clear). Last in the file: the bars' tables are reached from tc_bars (bar_rect).
+.equ HB_SLOTS, 8                    @ FS1..FS8 (test 276: FS7 / FS8 too, their bar shown with Hold FS15 / FS16; no bar
+                                    @ with Hold Mode / Tuner: hb_note keeps nothing)
+.equ HB_PERIOD_US, 20000            @ (test 292, user: 291 a little less responsive; 279's 50 frames/s, its flickers
+                                    @ since fixed: the whole screen repainted, tests 282..289)
+.equ HB_CLOCK, 0x28da93ad           @ () -> µs
+.equ HB_LAST, 32                    @ hb_data: +0 per slot the time held (µs, 0 none), +32 the last repaint asked (µs)
+
+.balign 4
+hb_data:                            @ (+36: a hold's end, µs | 1, 0 none: its tail, test 273; +40 per slot: its bar
+    .space 60                       @ filled, build B; +48 FS7's wide repaint, test 277; +52 build D's word)
+.equ HB_FILLED, 40
+.equ HB_WIDE, 48
+.equ HB_PREV, 49                    @ hb_edge: hb_any's at the last paint
+.equ HB_FLIP, 50                    @ bits per slot: its label and ring set to their colour to come (test 293)
+.equ HB_WT, 52                      @ build D (test 298): the word's start (µs | 1, 0 none), its bar, its state, put
+.equ HB_WK, 56
+.equ HB_WON, 57
+.equ HB_WAPP, 58
+.equ HB_WORD_US, 2000000            @ the word shown this long (1.5 s still in test 298; test 299: blinking with the
+.equ HB_BLINK_US, 400000            @ switch's LED, flash.s FL_BLINKS_US / FL_PERIOD_US / FL_LIT_US, user 2026-12-10)
+.equ HB_LIT_US, 250000
+.equ HB_TAIL_WIDE_US, 2300000       @ FS7: the flash (flash.s FL_BLINKS_US, 2 s) and a margin
+.equ HB_FW, BAR_W - 2 * BAR_EDGE    @ the bar's inside, full width
+.equ HB_Q, HB_FW / 4                @ a parameter's gauge at Min (tc_bar_set's rect 5)
+.equ HB_SHOW_US, 120000             @ the fill shown from this long into a press (a tap: none)
+.equ HB_TAIL, 36
+.equ HB_TAIL_US, 500000             @ (test 273, user: the top line's flaw came at the hold's end, the parameter changed:
+                                    @ the repaints just after get the hold's ones' treatment)
+
+hb_key:                             @ (k 0..7) -> r0 tc_bar_key[k] (0: no bar); r1-r3 used
+    push {r4, lr}
+    mov r4, r0
+    movs r0, #0
+    movs r1, #0
+    bl bar_rect                     @ tc_bars
+    ldr r1, =tc_bar_key - tc_bars
+    add r0, r1
+    ldr.w r0, [r0, r4, lsl #2]
+    pop {r4, pc}
+
+hb_note:                            @ (µs, slot), the key task: the time the slot's press has been held, noted when it is
+    push {r4, r5, lr}               @ FS1..FS6 with a bar (no lock: a word written); r0-r3 used
+    mov r4, r0
+    mov r5, r1
+    cmp r5, #HB_SLOTS
+    bhs 9f
+    mov r0, r5
+    bl hb_key
+    cbnz r0, 1f
+    mov r0, r5                      @ (test 305: or a switch that cycles, its hold calling a snapshot: the band fills)
+    bl cy_tgt_of
+    cbz r0, 9f
+1:  cmp r4, #0
+    it eq
+    moveq r4, #1
+    adr.w r0, hb_data
+    str.w r4, [r0, r5, lsl #2]
+9:  pop {r4, r5, pc}
+
+hb_clear:                           @ (slot): its time cleared (its press over), its end noted when it had one (the tail);
+    cmp r0, #8                      @ r0-r3 used
+    bhs 9f
+    push {r4, lr}
+.ifdef HB_DIAG
+    push {r0}
+    bl dg_reset                     @ (diagnostic, test 284: the entries since the last footswitch event)
+    pop {r0}
+.endif
+    adr.w r4, hb_data
+    ldr.w r1, [r4, r0, lsl #2]
+    movs r2, #0
+    str.w r2, [r4, r0, lsl #2]
+    ldr r2, =HB_SHOW_US             @ a tap (its fill never shown): no tail (tests 281, 282: no repaints of ours with a
+    cmp r1, r2                      @ snapshot change)
+    blo 8f
+    ldr r3, =HB_CLOCK
+    blx r3
+    orr r0, r0, #1
+    str r0, [r4, #HB_TAIL]
+8:  pop {r4, lr}
+9:  bx lr
+
+hb_live:                            @ (slot) -> r0 its time held, 0 when none or its press is over; r1-r3 used
+    push {r4, lr}
+    mov r4, r0
+    adr.w r1, hb_data
+    ldr.w r0, [r1, r4, lsl #2]
+    cbz r0, 5f
+    mov r0, r4
+    bl lp_pend
+    cbz r0, 5f
+    adr.w r1, hb_data
+    ldr.w r0, [r1, r4, lsl #2]
+    pop {r4, pc}
+5:  mov r0, r4                      @ (test 311) its hold reached, its action waiting for the release: the hold time + the
+    bl lp_arm_age                   @ time since, within HOLD_CANCEL_US; past it (cancelled), 0
+    cbz r0, 9f
+    bl lp_cancel_r1
+    cmp r0, r1
+    bhs 8f
+    mov r4, r0
+    bl lp_hold_get
+    add r0, r4
+    pop {r4, pc}
+8:  movs r0, #0
+9:  pop {r4, pc}
+
+hb_tick:                            @ (): the LED task's tick, no lock taken: a repaint every HB_PERIOD_US while a hold
+    push {r4, r5, r6, lr}           @ is under way; r0-r3 used
+    adr.w r4, hb_data
+    bl hb_any                       @ (and its tail, test 273)
+    cbz r0, 9f
+    ldr r3, =HB_CLOCK
+    blx r3
+    ldr r1, [r4, #HB_LAST]
+    subs r1, r0, r1
+    ldr r2, =HB_PERIOD_US
+    cmp r1, r2
+    blo 9f
+    str r0, [r4, #HB_LAST]
+    movs r0, #1
+    movs r1, #0
+    ldr r3, =REDRAW
+    blx r3
+9:  pop {r4, r5, r6, pc}
+
+hb_any:                             @ () -> r0 non-zero while a hold is under way (FS1..FS6), and HB_TAIL_US after its end
+    push {r4, lr}                   @ (test 273); r1-r3 used
+    movs r4, #0                     @ (build D's word: within the hold's tail, HB_TAIL_US > HB_WORD_US, its repaints)
+1:  mov r0, r4
+    bl hb_live
+    ldr r1, =HB_SHOW_US             @ only once its fill shows (tests 281, 282: a tap, no repaints)
+    cmp r0, r1
+    bhs 9f
+    mov r0, r4                      @ (test 311: a hold waiting for its release, cancelled too: its bar put back drawn)
+    bl lp_arm_age
+    cmp r0, #0
+    bne 9f
+    adds r4, #1
+    cmp r4, #HB_SLOTS
+    blo 1b
+    adr.w r4, hb_data
+    ldr r0, [r4, #HB_TAIL]
+    cbz r0, 9f
+    ldr r3, =HB_CLOCK
+    blx r3
+    ldr r1, [r4, #HB_TAIL]
+    subs r0, r0, r1
+    ldr r2, =HB_TAIL_US
+    ldrb r3, [r4, #HB_WIDE]         @ after FS7's hold: its tail over the whole flash (test 278, user: 277's two small
+    cbz r3, 7f                      @ black areas, FS4's notch and the preset number, left after the hold, the flash's
+    ldr r2, =HB_TAIL_WIDE_US        @ repaints past the 500 ms tail)
+7:  cmp r0, r2
+    bhs 8f
+    movs r0, #1
+    b 9f
+8:  movs r0, #0                     @ (over: cleared)
+    str r0, [r4, #HB_TAIL]
+9:  pop {r4, pc}
+
+@ Build B (user 2026-12-10): the bar fills as its hold goes, in the look it will have, with no new widget: the
+@ gauge's rect (tc_bar_set's 5, a parameter's Min quarter, hidden else) set over the inside, under the label. A
+@ bypass on -> off: black from the left; off -> on: its colour from the right. A parameter Min -> Max: its gauge
+@ grown from its quarter to the right; Max -> Min: black from the right down to the quarter. Its press over with no
+@ change (released before the hold) or its hold done: the bar set again as its key says (tc_bar_set, the key cleared
+@ to force it). Under the widget lock (hb_pre).
+hb_fill:
+    push {r4, r5, r6, r7, r8, r9, r10, r11, lr}
+    sub sp, #8
+    movs r4, #0
+1:  mov r0, r4
+    bl hb_live
+    mov r5, r0
+    adr.w r6, hb_data
+    add r6, #HB_FILLED
+    ldrb r0, [r6, r4]
+    cbnz r5, 3f
+    cmp r0, #0                      @ not held, not filled: nothing
+    beq 8f
+    movs r0, #0                     @ its fill over: the bar set again as it is now
+    strb r0, [r6, r4]
+    ldrb r1, [r6, #HB_FLIP - HB_FILLED]
+    movs r2, #1
+    lsls r2, r4
+    bic r1, r1, r2
+    strb r1, [r6, #HB_FLIP - HB_FILLED]
+    bl hb_tabs
+    ldr r1, =tc_bar_key - tc_bars
+    add r0, r1
+    ldr.w r2, [r0, r4, lsl #2]
+    cmp r2, #0
+    beq 8f
+    movs r1, #0
+    str.w r1, [r0, r4, lsl #2]
+    uxth r1, r2
+    lsrs r2, r2, #16
+    mov r0, r4
+    bl tc_bar_set
+    adr.w r0, hb_data               @ (build D: its word, if shown, put again over the label tc_bar_set just set)
+    ldrb r1, [r0, #HB_WK]
+    cmp r1, r4
+    bne 8f
+    movs r1, #0
+    strb r1, [r0, #HB_WAPP]
+    b 8f
+3:  bl hb_tabs                      @ held: its key
+    mov r11, r0
+    ldr r1, =tc_bar_key - tc_bars
+    add r0, r1
+    ldr.w r7, [r0, r4, lsl #2]      @ r7 its key: picture | state << 16
+    cmp r7, #0
+    beq 8f
+    ldr r0, =HB_SHOW_US
+    cmp r5, r0
+    blo 8f
+    movs r0, #1
+    strb r0, [r6, r4]
+    bl lp_hold_get                  @ r8 its share done, 0..HB_FW: HB_FW * (held - HB_SHOW_US) / (the hold time -
+    ldr r2, =HB_SHOW_US             @ HB_SHOW_US): from nothing when it shows (test 295, user: at 0.6 s the fill not
+    subs r1, r0, r2                 @ smooth; it showed at once a fifth done, HB_SHOW_US of 0.6 s, then ran on in big
+    it ls                           @ steps)
+    movls r1, #1
+    subs r0, r5, r2
+    movs r2, #HB_FW
+    mul r0, r0, r2
+    udiv r8, r0, r1
+    cmp r8, #HB_FW
+    it hi
+    movhi r8, #HB_FW
+    ldr r1, =tc_bar_xy - tc_bars    @ [sp] its inside's left, [sp + 4] its top
+    add r1, r11
+    ldr.w r1, [r1, r4, lsl #2]
+    uxth r0, r1
+    adds r0, #BAR_EDGE
+    str r0, [sp]
+    lsrs r1, r1, #16
+    subs r1, #BAR_EDGE
+    str r1, [sp, #4]
+    uxth r0, r7                     @ r10 its colour
+    movw r1, #EAR_ID + 2
+    subs r0, r0, r1
+    bl tc_cat_colour
+    mov r10, r0
+    ubfx r9, r7, #16, #3            @ r9 its state
+    ldr r1, =tc_hold_kb - tc_bars
+    add r1, r11
+    ldrb.w r1, [r1, r4, lsl #1]
+    mov r11, r1                     @ (test 311, user: a cancel zone) past the hold time, its action waits for the release:
+    bl lp_hold_get                  @ r11 its fill's width left + 1 (0: not past), the fill in its colour, eaten from the
+    mov r1, r11                     @ side it began (test 312, user: 311's grey, emptying from the right, the wrong way)
+    movs r11, #0                    @ over HOLD_CANCEL_US; released once eaten: nothing (hb_live 0 then: the bar back)
+    cmp r5, r0
+    blo 31f
+    push {r1}
+    bl lp_cancel_r1
+    add r2, r0, r1
+    subs r0, r2, r5
+    movs r2, #HB_FW
+    mul r0, r0, r2
+    udiv r11, r0, r1
+    cmp r11, #HB_FW
+    it hi
+    movhi r11, #HB_FW
+    add r11, #1
+    pop {r1}
+31: cmp r1, #2
+    bne 20f
+    tst r9, #4                      @ a parameter
+    beq 12f
+    and r0, r9, #3                  @ at Min -> Max: its gauge from the quarter, in its colour (dimmed: half)
+    cmp r0, #2
+    bne 11f
+    mov r0, r10
+    bl bar_half
+    mov r10, r0
+11: mov r6, r8                      @ r6 its width: from nothing (test 299: Min empty, no quarter)
+    ldr r5, [sp]                    @ r5 its left
+    mov r9, r10
+    b 30f
+12: mov r6, r8                      @ at Max -> Min: black from the right, the whole way down (test 298, user: the bar down
+    movs r9, #0                     @ to Min for Min; its quarter back with the Min state when it is done)
+    b 25f
+20: b 29f                          @ (test 299, user: build C left aside, the label and ring as they are, the fill drawn
+                                    @ over the label: tc_bar_draw) a bypass. Build C (test 290, user 2026-12-10): from
+    cmp r8, #HB_FW / 2              @ halfway, its label (and its
+    blo 29f                         @ shadow) in the colour it will have: on -> off its block's colour, off -> on the On
+    and r0, r9, #3                  @ ring's (white, black on a light colour); tc_bar_set puts it back when it ends
+    ldrb r1, [r6, #HB_FLIP - HB_FILLED] @ (test 293, user: 292's fill slowed on bypasses: set once, not at each frame)
+    lsrs r1, r4
+    tst r1, #1
+    bne 29f
+    ldrb r1, [r6, #HB_FLIP - HB_FILLED]
+    movs r2, #1
+    lsls r2, r4
+    orrs r1, r2
+    strb r1, [r6, #HB_FLIP - HB_FILLED]
+    mov r5, r10
+    cmp r0, #1
+    beq 26f
+    mov r0, r10
+    bl bar_ring_on
+    mov r5, r0
+26: mov r0, r4                      @ its ring too (test 291, user: the outline with the label)
+    movs r1, #1
+    bl bar_rect
+    mov r1, r5
+    ldr r3, =CH_RECT_COLOUR
+    blx r3
+    mov r0, r4
+    bl bar_label
+    ldrb r1, [r0, #LBL_ON]
+    cbz r1, 29f
+    mov r1, r5
+    ldr r3, =TEXT_COLOUR
+    blx r3
+    add.w r0, r4, #8
+    bl bar_label
+    mov r1, r5
+    ldr r3, =TEXT_COLOUR
+    blx r3
+29: and r0, r9, #3
+    mov r6, r8
+    cmp r0, #1
+    bne 21f
+    movs r9, #0                     @ on -> off: black from the right (test 275, user: 274's ways the wrong ones)
+    b 25f
+21: mov r9, r10                     @ off -> on: its colour from the left
+    ldr r5, [sp]
+    b 30f
+25: ldr r5, [sp]
+    add.w r5, r5, #HB_FW
+    subs r5, r5, r6
+    cmp.w r11, #0                   @ (test 313, user: the cancel zone grey, going back the way the fill came: a fill
+    beq 32f                         @ from the right (Max / On -> Min / Off) back to the right; 312 ate it from its
+    mov r0, r4                      @ start side, in its colour); test 314 (user: 313 greyed the black, not the bar; A):
+    movs r1, #2                     @ the inside black, its gloss and shade hidden (the bar set again as its key says once
+    bl bar_rect                     @ its fill is over: tc_bar_set above), a grey bar coming back from the left
+    movs r1, #0
+    ldr r3, =CH_RECT_COLOUR
+    blx r3
+    mov r0, r4
+    movs r1, #3
+    bl bar_hide
+    mov r0, r4
+    movs r1, #4
+    bl bar_hide
+    sub.w r6, r11, #1
+    rsb r6, r6, #HB_FW
+    ldr r5, [sp]
+    ldr r9, =HOLD_GREY
+    b 32f
+30: cmp.w r11, #0                   @ (test 313: a fill from the left (Min / Off -> Max / On) back to the left, grey)
+    beq 32f
+    sub.w r6, r11, #1
+    ldr r5, [sp]
+    ldr r9, =HOLD_GREY
+32: cmp r6, #0
+    beq 8f
+    mov r0, r4
+    bl bar_height
+    subs r0, #2 * BAR_EDGE
+    orr r3, r6, r0, lsl #16
+    mov r10, r3
+    mov r0, r4
+    movs r1, #5
+    bl bar_rect
+    mov r1, r5
+    ldr r2, [sp, #4]
+    mov r3, r10
+    bl bar_put                      @ (r9 its colour)
+8:  adds r4, #1
+    cmp r4, #HB_SLOTS
+    blo 1b
+    add sp, #8
+    pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}
+
+hb_top:                             @ (): the top line marked, the preset number, its name, the snapshot icon and the
+    push {r4, lr}                   @ image right of the name (tests 272, 285); r0-r3 used
+    ldr r0, =PNUM
+    ldr r0, [r0, #0x2c]
+    bl bdg_mark
+    ldr r0, =PNAME
+    ldr r0, [r0, #0x2c]
+    bl bdg_mark
+    ldr r0, =ICON_W
+    ldr r0, [r0, #0x20]
+    bl bdg_mark
+    ldr r0, =VIEW + 0xb90
+    ldr r0, [r0, #0x20]
+    bl bdg_mark
+    pop {r4, pc}
+
+hb_edge:                            @ () -> r0 hb_any's, r1 1 at the first paint after a hold and its tail (test 288:
+    push {r4, lr}                   @ the tempo, left alone meanwhile (tc_bpm_pre), erased and drawn again then, after
+    bl hb_any                       @ tc_paint_pre's rule: test 287's diagnostic, user: nothing marked at the top right,
+    adr.w r2, hb_data               @ a piece of the preset number and FS4's notch gone after each hold); r2, r3 used
+    ldrb r1, [r2, #HB_PREV]
+    cmp r0, #0
+    ite ne
+    movne r3, #1
+    moveq r3, #0
+    strb r3, [r2, #HB_PREV]
+    it ne
+    movne r1, #0
+    pop {r4, pc}
+
+@ Build D (test 298, user 2026-12-10): a hold done, its bar says ON / OFF (a bypass) or MAX / MIN (a parameter) in
+@ its label's place, still (no blink), bright (white, black on a light inside), HB_WORD_US, then its label again
+@ (tc_bar_set, the key cleared to force it). Only a bar tall enough for a label (BAR_H_ONE).
+hb_word_set:                        @ (slot, on): flash.s tc_flash_start, under the widget lock; r0-r3 used
+    push {r4, r5, r6, lr}
+    mov r5, r0
+    mov r6, r1
+    bl hb_word_end                  @ (test 303, user: three holds at once left a bar on "ON": one word at a time, the
+    mov r0, r5                      @ one before ended, its label back)
+    mov r1, r6
+    adr.w r4, hb_data
+    strb r0, [r4, #HB_WK]
+    strb r1, [r4, #HB_WON]
+    movs r0, #0
+    strb r0, [r4, #HB_WAPP]
+    ldr r3, =HB_CLOCK
+    blx r3
+    orr r0, r0, #1
+    str r0, [r4, #HB_WT]
+    pop {r4, r5, r6, pc}
+
+hb_word_cancel:                     @ (slot, or -1 any): the word ended at the next paint (test 303, user: its switch
+    adr.w r1, hb_data               @ pressed again, or a preset change); no lock (a store: its start set to 1, long past)
+    ldr r2, [r1, #HB_WT]
+    cbz r2, 9f
+    adds r3, r0, #1
+    beq 1f
+    ldrb r2, [r1, #HB_WK]
+    cmp r2, r0
+    bne 9f
+1:  movs r2, #1
+    str r2, [r1, #HB_WT]
+9:  bx lr
+
+hb_word_end:                        @ (): the word, if any, over: its label back (tc_bar_set, the key cleared to force
+    push {r4, r5, lr}               @ it); under the widget lock
+    adr.w r4, hb_data
+    ldr r0, [r4, #HB_WT]
+    cbz r0, 9f
+    movs r0, #0
+    str r0, [r4, #HB_WT]
+    ldrb r5, [r4, #HB_WK]
+    bl hb_tabs
+    ldr r1, =tc_bar_key - tc_bars
+    add r0, r1
+    ldr.w r2, [r0, r5, lsl #2]
+    cbz r2, 9f
+    movs r1, #0
+    str.w r1, [r0, r5, lsl #2]
+    uxth r1, r2
+    lsrs r2, r2, #16
+    mov r0, r5
+    bl tc_bar_set
+9:  pop {r4, r5, pc}
+
+hb_word_tick:                       @ (): hb_pre, after hb_fill: the word put, or over (its label back)
+    push {r4, r5, lr}
+    adr.w r4, hb_data
+    ldr r0, [r4, #HB_WT]
+    cmp r0, #0
+    beq 9f
+    ldr r3, =HB_CLOCK
+    blx r3
+    ldr r1, [r4, #HB_WT]
+    subs r0, r0, r1
+    ldr r2, =HB_WORD_US
+    cmp r0, r2
+    blo 5f
+    bl hb_word_end                  @ over
+    b 9f
+5:  ldr r1, =HB_BLINK_US            @ (test 299, user: blinking with the switch's LED, flash.s: lit FL_LIT_US of each
+    udiv r2, r0, r1                 @ FL_PERIOD_US) r5 1 lit, 2 dark
+    mls r0, r2, r1, r0
+    ldr r1, =HB_LIT_US
+    cmp r0, r1
+    ite lo
+    movlo r5, #1
+    movhs r5, #2
+    ldrb r0, [r4, #HB_WAPP]         @ (0 not put yet, 1 shown, 2 hidden)
+    cbnz r0, 6f
+    ldrb r0, [r4, #HB_WK]
+    ldrb r1, [r4, #HB_WON]
+    bl hb_word_put
+    cbnz r0, 7f
+    str r0, [r4, #HB_WT]            @ (not put: no word, its label left alone)
+    b 9f
+7:  movs r0, #1
+    strb r0, [r4, #HB_WAPP]
+6:  ldrb r0, [r4, #HB_WAPP]
+    cmp r0, r5
+    beq 9f
+    strb r5, [r4, #HB_WAPP]
+    ldrb r0, [r4, #HB_WK]
+    cmp r5, #1
+    ite eq
+    moveq r1, #1
+    movne r1, #0
+    bl bar_label_vis
+9:  pop {r4, r5, pc}
+
+hb_filled:                          @ (k) -> r0 non-zero while its bar fills (tc_bar_draw); r1 used
+    adr.w r1, hb_data
+    add r1, #HB_FILLED
+    ldrb r0, [r1, r0]
+    bx lr
+
+hb_word_put:                        @ (k, on): its labels say the word
+    push {r4, r5, r6, r7, r8, r9, r10, lr}
+    mov r4, r0
+    mov r10, r1
+    bl hb_key
+    mov r5, r0                      @ r5 its key
+    cmp r5, #0
+    beq 9f
+    mov r0, r4
+    bl bar_height
+    mov r8, r0                      @ r8 its height
+    cmp r8, #BAR_H_ONE
+    blo 9f
+    bl hb_tabs
+    mov r9, r0
+    ldr r1, =tc_bar_xy - tc_bars
+    add r1, r9
+    ldr.w r1, [r1, r4, lsl #2]
+    uxth r6, r1                     @ r6 its left
+    lsrs r7, r1, #16                @ r7 its top
+    ldr r1, =tc_hold_kb - tc_bars   @ the word
+    add r1, r9
+    ldrb.w r1, [r1, r4, lsl #1]
+    adr.w r9, hb_words
+    cmp r1, #3                      @ (test 308) a cycle's bar: the number of the snapshot the hold called (on: it + 1)
+    bne 1f
+    sub.w r0, r10, #1
+    add.w r0, r0, #EAR_SNAP_CAT
+    bl bar_abbr
+    mov r9, r0
+    b 5f
+1:  cmp r1, #2
+    it eq
+    addeq r9, r9, #8
+    cmp r10, #0
+    it ne
+    addne r9, r9, #4                @ r9 the word (its length: 3, or 2 for "ON")
+5:
+    uxth r0, r5                     @ its inside's colour as it is now: black off or at Min; its colour on (half dimmed)
+    movw r1, #EAR_ID + 2
+    subs r0, r0, r1
+    bl tc_cat_colour
+    ubfx r1, r5, #16, #3
+    and r2, r1, #3
+    cmp r2, #0
+    beq 2f
+    tst r1, #4
+    bne 2f
+    cmp r2, #2
+    bne 3f
+    bl bar_half
+    b 3f
+2:  movs r0, #0
+3:  bl bar_ring_on                  @ the word: white on a dark inside, black on a light one
+    mov r10, r0                     @ r10 its colour
+    mov r5, r4                      @ its label, then its shadow 1 px right
+4:  mov r0, r5
+    bl bar_label
+    mov r1, r10
+    ldr r3, =TEXT_COLOUR
+    blx r3
+    mov r0, r5
+    bl bar_label
+    mov r1, r9
+    movs r2, #3
+    ldrb r3, [r9, #2]
+    cmp r3, #0
+    it eq
+    moveq r2, #2
+    ldrb r3, [r9, #1]
+    cmp r3, #0
+    it eq
+    moveq r2, #1
+    ldr r3, =SET_TEXT
+    blx r3
+    mov r0, r5
+    bl bar_label
+    add.w r1, r6, #BAR_W / 2
+    cmp r5, #8
+    it hs
+    addhs r1, #1
+    sub.w r2, r7, r8, lsr #1
+    subs r2, #LBL_DOWN
+    ldr r3, =TEXT_POS
+    blx r3
+    cmp r5, #8
+    add.w r5, r5, #8
+    blo 4b
+    mov r0, r4
+    movs r1, #1
+    bl bar_label_vis
+    movs r0, #1                     @ -> r0 1 put, 0 not (no bar, or too thin for a label)
+    pop {r4, r5, r6, r7, r8, r9, r10, pc}
+9:  movs r0, #0
+    pop {r4, r5, r6, r7, r8, r9, r10, pc}
+
+.balign 4
+hb_words:                           @ 4 bytes each: a bypass off / on, a parameter Min / Max
+    .ascii "OFF\0ON\0\0MIN\0MAX\0"
+
+hb_tabs:                            @ () -> r0 tc_bars (the tables after it: tc_bar_key - tc_bars ...); r1, r2 used
+    movs r0, #0
+    movs r1, #0
+    b bar_rect
+
+hb_pre:                             @ (): the main view's paint (tc_paint_pre, under the widget lock, before the passes
+    push {r4, r5, r6, lr}           @ that read the marks): a held slot's bar marked, all its shown rects (build A: its
+    bl hb_fill                      @ (build B: the held bars' fill set first, then marked below)
+    bl hb_word_tick                 @ (build D: a hold's word, then its label back)
+    bl cy_band                      @ (test 305: a cycle's hold, Play View's band filling, box_badge.s)
+    bl hb_any                       @ outline alone left the bar black, the other rects not drawn), painted again.
+    cbnz r0, 10f
+    adr.w r1, hb_data               @ (none: FS7's wide repaint over)
+    strb r0, [r1, #HB_WIDE]
+    b 0f
+10: adr.w r1, hb_data               @ test 277: FS7 held (or its tail), every box painted again, as test 237 did for the
+    movs r2, #1                     @ big black rectangle (test 276: back from the hold's start on FS7; the extra box's
+    strb r2, [r1, #HB_WIDE]         @ repaint area spans the grid, its unmarked boxes left black). Test 282: any FS
+    bl fl_mark_all                  @ (user, 278's photo: a one-frame flicker on the band's right end, a hold on FS3 / FS4
+                                    @ / FS6; FS7's whole repaint never showed it), its tail over the flash too
+12: movs r0, #3                     @ (test 270, experiment) a hold under way: FS4's whole box painted again too (the
+                                    @ notch: none of the view's widgets is marked at FS4's edge, tests 267 / 268d; the
+    bl fl_mark_box                  @ repainted area's own edge, from the screen's origin?) Test 270: notch gone (user)
+    bl hb_top                       @ (test 271) and the preset number (top right, test 270's micro area left there);
+                                    @ test 272 (271: still there): the whole top line, the name, the snapshot icon and
+                                    @ the image right of the name (VIEW + 0xb90, the stock view's 8th group)
+0:  movs r5, #0
+1:  mov r0, r5
+    bl hb_live
+    cbz r0, 2f
+    mov r0, r5
+    bl hb_key
+    cbz r0, 2f
+    movs r6, #0
+3:  mov r0, r5
+    mov r1, r6
+    bl bar_rect
+    ldrb r1, [r0, #0x15]            @ shown
+    cbz r1, 4f
+    ldr r0, [r0, #0x18]
+    bl bdg_mark
+4:  adds r6, #1
+    cmp r6, #BAR_RECTS
+    blo 3b
+2:  adds r5, #1
+    cmp r5, #HB_SLOTS
+    blo 1b
+    movs r5, #0                     @ then the bars' hidden labels unmarked (build A2, 1st try on FS4's notch: test 242's
+5:  mov r0, r5                      @ diagnostic found them marked, hidden, near FS4's corner, erased there at each paint)
+    bl bar_label
+    ldrb r1, [r0, #0x2a]            @ shown
+    cbnz r1, 6f
+    ldr r3, [r0, #0x2c]
+    bl tc_gunmark
+6:  adds r5, #1
+    cmp r5, #LBL_N
+    blo 5b
+    pop {r4, r5, r6, pc}
+
+.ltorg

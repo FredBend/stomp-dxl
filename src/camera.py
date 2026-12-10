@@ -138,7 +138,8 @@ def _badges(size, colours):
 
 # Play View's tile per colour index 0..9: the lit snapshot box's own fill (its picture in the grid: camera.box_cameras
 # lists them), not the darkened palette (user, 2026-12-04: the tile duller than the box, its white text on yellow)
-TILE_COLOURS = (0xb4b6b4, 0xff0000, 0xee5920, 0xffae39, 0xffff00, 0x00ff00, 0x10ffff, 0x2995de, 0xac48de, 0xee3094)
+TILE_COLOURS = (0xffffff, 0xff0000,                          # (white: 0xb4b6b4 until test 301, grey; build_tap whiten)
+ 0xee5920, 0xffae39, 0xffff00, 0x00ff00, 0x10ffff, 0x2995de, 0xac48de, 0xee3094)
 
 
 def bar_colours(colours=COLOURS):
@@ -292,7 +293,7 @@ EAR_CREASE = (0, 0, 0)                    # (test 219) a coloured fold's diagona
                                           # its own colour (vivid colours, light ones too)
 
 
-def ear(bottom=False, size=EAR_SIZES[0], fold_rgb=None):
+def ear(bottom=False, size=EAR_SIZES[0], fold_rgb=None, left=False):
     """The folded corner at a box's top right, size x size: the corner cut off (black, the screen), the fold under the
     diagonal in light grey; bottom=True: the bottom right one (a footswitch whose hold toggles its virtual twin), the fold
     over the other diagonal. fold_rgb (test 219, user 2026-12-04): the fold in the colour of the snapshot the next press
@@ -307,10 +308,12 @@ def ear(bottom=False, size=EAR_SIZES[0], fold_rgb=None):
         S = 4
         im = P.new('RGB', (W * S, H * S), (0, 0, 0))
         fold = [(0, 0), (W * S, 0), (0, H * S)] if bottom else [(0, 0), (0, H * S), (W * S, H * S)]
+        if left:                                    # (test 306) the top LEFT one: the hold's previous snapshot, mirrored
+            fold = [(W * S, 0), (W * S, H * S), (0, H * S)]
         dr = ImageDraw.Draw(im)
         dr.polygon(fold, fill=colour)
         if fold_rgb and not bottom:
-            dr.line([(0, 0), (W * S, H * S)], fill=EAR_CREASE, width=S)
+            dr.line([(W * S, 0), (0, H * S)] if left else [(0, 0), (W * S, H * S)], fill=EAR_CREASE, width=S)
         if bottom:                                  # an edge along the box sides of the fold: it shows on a box of its
             dr.rectangle((0, 0, W * S - 1, S - 1), fill=EAR_EDGE)      # own colour (user, test 131: two light orange
             dr.rectangle((0, 0, S - 1, H * S - 1), fill=EAR_EDGE)      # drives, FS3 and FS11); ear_bottoms keeps it
@@ -321,7 +324,7 @@ def ear(bottom=False, size=EAR_SIZES[0], fold_rgb=None):
                 q[x * H + (H - 1 - y)] = pack(*im.getpixel((x, y)))
         return struct.pack(f'<{W * H}H', *q)
     return pinned_bytes('pictures', f'ear {size}x{size} {colour}' + (f' bottom edged {EAR_EDGE}' if bottom else '')
-                        + (f' crease {EAR_CREASE}' if fold_rgb and not bottom else ''), draw)
+                        + (f' crease {EAR_CREASE}' if fold_rgb and not bottom else '') + (' left' if left else ''), draw)
 
 
 CAT_NONE_RGB = 0xb4b4b4                    # a category whose box has no colour (black): grey, as the folds
@@ -362,6 +365,11 @@ def camera_images(e7, e8, ear_box_ids=(), lens_fill=False):
             rgb = (c >> 16, (c >> 8) & 0xff, c & 0xff) if c is not None else None  # gave way to the bars in test 169),
             items.append(ear(size=s, fold_rgb=rgb))   # in the next snapshot's colour (the vivid palette), then grey
             sizes.append((s, s))                #   for none (test 219)
+    for s in EAR_SIZES:                         # then the top LEFT ones (tests 306, 310; box_ear.s EAR_L_ID): the
+        for c in bar_colours() + [None]:        # snapshot a hold calls (long_press.s cy_target), the same order
+            rgb = (c >> 16, (c >> 8) & 0xff, c & 0xff) if c is not None else None
+            items.append(ear(size=s, fold_rgb=rgb, left=True))
+            sizes.append((s, s))
     recs = []
     for k, (w, h) in enumerate(sizes):
         rec = bytearray(e7[ist.record_at(e7, i):ist.record_at(e7, i) + ist.RECORD])
