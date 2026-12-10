@@ -14,7 +14,7 @@ contains no Line 6 code or data, and a built firmware must never be shared.
 
 <p align="center"><img src="docs/images/board.jpg" alt="An HX Stomp XL running Stomp DXL, Play View on the screen" width="720"></p>
 
-> **Version 2.0** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
+> **Version 2.1** (beta), for the HX Stomp XL firmware **3.80.0**. It runs daily on my own HX Stomp XL, on stage. It has
 > not been tried on other units yet. See [What's new](#whats-new) and [Reading the screen](#reading-the-screen).
 
 > [!WARNING]
@@ -34,6 +34,25 @@ contains no Line 6 code or data, and a built firmware must never be shared.
 > for any damage, loss of data, or other consequence of building, installing or using it.
 
 ## What's new
+
+**2.1**
+- **Hold on a switch cycling snapshots = the previous snapshot.** A press goes on to the next snapshot of the cycle,
+  as before; a hold now goes back to the previous one. A **folded corner at the top left** of the box, in that
+  snapshot's colour, shows where the hold leads (the corner at the top right keeps showing where the press leads). On
+  such a switch the hold no longer toggles a virtual footswitch. See [Snapshots](#snapshots-folded-corners-and-the-band).
+- **You can watch a hold coming, and cancel it.** While you hold a switch, its *virtual bar* fills up towards its new
+  state (in Play View, the band fills with the colour of the snapshot to come); when the hold is reached, the bar empties
+  again over the **Cancel Time**. Lift your foot while it empties: the hold acts. Keep holding until it is empty: nothing
+  happens. Then **ON / OFF** (or **MAX / MIN**) blinks in the bar. See [Long press](#footswitches).
+- **New setting: Cancel Time** (1.0 to 5.0 s, 2.5 s by default), and the **Stomp DXL menu reordered**: the settings
+  used most come first. Hold Time now reads from the shortest (left) to the longest (right).
+- **Stomp DXL settings protected from HX Edit**: importing a preset with HX Edit used to put every Stomp DXL setting
+  back to its default. They are kept now.
+- **MIDI out, CC 69**: snapshots 5–8 now send values 4–7, as they are received (not tested with MIDI gear yet).
+- **White snapshots** are really white now, on the boxes, the band and the corners.
+- **Preset changes, and changes between snapshots 1–4 and 5–8**, repaint the whole screen: fewer flickers and black
+  bits left on the boxes.
+- After updating from 2.0, **Hold Time** comes back once to its default, 1.0 s: set it again.
 
 **2.0**
 - **Play View**: press **VIEW** on the Home screen for a stage view of the current snapshot, its name big on a tile in
@@ -97,6 +116,12 @@ If you play differently, MODE can get its stock function back (see [Settings](#g
   **FS15** and **FS16** (CC 26, 27), in place of their MODE and tuner holds. The hold takes 1 s, as stock, or less
   with the **Hold Time** setting (0.6 s is a good start). A switch with a long press acts on its **release**, not as
   soon as you press: it has to tell a press from a hold.
+  **The hold acts on the release too, and can be cancelled.** While you hold, the *virtual bar* fills up; once the
+  Hold Time is reached it empties again, a grey bar going back, over the **Cancel Time** (2.5 s by default, 1 to 5 s in
+  the settings). Lift your foot before it is empty: the hold acts at that moment, which lets you time it with the music.
+  Keep holding until it is empty: nothing happens, the hold is cancelled.
+  **A switch cycling snapshots** (below) uses its hold differently: the hold goes back to the **previous snapshot**
+  of its cycle, with the same fill and cancel on the Play View band.
   **Assigning them**: on the unit, the Bypass Assign and Controller Assign menus list FS9–FS16 by name. HX Edit does
   not list them, but a block's bypass or a parameter can still be given to one there, less handily: choose **MIDI CC**
   and type its number (FS9–FS14: CC 20–25; FS15, FS16: CC 26, 27).
@@ -190,8 +215,9 @@ box shows the snapshot it will call next, dim; only the number at the top right 
 
 **All these visual cues let you rely more on cycling snapshots from one switch**, which leaves more switches free
 for stomps: assign your blocks to them, as usual. **And every switch can do double duty**: its hold toggles a **hidden second function**, a virtual footswitch, which controls another stomp or one or more
-parameters of a block. That goes for FS1–FS6 out of the box, whether they hold a stomp or call snapshots (a press for
-the snapshot, a hold for the virtual footswitch); and for FS7 (MODE) and FS8 (TAP) once their hold is set to FS15 /
+parameters of a block. That goes for FS1–FS6 out of the box, whether they hold a stomp or call a snapshot (a press for
+the snapshot, a hold for the virtual footswitch), except a switch cycling snapshots, whose hold goes back to the
+previous snapshot of the cycle; and for FS7 (MODE) and FS8 (TAP) once their hold is set to FS15 /
 FS16 in [Global Settings > Stomp DXL](#global-settings--stomp-dxl), in place of the next mode and the tuner. Its
 ***virtual bar*** shows what each hold controls and where it stands (fig. 7 and 8).
 
@@ -241,6 +267,7 @@ One switch, several snapshots (as stock), and now the screen tells you where you
 | Mark | Where | Meaning |
 |---|---|---|
 | Folded corner, **top right**, in the colour of the **next snapshot** (fig. 6) | a box | This switch **cycles through several snapshots**: its Command Center Snapshot command calls a different snapshot depending on the one playing. Its LED and box **light up** with the snapshot playing when this switch called it; otherwise they show, dim, the one it will call next. The corner always shows the colour of the snapshot that comes after the one the box shows (grey if that snapshot has no colour). (Stock, the switch always showed the next one, dim: it never lit.) |
+| Folded corner, **top left**, in the colour of the **previous snapshot** | a box | This switch cycles through several snapshots, and its **hold** goes back to the previous one of the cycle (the corner's colour; grey if that snapshot has no colour). Hold it: the Play View band fills with that colour, then empties over the Cancel Time; lift your foot before it is empty to go there, keep holding to cancel. **A cycle of two snapshots** shows one corner only: the top right one when this switch's snapshot is playing (a press goes to the other one, a hold does nothing), the top left one otherwise (a hold reaches the other snapshot). |
 | **Camera** with a number (fig. 4, 5, 10) | a snapshot box | The snapshot this switch calls (or is playing): big in Play View, small with the snapshot's name in the normal view. When it is the snapshot playing, it stands out in the ink its box's colour needs: **white** on a dark colour, **near black** on a light one (yellow, for example). **Grey** otherwise. |
 | **The band** (fig. 1) | Play View (press **VIEW**), under the top line | The snapshot playing: its **name** big on a tile in its colour, its **number** in the camera on the right (fig. 2); the preset's number and name move to the top line. (In the normal view, the camera at the top right gives the snapshot's number, fig. 9.) |
 | **Dots** (fig. 3) | the band, between the name and the camera | The snapshot playing belongs to a switch's cycle: one dot per snapshot of the cycle, each outlined in black, the **filled white one is the snapshot playing**, the others rings in their own colours. |
@@ -264,6 +291,20 @@ to snapshots 5–8.
    green for Clean M+D, pink for Clean.
 2. The dots follow the cycle: the filled white one moves along, the others keep their colours.
 
+**The two corners: press and hold.** The corner at the top right shows where a **press** leads, the corner at the top
+left where a **hold** leads (the previous snapshot of the cycle).
+
+<p align="center"><img src="docs/images/screen-corners-3.jpg" alt="Snapshot 1 playing: FS4 cycles through three snapshots and shows both corners" width="400">
+<img src="docs/images/screen-corners-2.jpg" alt="Snapshot 7 playing: FS5 cycles through two snapshots and shows its right corner only" width="400"></p>
+
+*Left: Clean (1) is playing, called by FS4 (pink, lit). FS4 cycles through three snapshots: its right corner (lilac)
+shows the next one, its left corner (green) the previous one, where a hold goes back. FS5 (7) and FS1 (4) each cycle
+through two snapshots, and neither is playing: the box shows the snapshot a press calls, and the left corner only,
+the other snapshot of the pair, reached by a hold (white for FS5).
+Right: Lead (7) is playing, called by FS5 (orange, lit). In a cycle of two, the press and the hold would lead to the
+same snapshot: FS5 shows its right corner only (white, the other snapshot), and its hold does nothing. FS4, not
+playing, keeps both corners.*
+
 ### Virtual footswitches: the virtual bar
 
 Every switch can do double duty: a press for what its box shows (a stomp, or a snapshot), a hold for its hidden
@@ -271,7 +312,9 @@ function. FS7 and FS8 too, once their hold is set to FS15 / FS16 in the settings
 
 **Holding** a switch toggles its virtual twin (FS1 → FS9 … FS6 → FS14; FS7 → FS15, FS8 → FS16 with their Hold set to
 FS15 / FS16; see [Long press](#footswitches)). A ***virtual bar*** at the foot of its box (fig. 7 and 8) shows what the twin controls and where it
-is; the box's name moves up above it. After a hold, the switch's **LED blinks** to confirm: **bright** blinks when the
+is; the box's name moves up above it. **While you hold**, the bar fills up towards its new state; once the Hold Time is
+reached, it empties again (a grey bar going back) over the Cancel Time: lift your foot before it is empty and the hold
+acts, keep holding and it is cancelled. When it acts, **ON / OFF** (or **MAX / MIN**) blinks in the bar, and the switch's **LED blinks** to confirm: **bright** blinks when the
 effect turned on (or its parameter went to Max), **dim** when it turned off (or to Min).
 
 <p align="center"><img src="docs/images/screen-bars-onoff.png" alt="A virtual footswitch's bar: a distortion off, then on" width="640"></p>
@@ -310,20 +353,22 @@ screen). Turn the knobs under each setting to change it.*
 
 | Setting | Values | |
 |---|---|---|
-| MODE Switch | **HOLD** / PRESS | HOLD: MODE is FS7, its hold opens the next footswitch mode. PRESS: MODE as stock (FS7's box stays empty). |
 | Stomp View | **Both** / Play / Classic | Stomp mode's Home screen: Play View only, the classic Stomp view only (VIEW then goes to Edit, as stock), or both, VIEW switching between them. |
-| Chain Row | **Off** / On | The signal chain on the Home screen (Stomp mode). Off: no chain, taller boxes. On: the chain above the boxes, shorter boxes. The virtual footswitches' states show on their bars either way. |
-| TAP in Stomp | **On** / Off | On: in Stomp mode FS8 toggles its blocks and taps the tempo. Off: it only toggles them (no tap, no beat on its LED). In Preset mode, tap tempo stays available, as stock. |
 | FS7 Hold | **Mode** / FS15 | With MODE Switch on HOLD: holding FS7 (the MODE footswitch) opens Preset Footswitch Mode, or toggles **virtual footswitch FS15** (MIDI CC 26). |
 | FS8 Hold | **Tuner** / FS16 | Holding FS8 opens the tuner, or toggles **virtual footswitch FS16** (MIDI CC 27). With FS16, FS8 waits for its release to tell a press from a hold, unlike with Tuner, where it acts as soon as you press: its toggle and its tap come when you lift your foot, so tap the tempo on your releases. |
-| Hold Time | **1.0 s** / 0.8 s / 0.6 s / 0.5 s / 0.4 s | How long FS1–FS8 are held for a hold: the virtual footswitches, and the stock holds too (tuner, looper undo, the next mode). 0.6 s makes the long press quick enough to use live. Touch actions (touching a footswitch cap) and the unit's buttons keep the stock 1 s. |
+| Hold Time | 0.4 s / 0.5 s / 0.6 s / 0.8 s / **1.0 s** | How long FS1–FS8 are held for a hold: the virtual footswitches, and the stock holds too (tuner, looper undo, the next mode). 0.6 s makes the long press quick enough to use live. Touch actions (touching a footswitch cap) and the unit's buttons keep the stock 1 s. |
+| Cancel Time | 1.0 s to 5.0 s, by 0.5 s (**2.5 s**) | After the Hold Time, how long you have to lift your foot for the hold to act; held longer, it is cancelled. A longer time leaves more room to time a snapshot change with the music. |
+| Chain Row | **Off** / On | The signal chain on the Home screen (Stomp mode). Off: no chain, taller boxes. On: the chain above the boxes, shorter boxes. The virtual footswitches' states show on their bars either way. |
+| MODE Switch | **HOLD** / PRESS | HOLD: MODE is FS7, its hold opens the next footswitch mode. PRESS: MODE as stock (FS7's box stays empty). |
+| TAP in Stomp | **On** / Off | On: in Stomp mode FS8 toggles its blocks and taps the tempo. Off: it only toggles them (no tap, no beat on its LED). In Preset mode, tap tempo stays available, as stock. |
 | Corners Size | **Large** / Medium / Small | The folded corners: 20, 17 or 14 px. |
 | Cycle Dots | **Large** / Small | Play View's snapshot cycle: the waiting snapshots as rings as big as the current one, or smaller (more room for the name). |
 | DSP Total | **On** / Off | The DSP total at the top right of the Edit view. |
 | DSP Edit Blocks | **On** / Off | Each block's DSP share in the Edit view. |
 | DSP Model Browser | **On** / Off | Each model's DSP cost in the model browser. |
 
-Settings are kept through power-off, as the stock ones.
+Settings are kept through power-off, as the stock ones, and since 2.1 HX Edit no longer puts them back to their
+defaults when it imports a preset or writes the Global Settings. Resetting the Global Settings on the unit still does.
 
 ## Known limitations
 
@@ -333,6 +378,10 @@ Settings are kept through power-off, as the stock ones.
 - **HX Edit knows four snapshots**: its preset exports and backups keep snapshots 1–4 only. The unit itself keeps 5–8.
   Command Center commands calling snapshots 5–8 are set on the unit, not in HX Edit. Their names and colours can be
   edited in HX Edit once one of them is selected on the unit (HX Edit numbers them 1–4, but the changes apply to 5–8).
+  **To copy a preset, save it to another place on the unit itself** (SAVE): a copy made with HX Edit (export, import,
+  or dragging it to another place) loses snapshots 5–8 and the Command Center calls to them.
+- **Restoring the Global Settings from an HX Edit backup** leaves the Stomp DXL settings as they are: set them again on
+  the unit if needed.
 - **Presets and the official firmware.** Presets saved with Stomp DXL load and play on the official firmware, which
   knows four snapshots only, so expect differences there:
   - Command Center commands aimed at snapshots 5–8 show empty: assign them again;
@@ -354,18 +403,20 @@ Settings are kept through power-off, as the stock ones.
   in HX Edit, one that fits on one line.
 - **Preset and Snapshot footswitch modes** have not been tested in depth: Stomp DXL is made for Stomp mode, and bugs may
   remain in the other modes.
-- A footswitch that has a long press acts on its **release** (the hold has to be told from a click).
+- A footswitch that has a long press acts on its **release** (the hold has to be told from a click), and so does the
+  hold itself (it can be cancelled until then).
+- **The camera does not follow a hold.** In Play View, while you hold a switch cycling snapshots, the band fills with
+  the colour of the snapshot to come, but the camera at its right keeps the colour and number of the snapshot playing
+  until the change is made.
+- **Several holds at once**: only one ON / OFF (or MAX / MIN) blinks at a time, in the bar of the first hold made.
 - **Rare freeze: long press + preset change.** Changing preset while a footswitch is held down (long press under way)
   can, now and then, freeze the unit; switch it off and on again. Not a playing situation, but avoid it, live
   especially. To be fixed in a later version.
 - **Known display glitches**, harmless (the sound is not affected):
   - when a preset with a long name loads, the end of its name can be hidden for a split second before it shows whole;
-  - preset and snapshot changes (now and then a change between snapshots 1–4 and 5–8) can show a very brief flicker
-    of the screen;
-  - now and then (a preset change, a tap tempo), a small black area can show at the left edge of a box in the bottom
-    row (FS4, FS5 or FS6), until the next change on the screen.
-- **White snapshots look dull**: a snapshot coloured white gets a box and a band that are not bright enough (greyish
-  rather than white). To be fixed in a later version.
+  - preset and snapshot changes can still, rarely, show a very brief flicker of the screen;
+  - now and then (a tap tempo), a small black area can show at the left edge of a box in the bottom row (FS4, FS5 or
+    FS6), until the next change on the screen.
 - A footswitch with a Command Center **Preset** command shows the preset's number and its name on two lines; a long name
   is cut to fit the narrow box.
 
@@ -444,7 +495,7 @@ I have no background in programming or in interface design. The code of this pro
 What the firmware is, though, comes from the direction I gave it and from testing it, again and again, on my own
 HX Stomp XL: what each switch should do on stage, what the screen should show and how it should read, which settings
 are worth having, and above all spotting what was wrong, down to a pixel or a split second, until it was right. That
-took over two hundred test builds and about fifty hours of my own time.
+took over three hundred test builds and about fifty hours of my own time.
 
 ## Support
 
