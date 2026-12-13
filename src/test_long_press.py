@@ -352,8 +352,14 @@ def cancel_us(v):                               # test 315 (user): Cancel Time 1
     U.reg_write(UC_ARM_REG_SP, 0x2000e000); U.reg_write(UC_ARM_REG_LR, 0x30000001)
     U.emu_start((AT + sym['lp_hold_read']) | 1, 0x30000000, count=1000)
     return struct.unpack('<I', U.mem_read(AT + sym['lp_cancel_us'], 4))[0]
-check('test 315: Cancel Time 0 1.0 s, 3 2.5 s, 8 5.0 s, 9 (out of range) and none 2.5 s',
-      [cancel_us(v) for v in (0, 3, 8, 9, None)], [1000000, 2500000, 5000000, 2500000, 2500000])
+check('test 321: Cancel Time 1 1.0 s, 4 2.5 s, 9 5.0 s, 10 (out of range) and none 2.5 s',
+      [cancel_us(v) for v in (1, 4, 9, 10, None)], [1000000, 2500000, 5000000, 2500000, 2500000])
+def cancel_off():
+    return U.mem_read(AT + sym['lp_cancel_off'], 1)[0]
+cancel_us(0)
+off0 = cancel_off()
+cancel_us(None)
+check('test 321: Cancel Time 0 Off, none on', [off0, cancel_off()], [1, 0])
 # test 311 (user): a cancel zone for every hold: its action on the release, nothing once HOLD_CANCEL_US (2.5 s) past
 st['bypassed'] = 1
 event(FS3, 1)
@@ -374,6 +380,10 @@ def hold_release(gap):
 check('test 311: FS3 hold: nothing at the hold; released 2.4 s after: its toggle, the release on; 2.6 s: nothing, '
       'the release on', [hold_release(2400000), hold_release(2600000)],
       [([], ['CC_SET', 'STOCK']), ([], ['STOCK'])])
+cancel_us(0)                                     # test 321 (user): Cancel Time Off, the action at the hold, as before 311
+check('test 321: Cancel Time Off: FS3 hold: its toggle at the hold (taken), the release on', hold_release(2600000),
+      (['CC_SET'], ['STOCK']))
+cancel_us(None)
 st['gap'] = 300000
 sys.exit(1 if fails else 0)
 

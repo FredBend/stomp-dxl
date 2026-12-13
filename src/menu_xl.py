@@ -71,7 +71,7 @@ SETTINGS = (
     features.Setting('hold_time', b'Time\nHold', (b'0.4 s', b'0.5 s', b'0.6 s', b'0.8 s', b'1.0 s'), default=4),   # long_press.s
     # lp_hold_read: how long FS1..FS8 are held for a hold (every hold of theirs, stock ones too: tuner, looper undo);
     # 1.0 s, the stock time, the default (user, 2026-12-03, test 177); lowest left, highest right (user, test 316)
-    features.Setting('cancel_time', b'Time\nCancel', tuple(f'{t / 2:.1f} s'.encode() for t in range(2, 11)), default=3),
+    features.Setting('cancel_time', b'Time\nCancel', (b'Off',) + tuple(f'{t / 2:.1f} s'.encode() for t in range(2, 11)), default=4),
     # long_press.s lp_hold_read: a hold's cancel zone, its action on the release within this time past the hold time,
     # nothing after (user, test 315: 1 to 5 s by 0.5 s; tests 311..314 2.5 s, a reset's default)
     features.Setting('chain_row', b'Row\nChain', (b'Off', b'On')),   # box_grid.s tc_chain_on: Stomp mode's chain row; Off:

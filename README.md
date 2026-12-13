@@ -44,7 +44,8 @@ contains no Line 6 code or data, and a built firmware must never be shared.
   state (in Play View, the band fills with the colour of the snapshot to come); when the hold is reached, the bar empties
   again over the **Cancel Time**. Lift your foot while it empties: the hold acts. Keep holding until it is empty: nothing
   happens. Then **ON / OFF** (or **MAX / MIN**) blinks in the bar. See [Long press](#footswitches).
-- **New setting: Cancel Time** (1.0 to 5.0 s, 2.5 s by default), and the **Stomp DXL menu reordered**: the settings
+- **New setting: Cancel Time** (Off, or 1.0 to 5.0 s, 2.5 s by default; **Off**: no cancel, the hold acts as soon as
+  the Hold Time is reached, as in 2.0), and the **Stomp DXL menu reordered**: the settings
   used most come first. Hold Time now reads from the shortest (left) to the longest (right).
 - **Stomp DXL settings protected from HX Edit**: importing a preset with HX Edit used to put every Stomp DXL setting
   back to its default. They are kept now.
@@ -120,6 +121,8 @@ If you play differently, MODE can get its stock function back (see [Settings](#g
   Hold Time is reached it empties again, a grey bar going back, over the **Cancel Time** (2.5 s by default, 1 to 5 s in
   the settings). Lift your foot before it is empty: the hold acts at that moment, which lets you time it with the music.
   Keep holding until it is empty: nothing happens, the hold is cancelled.
+  Rather not time your release? Set **Cancel Time** to **Off**: the hold then acts as soon as the Hold Time is reached,
+  while your foot is still down, and cannot be cancelled.
   **A switch cycling snapshots** (below) uses its hold differently: the hold goes back to the **previous snapshot**
   of its cycle, with the same fill and cancel on the Play View band.
   **Assigning them**: on the unit, the Bypass Assign and Controller Assign menus list FS9–FS16 by name. HX Edit does
@@ -314,7 +317,7 @@ function. FS7 and FS8 too, once their hold is set to FS15 / FS16 in the settings
 FS15 / FS16; see [Long press](#footswitches)). A ***virtual bar*** at the foot of its box (fig. 7 and 8) shows what the twin controls and where it
 is; the box's name moves up above it. **While you hold**, the bar fills up towards its new state; once the Hold Time is
 reached, it empties again (a grey bar going back) over the Cancel Time: lift your foot before it is empty and the hold
-acts, keep holding and it is cancelled. When it acts, **ON / OFF** (or **MAX / MIN**) blinks in the bar, and the switch's **LED blinks** to confirm: **bright** blinks when the
+acts, keep holding and it is cancelled (with Cancel Time Off, it acts as soon as the bar is full). When it acts, **ON / OFF** (or **MAX / MIN**) blinks in the bar, and the switch's **LED blinks** to confirm: **bright** blinks when the
 effect turned on (or its parameter went to Max), **dim** when it turned off (or to Min).
 
 <p align="center"><img src="docs/images/screen-bars-onoff.png" alt="A virtual footswitch's bar: a distortion off, then on" width="640"></p>
@@ -357,7 +360,7 @@ screen). Turn the knobs under each setting to change it.*
 | FS7 Hold | **Mode** / FS15 | With MODE Switch on HOLD: holding FS7 (the MODE footswitch) opens Preset Footswitch Mode, or toggles **virtual footswitch FS15** (MIDI CC 26). |
 | FS8 Hold | **Tuner** / FS16 | Holding FS8 opens the tuner, or toggles **virtual footswitch FS16** (MIDI CC 27). With FS16, FS8 waits for its release to tell a press from a hold, unlike with Tuner, where it acts as soon as you press: its toggle and its tap come when you lift your foot, so tap the tempo on your releases. |
 | Hold Time | 0.4 s / 0.5 s / 0.6 s / 0.8 s / **1.0 s** | How long FS1–FS8 are held for a hold: the virtual footswitches, and the stock holds too (tuner, looper undo, the next mode). 0.6 s makes the long press quick enough to use live. Touch actions (touching a footswitch cap) and the unit's buttons keep the stock 1 s. |
-| Cancel Time | 1.0 s to 5.0 s, by 0.5 s (**2.5 s**) | After the Hold Time, how long you have to lift your foot for the hold to act; held longer, it is cancelled. A longer time leaves more room to time a snapshot change with the music. |
+| Cancel Time | Off / 1.0 s to 5.0 s, by 0.5 s (**2.5 s**) | After the Hold Time, how long you have to lift your foot for the hold to act; held longer, it is cancelled. A longer time leaves more room to time a snapshot change with the music. Off: no cancel, the hold acts as soon as the Hold Time is reached. |
 | Chain Row | **Off** / On | The signal chain on the Home screen (Stomp mode). Off: no chain, taller boxes. On: the chain above the boxes, shorter boxes. The virtual footswitches' states show on their bars either way. |
 | MODE Switch | **HOLD** / PRESS | HOLD: MODE is FS7, its hold opens the next footswitch mode. PRESS: MODE as stock (FS7's box stays empty). |
 | TAP in Stomp | **On** / Off | On: in Stomp mode FS8 toggles its blocks and taps the tempo. Off: it only toggles them (no tap, no beat on its LED). In Preset mode, tap tempo stays available, as stock. |
@@ -479,7 +482,7 @@ python build.py path/to/HX_Stomp_XL_v3.80.0_0x103966115.hxf
 ```
 
 The firmware is written to `build/HX_Stomp_XL_v3.80.0_Stomp-DXL_v2.1.hxf` (`-o` to choose another name). The build is
-reproducible: the same inputs give the same file, byte for byte (MD5 `9758ee559fe89403c37c9343a1ddf36f` for v2.1),
+reproducible: the same inputs give the same file, byte for byte (MD5 `dc805d644478c211137ef82c7db400a4` for v2.1),
 from the build page as from `build.py`, which the page itself runs in the browser.
 
 </details>

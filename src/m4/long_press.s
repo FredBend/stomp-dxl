@@ -87,7 +87,13 @@ lp_event:                           @ r0 event {1, code, -, -, type}, r1 the han
     strb.w r0, [r8, r7]
     add.w r1, r5, r7                @ its touch hold, after this one, would ask "Assign block to FS?" in the Edit view
     strb.w r0, [r1, #LP_TOUCHED]
-    ldr r3, =LP_CLOCK               @ (test 311, user: a cancel zone, every hold) its action waits for the release: armed
+    adr.w r0, lp_cancel_off         @ (test 321, user) Cancel Time Off: the action at the hold, as before test 311
+    ldrb r0, [r0]
+    cbz r0, 2f
+    mov r0, r7
+    bl hb_clear
+    b lp_act
+2:  ldr r3, =LP_CLOCK               @ (test 311, user: a cancel zone, every hold) its action waits for the release: armed
     blx r3                          @ now; its indicator (box_ear.s hb_live) goes on, emptying in grey
     orr r0, r0, #1
     adr.w r1, lp_armed
@@ -112,10 +118,11 @@ lp_release:                         @ (test 311) a release: a hold armed on it, 
     bl lp_cancel_r1
     cmp r0, r1
     bhs lp_pass
+lp_act:
     mov r0, r7                      @ (test 305) a switch that cycles: the previous snapshot
     bl cy_hold
     cmp r0, #0
-    bne lp_pass
+    bne lp_done
     cmp r7, #LP_MODE_SLOT
     bne 1f
     adr.w r0, lp_vfs                @ FS7 Hold Mode: the MODE switch; FS15: its virtual footswitch, as FS1..FS6's
@@ -124,7 +131,7 @@ lp_release:                         @ (test 311) a release: a hold armed on it, 
     beq lp_mode
 1:  mov r0, r7
     bl lp_toggle_cc
-    b lp_pass
+    b lp_done
 lp_mode:                            @ the MODE footswitch held (r7): the stock MODE switch's function, as its release would
     ldr r3, =GETTER                 @ run it, then its own function again if the mode did not change
     blx r3
@@ -142,13 +149,17 @@ lp_mode:                            @ the MODE footswitch held (r7): the stock M
     blx r3
     ldrb.w r0, [r5, #0x4d]
     cmp r0, #0
-    bne lp_pass                     @ another mode: its apply set the switches (test 311: on the release, which passes on)
+    bne lp_done                     @ another mode: its apply set the switches (test 311: on the release, which passes on)
     ldr r3, =GETTER
     blx r3
     mov r1, r7
     mov r2, r8
     ldr r3, =LP_SETTER
     blx r3
+lp_done:                            @ the action over: a release passes on; a hold (Cancel Time Off, test 321) is taken
+    ldr r0, [r4, #4]
+    cmp r0, #LP_HOLD
+    beq lp_out
     b lp_pass
 lp_press:
     adr.w r0, lp_armed              @ (test 311) a hold left armed (a release missed): dropped
@@ -824,8 +835,8 @@ lp_nslots:                          @ () -> r0 the slots with a long press: FS1.
 @ counter and posts the hold (type 5) past 0xf423f µs (1 s), for every key. Its add + cmp (build_tap.py HOLD_CMP) call
 @ lp_hold_cmp: the footswitches FS1..FS8 (keys 0x11..0x18) against the Hold Time setting, the other keys (touches,
 @ buttons) at 1 s still. In the key task: no lock, only a word read.
-.equ LP_SET_CANCEL, 0xef           @ Stomp DXL > Cancel Time (menu_xl.py, test 315): 0 1.0 s .. 8 5.0 s
-.equ LP_CANCEL_DEF, 3               @ (no menu: 2.5 s, tests 311..314)
+.equ LP_SET_CANCEL, 0xef           @ Stomp DXL > Cancel Time (menu_xl.py, test 315): 0 Off (test 321), 1 1.0 s .. 9 5.0 s
+.equ LP_CANCEL_DEF, 4               @ (no menu: 2.5 s, tests 311..314)
 .equ LP_SET_HOLD, 0xf0              @ Stomp DXL > Hold Time (menu_xl.py): 0 0.4 s, 1 0.5 s, 2 0.6 s, 3 0.8 s, 4 1.0 s (test 316)
 .thumb_func
 lp_hold_cmp:                        @ (r0 key k's counter, r7 the time since the last pass, r4 k, r8 the stock 1 s):
@@ -907,7 +918,7 @@ lp_hold_read:                       @ (): Hold Time kept in lp_hold_us (tc_extra
     ldr.w r1, [r0, r1, lsl #2]
     adr.w r0, lp_hold_us
     str r1, [r0]
-    movs r0, #LP_SET_CANCEL         @ (test 315, user) Cancel Time 0..8: 1.0 .. 5.0 s by 0.5 s
+    movs r0, #LP_SET_CANCEL         @ (test 315, user) Cancel Time 1..9: 1.0 .. 5.0 s by 0.5 s; 0 Off (test 321)
     sub sp, #12
     mov r1, sp
     ldr r3, =TC_SET_GET
@@ -917,11 +928,19 @@ lp_hold_read:                       @ (): Hold Time kept in lp_hold_us (tc_extra
     cmp r0, #0
     it lt
     movlt r1, #LP_CANCEL_DEF
-    cmp r1, #9
+    cmp r1, #10
     it hs
     movhs r1, #LP_CANCEL_DEF
+    adr.w r0, lp_cancel_off
+    cmp r1, #0
+    ite eq
+    moveq r2, #1
+    movne r2, #0
+    strb r2, [r0]
+    it eq
+    moveq r1, #LP_CANCEL_DEF        @ (Off: the zone's width kept, never used)
     ldr r0, =500000
-    adds r1, #2
+    adds r1, #1
     muls r1, r0, r1
     adr.w r0, lp_cancel_us
     str r1, [r0]
@@ -980,6 +999,8 @@ lp_armed:                           @ per slot 0..7 (test 311): its hold reached
     .space 32                       @ time (µs | 1), 0 none
 lp_latched:                         @ per virtual footswitch: 1 when the last value sent turned its blocks on
     .space 8
+lp_cancel_off:                      @ lp_hold_read: 1 Cancel Time Off (test 321): a hold acts at once, nothing armed
+    .space 4
 lp_vfs:                             @ lp_vfs_read: bit 0 FS7's hold is FS15, bit 1 FS8's is FS16
     .space 4
 lp_hold_us:                         @ lp_hold_read: the footswitches' hold time (µs - 1), stock 1 s until the first read
