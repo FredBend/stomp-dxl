@@ -9,8 +9,8 @@ You build it yourself from your own copy of the official firmware, in your brows
 **[build page](https://fredbend.github.io/stomp-dxl/)** (nothing to install) or on your computer: this repository
 contains no Line 6 code or data, and a built firmware must never be shared.
 
-<p align="center"><a href="https://www.youtube.com/watch?v=inz-eTJ8VrI"><img src="https://img.youtube.com/vi/inz-eTJ8VrI/hqdefault.jpg" alt="Stomp DXL: the video" width="480"></a><br>
-<a href="https://www.youtube.com/watch?v=inz-eTJ8VrI">▶ Watch the presentation video</a></p>
+<p align="center"><a href="https://www.youtube.com/watch?v=RqUEuKNM_hM"><img src="https://img.youtube.com/vi/RqUEuKNM_hM/hqdefault.jpg" alt="Stomp DXL 2.1: the video" width="480"></a><br>
+<a href="https://www.youtube.com/watch?v=RqUEuKNM_hM">▶ Watch the 2.1 video</a> · <a href="https://www.youtube.com/watch?v=inz-eTJ8VrI">the 2.0 video</a></p>
 
 <p align="center"><img src="docs/images/board.jpg" alt="An HX Stomp XL running Stomp DXL, Play View on the screen" width="720"></p>
 
