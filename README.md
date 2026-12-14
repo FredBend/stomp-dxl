@@ -386,11 +386,19 @@ defaults when it imports a preset or writes the Global Settings. Resetting the G
 - **Restoring the Global Settings from an HX Edit backup** leaves the Stomp DXL settings as they are: set them again on
   the unit if needed.
 - **Presets and the official firmware.** Presets saved with Stomp DXL load and play on the official firmware, which
-  knows four snapshots only, so expect differences there:
-  - Command Center commands aimed at snapshots 5–8 show empty: assign them again;
+  knows four snapshots only. **Before going back to it, remove every Command Center call to snapshots 5–8** (on
+  FS1–FS6): the official firmware reads past its four snapshots to draw such a switch, and its main screen can freeze
+  (seen with calls to snapshots 7 and 8; calls to 5 and 6 showed as empty switches in our tests, but nothing
+  guarantees it). If it freezes, start from another preset, open that one and stay in the Edit view to remove the
+  calls. Then expect these differences:
   - a preset saved while a snapshot 5–8 was playing comes up with snapshots 5–8 in the places of 1–4 (Stomp DXL
     stores the bank playing as the preset's main snapshots, so that it reopens on that snapshot at once, with its sound);
-  - snapshots of the other bank are not shown, and are lost if the preset is saved there.
+  - snapshots of the other bank are not shown, and are lost if the preset is saved there;
+  - **snapshot cycles** (one switch calling several snapshots) only keep the values of snapshots 1–4: set the Command
+    Center up again for any cycle that went through snapshots 5–8, or for a preset saved on one of them;
+  - MODE and TAP are back to their stock roles; blocks assigned to them stay assigned to FS7/FS8 (the jack's
+    external footswitches);
+  - a NAM block opens as the stock Xenomorph Fuzz Mono (NAM takes its place), with NAM's settings read as the fuzz's.
 
   Keep your HX Edit backup (taken before installing) if you may go back to the official firmware.
 - **Presets made on the official firmware** with several snapshots assigned to one footswitch can show inconsistent
